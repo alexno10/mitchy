@@ -1,0 +1,1869 @@
+[
+  {
+    "id": "rtx-4090-llama31-8b-q4km-8k",
+    "description": "RTX 4090 (24 GiB, 1008 GB/s) + Llama-3.1-8B Q4_K_M 8K ctx (llama.cpp CUDA)",
+    "hardware": {
+      "mode": "discrete",
+      "label": "NVIDIA GeForce RTX 4090",
+      "gpus": [
+        {
+          "vendor": "nvidia",
+          "name": "NVIDIA GeForce RTX 4090",
+          "vram_bytes": 25769803776,
+          "memory_bandwidth_gbps": 1008,
+          "fp16_tflops": 165.2,
+          "backend": "cuda",
+          "pcie_gen": 4,
+          "pcie_lanes": 16,
+          "nvlink": false
+        }
+      ],
+      "system_ram_bytes": 68719476736,
+      "ram_bandwidth_gbps": 89.6
+    },
+    "model": {
+      "id": "meta-llama--llama-3.1-8b-instruct",
+      "slug": "llama-3.1-8b",
+      "name": "Llama 3.1 8B Instruct",
+      "family": "llama-3",
+      "organization": "meta-llama",
+      "hf_base_repo": "meta-llama/Llama-3.1-8B-Instruct",
+      "architecture_type": "dense",
+      "attention_type": "gqa",
+      "total_params_b": 8.03,
+      "active_params_b": 8.03,
+      "num_experts": null,
+      "num_active_experts": null,
+      "num_layers": 32,
+      "num_swa_layers": 0,
+      "sliding_window_size": null,
+      "num_ssm_layers": 0,
+      "hidden_size": 4096,
+      "num_attention_heads": 32,
+      "num_kv_heads": 8,
+      "head_dim": 128,
+      "kv_lora_rank": null,
+      "qk_rope_head_dim": null,
+      "ssm_state_bytes_per_layer": null,
+      "vocab_size": 128256,
+      "max_context_length": 131072,
+      "license": "llama3.1",
+      "hf_downloads_30d": 1000000,
+      "hf_likes": 5000,
+      "popularity_rank": 1,
+      "verified_specs": true
+    },
+    "variant_size_bytes": 4920733888,
+    "params": {
+      "quant_label": "Q4_K_M",
+      "format": "gguf",
+      "context_length": 8192,
+      "engine": "llama.cpp"
+    },
+    "expected": {
+      "verdict": "FULL_GPU_OPTIMAL",
+      "vram_allocated_gib": 6.0,
+      "vram_tolerance_pct": 5,
+      "tok_per_sec_short": 145,
+      "tok_tolerance_pct": 20
+    }
+  },
+  {
+    "id": "rtx-3060-12g-qwen25-7b-q4km-8k",
+    "description": "RTX 3060 12 GiB (360 GB/s) + Qwen2.5-7B Q4_K_M 8K ctx (llama.cpp CUDA)",
+    "hardware": {
+      "mode": "discrete",
+      "label": "NVIDIA GeForce RTX 3060 12GB",
+      "gpus": [
+        {
+          "vendor": "nvidia",
+          "name": "NVIDIA GeForce RTX 3060 12GB",
+          "vram_bytes": 12884901888,
+          "memory_bandwidth_gbps": 360,
+          "fp16_tflops": 25.5,
+          "backend": "cuda",
+          "pcie_gen": 4,
+          "pcie_lanes": 16,
+          "nvlink": false
+        }
+      ],
+      "system_ram_bytes": 34359738368,
+      "ram_bandwidth_gbps": 51.2
+    },
+    "model": {
+      "id": "qwen--qwen2.5-7b-instruct",
+      "slug": "qwen2.5-7b",
+      "name": "Qwen 2.5 7B Instruct",
+      "family": "qwen2.5",
+      "organization": "Qwen",
+      "hf_base_repo": "Qwen/Qwen2.5-7B-Instruct",
+      "architecture_type": "dense",
+      "attention_type": "gqa",
+      "total_params_b": 7.62,
+      "active_params_b": 7.62,
+      "num_experts": null,
+      "num_active_experts": null,
+      "num_layers": 28,
+      "num_swa_layers": 0,
+      "sliding_window_size": null,
+      "num_ssm_layers": 0,
+      "hidden_size": 3584,
+      "num_attention_heads": 28,
+      "num_kv_heads": 4,
+      "head_dim": 128,
+      "kv_lora_rank": null,
+      "qk_rope_head_dim": null,
+      "ssm_state_bytes_per_layer": null,
+      "vocab_size": 152064,
+      "max_context_length": 131072,
+      "license": "apache-2.0",
+      "hf_downloads_30d": 900000,
+      "hf_likes": 4000,
+      "popularity_rank": 2,
+      "verified_specs": true
+    },
+    "variant_size_bytes": 4683074240,
+    "params": {
+      "quant_label": "Q4_K_M",
+      "format": "gguf",
+      "context_length": 8192,
+      "engine": "llama.cpp"
+    },
+    "expected": {
+      "verdict": "FULL_GPU_OPTIMAL",
+      "vram_allocated_gib": 5.8,
+      "vram_tolerance_pct": 5,
+      "tok_per_sec_short": 54,
+      "tok_tolerance_pct": 20
+    }
+  },
+  {
+    "id": "m3-max-64g-llama33-70b-mlx-4k",
+    "description": "Apple M3 Max 64 GiB (400 GB/s) + Llama-3.3-70B MLX 4-bit 4K ctx",
+    "hardware": {
+      "mode": "unified",
+      "label": "Apple M3 Max 40-Core (64 GB)",
+      "unified": {
+        "vendor": "apple",
+        "chip_name": "Apple M3 Max",
+        "total_memory_bytes": 68719476736,
+        "memory_bandwidth_gbps": 400,
+        "gpu_cores": 40,
+        "fp16_tflops": 27.1,
+        "default_vram_ratio": 0.75,
+        "max_override_vram_ratio": 0.88
+      },
+      "system_ram_bytes": 68719476736,
+      "ram_bandwidth_gbps": 400,
+      "os": "macos"
+    },
+    "model": {
+      "id": "meta-llama--llama-3.3-70b-instruct",
+      "slug": "llama-3.3-70b",
+      "name": "Llama 3.3 70B Instruct",
+      "family": "llama-3",
+      "organization": "meta-llama",
+      "hf_base_repo": "meta-llama/Llama-3.3-70B-Instruct",
+      "architecture_type": "dense",
+      "attention_type": "gqa",
+      "total_params_b": 70.55,
+      "active_params_b": 70.55,
+      "num_experts": null,
+      "num_active_experts": null,
+      "num_layers": 80,
+      "num_swa_layers": 0,
+      "sliding_window_size": null,
+      "num_ssm_layers": 0,
+      "hidden_size": 8192,
+      "num_attention_heads": 64,
+      "num_kv_heads": 8,
+      "head_dim": 128,
+      "kv_lora_rank": null,
+      "qk_rope_head_dim": null,
+      "ssm_state_bytes_per_layer": null,
+      "vocab_size": 128256,
+      "max_context_length": 131072,
+      "license": "llama3.3",
+      "hf_downloads_30d": 800000,
+      "hf_likes": 3500,
+      "popularity_rank": 3,
+      "verified_specs": true
+    },
+    "params": {
+      "quant_label": "MLX 4-bit",
+      "format": "mlx",
+      "context_length": 4096,
+      "engine": "mlx"
+    },
+    "expected": {
+      "verdict": "FULL_GPU_OPTIMAL",
+      "vram_allocated_gib": 42.0,
+      "vram_tolerance_pct": 5,
+      "tok_per_sec_short": 7.8,
+      "tok_tolerance_pct": 20
+    }
+  },
+  {
+    "id": "m4-max-128g-qwen3-235b-q3km-sysctl",
+    "description": "Apple M4 Max 40c 128 GiB (546 GB/s) + Qwen3-235B-A22B Q3_K_M 8K ctx (sysctl override)",
+    "hardware": {
+      "mode": "unified",
+      "label": "Apple M4 Max 40-Core (128 GB)",
+      "unified": {
+        "vendor": "apple",
+        "chip_name": "Apple M4 Max",
+        "total_memory_bytes": 137438953472,
+        "memory_bandwidth_gbps": 546,
+        "gpu_cores": 40,
+        "fp16_tflops": 36.8,
+        "default_vram_ratio": 0.75,
+        "max_override_vram_ratio": 0.88
+      },
+      "system_ram_bytes": 137438953472,
+      "ram_bandwidth_gbps": 546,
+      "os": "macos"
+    },
+    "model": {
+      "id": "qwen--qwen3-235b-a22b",
+      "slug": "qwen3-235b",
+      "name": "Qwen3 235B A22B",
+      "family": "qwen3",
+      "organization": "Qwen",
+      "hf_base_repo": "Qwen/Qwen3-235B-A22B",
+      "architecture_type": "moe",
+      "attention_type": "gqa",
+      "total_params_b": 235.1,
+      "active_params_b": 22.0,
+      "num_experts": 128,
+      "num_active_experts": 8,
+      "num_layers": 94,
+      "num_swa_layers": 0,
+      "sliding_window_size": null,
+      "num_ssm_layers": 0,
+      "hidden_size": 4096,
+      "num_attention_heads": 64,
+      "num_kv_heads": 4,
+      "head_dim": 128,
+      "kv_lora_rank": null,
+      "qk_rope_head_dim": null,
+      "ssm_state_bytes_per_layer": null,
+      "vocab_size": 151936,
+      "max_context_length": 131072,
+      "license": "apache-2.0",
+      "hf_downloads_30d": 650000,
+      "hf_likes": 3200,
+      "popularity_rank": 4,
+      "verified_specs": true
+    },
+    "variant_size_bytes": 113816633344,
+    "params": {
+      "quant_label": "Q3_K_M",
+      "format": "gguf",
+      "context_length": 8192,
+      "engine": "llama.cpp",
+      "macos_sysctl_override": true
+    },
+    "expected": {
+      "verdict": "FULL_GPU_OPTIMAL",
+      "vram_allocated_gib": 108.0,
+      "vram_tolerance_pct": 5,
+      "tok_per_sec_short": 18.0,
+      "tok_tolerance_pct": 20,
+      "required_sub_badges": ["MACOS_SYSCTL_NEEDED"]
+    }
+  },
+  {
+    "id": "rtx-4090-mixtral-8x7b-q4km-hybrid",
+    "description": "RTX 4090 + 64 GiB DDR5-5600 + Mixtral 8x7B Q4_K_M 8K ctx (Hybrid)",
+    "hardware": {
+      "mode": "discrete",
+      "label": "RTX 4090 + 64GB DDR5",
+      "gpus": [
+        {
+          "vendor": "nvidia",
+          "name": "NVIDIA GeForce RTX 4090",
+          "vram_bytes": 25769803776,
+          "memory_bandwidth_gbps": 1008,
+          "fp16_tflops": 165.2,
+          "backend": "cuda",
+          "pcie_gen": 4,
+          "pcie_lanes": 16,
+          "nvlink": false
+        }
+      ],
+      "system_ram_bytes": 68719476736,
+      "ram_bandwidth_gbps": 89.6,
+      "cpu": {
+        "name": "AMD Ryzen 9 7950X",
+        "physical_cores": 16,
+        "logical_threads": 32,
+        "simd_level": "avx512"
+      }
+    },
+    "model": {
+      "id": "mistralai--mixtral-8x7b-instruct-v0.1",
+      "slug": "mixtral-8x7b",
+      "name": "Mixtral 8x7B Instruct",
+      "family": "mixtral",
+      "organization": "mistralai",
+      "hf_base_repo": "mistralai/Mixtral-8x7B-Instruct-v0.1",
+      "architecture_type": "moe",
+      "attention_type": "gqa",
+      "total_params_b": 46.7,
+      "active_params_b": 12.9,
+      "num_experts": 8,
+      "num_active_experts": 2,
+      "num_layers": 32,
+      "num_swa_layers": 0,
+      "sliding_window_size": null,
+      "num_ssm_layers": 0,
+      "hidden_size": 4096,
+      "num_attention_heads": 32,
+      "num_kv_heads": 8,
+      "head_dim": 128,
+      "kv_lora_rank": null,
+      "qk_rope_head_dim": null,
+      "ssm_state_bytes_per_layer": null,
+      "vocab_size": 32000,
+      "max_context_length": 32768,
+      "license": "apache-2.0",
+      "hf_downloads_30d": 400000,
+      "hf_likes": 2900,
+      "popularity_rank": 12,
+      "verified_specs": true
+    },
+    "variant_size_bytes": 28400000000,
+    "params": {
+      "quant_label": "Q4_K_M",
+      "format": "gguf",
+      "context_length": 8192,
+      "engine": "llama.cpp"
+    },
+    "expected": {
+      "verdict": "HYBRID_USABLE",
+      "tok_per_sec_short": 23.0,
+      "tok_tolerance_pct": 30
+    }
+  },
+  {
+    "id": "dual-rtx-3090-nvlink-llama33-70b-exl2",
+    "description": "2x RTX 3090 (48 GiB NVLink) + Llama-3.3-70B EXL2 4.25bpw 16K ctx",
+    "hardware": {
+      "mode": "discrete",
+      "label": "2x NVIDIA GeForce RTX 3090 (NVLink)",
+      "gpus": [
+        {
+          "vendor": "nvidia",
+          "name": "NVIDIA GeForce RTX 3090",
+          "vram_bytes": 25769803776,
+          "memory_bandwidth_gbps": 936,
+          "fp16_tflops": 71.0,
+          "backend": "cuda",
+          "pcie_gen": 4,
+          "pcie_lanes": 16,
+          "nvlink": true
+        },
+        {
+          "vendor": "nvidia",
+          "name": "NVIDIA GeForce RTX 3090",
+          "vram_bytes": 25769803776,
+          "memory_bandwidth_gbps": 936,
+          "fp16_tflops": 71.0,
+          "backend": "cuda",
+          "pcie_gen": 4,
+          "pcie_lanes": 16,
+          "nvlink": true
+        }
+      ],
+      "system_ram_bytes": 68719476736,
+      "ram_bandwidth_gbps": 89.6
+    },
+    "model": {
+      "id": "meta-llama--llama-3.3-70b-instruct",
+      "slug": "llama-3.3-70b",
+      "name": "Llama 3.3 70B Instruct",
+      "family": "llama-3",
+      "organization": "meta-llama",
+      "hf_base_repo": "meta-llama/Llama-3.3-70B-Instruct",
+      "architecture_type": "dense",
+      "attention_type": "gqa",
+      "total_params_b": 70.55,
+      "active_params_b": 70.55,
+      "num_experts": null,
+      "num_active_experts": null,
+      "num_layers": 80,
+      "num_swa_layers": 0,
+      "sliding_window_size": null,
+      "num_ssm_layers": 0,
+      "hidden_size": 8192,
+      "num_attention_heads": 64,
+      "num_kv_heads": 8,
+      "head_dim": 128,
+      "kv_lora_rank": null,
+      "qk_rope_head_dim": null,
+      "ssm_state_bytes_per_layer": null,
+      "vocab_size": 128256,
+      "max_context_length": 131072,
+      "license": "llama3.3",
+      "hf_downloads_30d": 800000,
+      "hf_likes": 3500,
+      "popularity_rank": 3,
+      "verified_specs": true
+    },
+    "params": {
+      "quant_label": "4.25 bpw",
+      "format": "exl2",
+      "context_length": 16384,
+      "engine": "exl2"
+    },
+    "expected": {
+      "verdict": "FULL_GPU_OPTIMAL",
+      "vram_allocated_gib": 42.9,
+      "vram_tolerance_pct": 5,
+      "tok_per_sec_full": 26.0,
+      "tok_tolerance_pct": 20
+    }
+  },
+  {
+    "id": "rtx-4090-deepseek-r1-671b-oom",
+    "description": "RTX 4090 (24 GiB) + 64 GiB RAM + DeepSeek-R1 671B Q4_K_M 16K ctx -> OOM + MLA check",
+    "hardware": {
+      "mode": "discrete",
+      "label": "NVIDIA GeForce RTX 4090",
+      "gpus": [
+        {
+          "vendor": "nvidia",
+          "name": "NVIDIA GeForce RTX 4090",
+          "vram_bytes": 25769803776,
+          "memory_bandwidth_gbps": 1008,
+          "fp16_tflops": 165.2,
+          "backend": "cuda",
+          "pcie_gen": 4,
+          "pcie_lanes": 16,
+          "nvlink": false
+        }
+      ],
+      "system_ram_bytes": 68719476736,
+      "ram_bandwidth_gbps": 89.6
+    },
+    "model": {
+      "id": "deepseek-ai--deepseek-r1",
+      "slug": "deepseek-r1-671b",
+      "name": "DeepSeek-R1 671B",
+      "family": "deepseek-v3",
+      "organization": "deepseek-ai",
+      "hf_base_repo": "deepseek-ai/DeepSeek-R1",
+      "architecture_type": "moe",
+      "attention_type": "mla",
+      "total_params_b": 671.0,
+      "active_params_b": 37.0,
+      "num_experts": 256,
+      "num_active_experts": 8,
+      "num_layers": 61,
+      "num_swa_layers": 0,
+      "sliding_window_size": null,
+      "num_ssm_layers": 0,
+      "hidden_size": 7168,
+      "num_attention_heads": 128,
+      "num_kv_heads": 128,
+      "head_dim": 128,
+      "kv_lora_rank": 512,
+      "qk_rope_head_dim": 64,
+      "ssm_state_bytes_per_layer": null,
+      "vocab_size": 129280,
+      "max_context_length": 163840,
+      "license": "mit",
+      "hf_downloads_30d": 1500000,
+      "hf_likes": 12000,
+      "popularity_rank": 1,
+      "verified_specs": true
+    },
+    "params": {
+      "quant_label": "Q4_K_M",
+      "format": "gguf",
+      "context_length": 16384,
+      "engine": "llama.cpp"
+    },
+    "expected": {
+      "verdict": "INCOMPATIBLE_OOM",
+      "max_kv_cache_gib": 1.2
+    }
+  },
+  {
+    "id": "rtx-4090-llama33-70b-vllm-oom",
+    "description": "RTX 4090 (24 GiB) + Llama-3.3-70B Q4_K_M 8K ctx vLLM -> OOM + suggest llama.cpp",
+    "hardware": {
+      "mode": "discrete",
+      "label": "NVIDIA GeForce RTX 4090",
+      "gpus": [
+        {
+          "vendor": "nvidia",
+          "name": "NVIDIA GeForce RTX 4090",
+          "vram_bytes": 25769803776,
+          "memory_bandwidth_gbps": 1008,
+          "fp16_tflops": 165.2,
+          "backend": "cuda",
+          "pcie_gen": 4,
+          "pcie_lanes": 16,
+          "nvlink": false
+        }
+      ],
+      "system_ram_bytes": 68719476736,
+      "ram_bandwidth_gbps": 89.6
+    },
+    "model": {
+      "id": "meta-llama--llama-3.3-70b-instruct",
+      "slug": "llama-3.3-70b",
+      "name": "Llama 3.3 70B Instruct",
+      "family": "llama-3",
+      "organization": "meta-llama",
+      "hf_base_repo": "meta-llama/Llama-3.3-70B-Instruct",
+      "architecture_type": "dense",
+      "attention_type": "gqa",
+      "total_params_b": 70.55,
+      "active_params_b": 70.55,
+      "num_experts": null,
+      "num_active_experts": null,
+      "num_layers": 80,
+      "num_swa_layers": 0,
+      "sliding_window_size": null,
+      "num_ssm_layers": 0,
+      "hidden_size": 8192,
+      "num_attention_heads": 64,
+      "num_kv_heads": 8,
+      "head_dim": 128,
+      "kv_lora_rank": null,
+      "qk_rope_head_dim": null,
+      "ssm_state_bytes_per_layer": null,
+      "vocab_size": 128256,
+      "max_context_length": 131072,
+      "license": "llama3.3",
+      "hf_downloads_30d": 800000,
+      "hf_likes": 3500,
+      "popularity_rank": 3,
+      "verified_specs": true
+    },
+    "params": {
+      "quant_label": "Q4_K_M",
+      "format": "gguf",
+      "context_length": 8192,
+      "engine": "vllm"
+    },
+    "expected": {
+      "verdict": "INCOMPATIBLE_OOM",
+      "remediation_includes_engine": "llama.cpp"
+    }
+  },
+  {
+    "id": "rtx-5090-qwen25-32b-q4km-8k",
+    "description": "RTX 5090 (32 GiB, 1792 GB/s) + Qwen2.5-32B Q4_K_M 8K ctx (llama.cpp CUDA)",
+    "hardware": {
+      "mode": "discrete",
+      "label": "NVIDIA GeForce RTX 5090",
+      "gpus": [
+        {
+          "vendor": "nvidia",
+          "name": "NVIDIA GeForce RTX 5090",
+          "vram_bytes": 34359738368,
+          "memory_bandwidth_gbps": 1792,
+          "fp16_tflops": 209.5,
+          "backend": "cuda",
+          "pcie_gen": 5,
+          "pcie_lanes": 16,
+          "nvlink": false
+        }
+      ],
+      "system_ram_bytes": 68719476736,
+      "ram_bandwidth_gbps": 89.6
+    },
+    "model": {
+      "id": "qwen--qwen2.5-32b-instruct",
+      "slug": "qwen2.5-32b",
+      "name": "Qwen 2.5 32B Instruct",
+      "family": "qwen2.5",
+      "organization": "Qwen",
+      "hf_base_repo": "Qwen/Qwen2.5-32B-Instruct",
+      "architecture_type": "dense",
+      "attention_type": "gqa",
+      "total_params_b": 32.76,
+      "active_params_b": 32.76,
+      "num_experts": null,
+      "num_active_experts": null,
+      "num_layers": 64,
+      "num_swa_layers": 0,
+      "sliding_window_size": null,
+      "num_ssm_layers": 0,
+      "hidden_size": 5120,
+      "num_attention_heads": 40,
+      "num_kv_heads": 8,
+      "head_dim": 128,
+      "kv_lora_rank": null,
+      "qk_rope_head_dim": null,
+      "ssm_state_bytes_per_layer": null,
+      "vocab_size": 152064,
+      "max_context_length": 131072,
+      "license": "apache-2.0",
+      "hf_downloads_30d": 600000,
+      "hf_likes": 2500,
+      "popularity_rank": 5,
+      "verified_specs": true
+    },
+    "variant_size_bytes": 19851349248,
+    "params": {
+      "quant_label": "Q4_K_M",
+      "format": "gguf",
+      "context_length": 8192,
+      "engine": "llama.cpp"
+    },
+    "expected": {
+      "verdict": "FULL_GPU_OPTIMAL",
+      "vram_allocated_gib": 21.2,
+      "vram_tolerance_pct": 5,
+      "tok_per_sec_short": 67,
+      "tok_tolerance_pct": 20
+    }
+  },
+  {
+    "id": "rtx-3090-qwen25-32b-q4km-8k",
+    "description": "RTX 3090 (24 GiB, 936 GB/s) + Qwen2.5-32B Q4_K_M 8K ctx (llama.cpp CUDA)",
+    "hardware": {
+      "mode": "discrete",
+      "label": "NVIDIA GeForce RTX 3090",
+      "gpus": [
+        {
+          "vendor": "nvidia",
+          "name": "NVIDIA GeForce RTX 3090",
+          "vram_bytes": 25769803776,
+          "memory_bandwidth_gbps": 936,
+          "fp16_tflops": 71.0,
+          "backend": "cuda",
+          "pcie_gen": 4,
+          "pcie_lanes": 16,
+          "nvlink": false
+        }
+      ],
+      "system_ram_bytes": 68719476736,
+      "ram_bandwidth_gbps": 89.6
+    },
+    "model": {
+      "id": "qwen--qwen2.5-32b-instruct",
+      "slug": "qwen2.5-32b",
+      "name": "Qwen 2.5 32B Instruct",
+      "family": "qwen2.5",
+      "organization": "Qwen",
+      "hf_base_repo": "Qwen/Qwen2.5-32B-Instruct",
+      "architecture_type": "dense",
+      "attention_type": "gqa",
+      "total_params_b": 32.76,
+      "active_params_b": 32.76,
+      "num_experts": null,
+      "num_active_experts": null,
+      "num_layers": 64,
+      "num_swa_layers": 0,
+      "sliding_window_size": null,
+      "num_ssm_layers": 0,
+      "hidden_size": 5120,
+      "num_attention_heads": 40,
+      "num_kv_heads": 8,
+      "head_dim": 128,
+      "kv_lora_rank": null,
+      "qk_rope_head_dim": null,
+      "ssm_state_bytes_per_layer": null,
+      "vocab_size": 152064,
+      "max_context_length": 131072,
+      "license": "apache-2.0",
+      "hf_downloads_30d": 600000,
+      "hf_likes": 2500,
+      "popularity_rank": 5,
+      "verified_specs": true
+    },
+    "variant_size_bytes": 19851349248,
+    "params": {
+      "quant_label": "Q4_K_M",
+      "format": "gguf",
+      "context_length": 8192,
+      "engine": "llama.cpp"
+    },
+    "expected": {
+      "verdict": "FULL_GPU_OPTIMAL",
+      "vram_allocated_gib": 21.2,
+      "vram_tolerance_pct": 5,
+      "tok_per_sec_short": 35,
+      "tok_tolerance_pct": 20
+    }
+  },
+  {
+    "id": "rtx-4060-8g-gemma3-12b-q4km-16k",
+    "description": "RTX 4060 8 GiB (272 GB/s) + Gemma-3-12B Q4_K_M 16K ctx (SWA alternating layers)",
+    "hardware": {
+      "mode": "discrete",
+      "label": "NVIDIA GeForce RTX 4060",
+      "gpus": [
+        {
+          "vendor": "nvidia",
+          "name": "NVIDIA GeForce RTX 4060",
+          "vram_bytes": 8589934592,
+          "memory_bandwidth_gbps": 272,
+          "fp16_tflops": 30.3,
+          "backend": "cuda",
+          "pcie_gen": 4,
+          "pcie_lanes": 8,
+          "nvlink": false
+        }
+      ],
+      "system_ram_bytes": 34359738368,
+      "ram_bandwidth_gbps": 51.2
+    },
+    "model": {
+      "id": "google--gemma-3-12b-it",
+      "slug": "gemma-3-12b",
+      "name": "Gemma 3 12B IT",
+      "family": "gemma-3",
+      "organization": "google",
+      "hf_base_repo": "google/gemma-3-12b-it",
+      "architecture_type": "dense",
+      "attention_type": "gqa",
+      "total_params_b": 12.2,
+      "active_params_b": 12.2,
+      "num_experts": null,
+      "num_active_experts": null,
+      "num_layers": 48,
+      "num_swa_layers": 40,
+      "sliding_window_size": 1024,
+      "num_ssm_layers": 0,
+      "hidden_size": 3840,
+      "num_attention_heads": 16,
+      "num_kv_heads": 8,
+      "head_dim": 256,
+      "kv_lora_rank": null,
+      "qk_rope_head_dim": null,
+      "ssm_state_bytes_per_layer": null,
+      "vocab_size": 262208,
+      "max_context_length": 131072,
+      "license": "gemma",
+      "hf_downloads_30d": 500000,
+      "hf_likes": 2200,
+      "popularity_rank": 6,
+      "verified_specs": true
+    },
+    "variant_size_bytes": 7300000000,
+    "params": {
+      "quant_label": "Q4_K_M",
+      "format": "gguf",
+      "context_length": 16384,
+      "engine": "llama.cpp"
+    },
+    "expected": {
+      "verdict": "HYBRID_USABLE",
+      "tok_per_sec_short": 13.0,
+      "tok_tolerance_pct": 30
+    }
+  },
+  {
+    "id": "rtx-4090-gemma3-27b-q4km-32k-swa",
+    "description": "RTX 4090 (24 GiB) + Gemma-3-27B Q4_K_M 32K ctx (SWA keeps KV lean)",
+    "hardware": {
+      "mode": "discrete",
+      "label": "NVIDIA GeForce RTX 4090",
+      "gpus": [
+        {
+          "vendor": "nvidia",
+          "name": "NVIDIA GeForce RTX 4090",
+          "vram_bytes": 25769803776,
+          "memory_bandwidth_gbps": 1008,
+          "fp16_tflops": 165.2,
+          "backend": "cuda",
+          "pcie_gen": 4,
+          "pcie_lanes": 16,
+          "nvlink": false
+        }
+      ],
+      "system_ram_bytes": 68719476736,
+      "ram_bandwidth_gbps": 89.6
+    },
+    "model": {
+      "id": "google--gemma-3-27b-it",
+      "slug": "gemma-3-27b",
+      "name": "Gemma 3 27B IT",
+      "family": "gemma-3",
+      "organization": "google",
+      "hf_base_repo": "google/gemma-3-27b-it",
+      "architecture_type": "dense",
+      "attention_type": "gqa",
+      "total_params_b": 27.4,
+      "active_params_b": 27.4,
+      "num_experts": null,
+      "num_active_experts": null,
+      "num_layers": 62,
+      "num_swa_layers": 52,
+      "sliding_window_size": 1024,
+      "num_ssm_layers": 0,
+      "hidden_size": 5376,
+      "num_attention_heads": 32,
+      "num_kv_heads": 16,
+      "head_dim": 128,
+      "kv_lora_rank": null,
+      "qk_rope_head_dim": null,
+      "ssm_state_bytes_per_layer": null,
+      "vocab_size": 262208,
+      "max_context_length": 131072,
+      "license": "gemma",
+      "hf_downloads_30d": 550000,
+      "hf_likes": 2800,
+      "popularity_rank": 7,
+      "verified_specs": true
+    },
+    "variant_size_bytes": 16500000000,
+    "params": {
+      "quant_label": "Q4_K_M",
+      "format": "gguf",
+      "context_length": 32768,
+      "engine": "llama.cpp"
+    },
+    "expected": {
+      "verdict": "FULL_GPU_OPTIMAL",
+      "vram_allocated_gib": 19.3,
+      "vram_tolerance_pct": 5,
+      "tok_per_sec_short": 45,
+      "tok_tolerance_pct": 20
+    }
+  },
+  {
+    "id": "rx-7900-xtx-llama31-8b-q8-8k-rocm",
+    "description": "AMD RX 7900 XTX (24 GiB, 960 GB/s) + Llama-3.1-8B Q8_0 8K ctx (llama.cpp ROCm)",
+    "hardware": {
+      "mode": "discrete",
+      "label": "AMD Radeon RX 7900 XTX",
+      "gpus": [
+        {
+          "vendor": "amd",
+          "name": "AMD Radeon RX 7900 XTX",
+          "vram_bytes": 25769803776,
+          "memory_bandwidth_gbps": 960,
+          "fp16_tflops": 122.8,
+          "backend": "rocm",
+          "pcie_gen": 4,
+          "pcie_lanes": 16,
+          "nvlink": false
+        }
+      ],
+      "system_ram_bytes": 68719476736,
+      "ram_bandwidth_gbps": 89.6
+    },
+    "model": {
+      "id": "meta-llama--llama-3.1-8b-instruct",
+      "slug": "llama-3.1-8b",
+      "name": "Llama 3.1 8B Instruct",
+      "family": "llama-3",
+      "organization": "meta-llama",
+      "hf_base_repo": "meta-llama/Llama-3.1-8B-Instruct",
+      "architecture_type": "dense",
+      "attention_type": "gqa",
+      "total_params_b": 8.03,
+      "active_params_b": 8.03,
+      "num_experts": null,
+      "num_active_experts": null,
+      "num_layers": 32,
+      "num_swa_layers": 0,
+      "sliding_window_size": null,
+      "num_ssm_layers": 0,
+      "hidden_size": 4096,
+      "num_attention_heads": 32,
+      "num_kv_heads": 8,
+      "head_dim": 128,
+      "kv_lora_rank": null,
+      "qk_rope_head_dim": null,
+      "ssm_state_bytes_per_layer": null,
+      "vocab_size": 128256,
+      "max_context_length": 131072,
+      "license": "llama3.1",
+      "hf_downloads_30d": 1000000,
+      "hf_likes": 5000,
+      "popularity_rank": 1,
+      "verified_specs": true
+    },
+    "variant_size_bytes": 8540000000,
+    "params": {
+      "quant_label": "Q8_0",
+      "format": "gguf",
+      "context_length": 8192,
+      "engine": "llama.cpp"
+    },
+    "expected": {
+      "verdict": "FULL_GPU_OPTIMAL",
+      "vram_allocated_gib": 9.7,
+      "vram_tolerance_pct": 5,
+      "tok_per_sec_short": 74,
+      "tok_tolerance_pct": 20
+    }
+  },
+  {
+    "id": "arc-b580-12g-llama31-8b-q4km-vulkan",
+    "description": "Intel Arc B580 (12 GiB, 456 GB/s) + Llama-3.1-8B Q4_K_M 8K ctx (llama.cpp Vulkan/SYCL)",
+    "hardware": {
+      "mode": "discrete",
+      "label": "Intel Arc B580",
+      "gpus": [
+        {
+          "vendor": "intel",
+          "name": "Intel Arc B580",
+          "vram_bytes": 12884901888,
+          "memory_bandwidth_gbps": 456,
+          "fp16_tflops": 36.0,
+          "backend": "sycl",
+          "pcie_gen": 4,
+          "pcie_lanes": 8,
+          "nvlink": false
+        }
+      ],
+      "system_ram_bytes": 34359738368,
+      "ram_bandwidth_gbps": 76.8
+    },
+    "model": {
+      "id": "meta-llama--llama-3.1-8b-instruct",
+      "slug": "llama-3.1-8b",
+      "name": "Llama 3.1 8B Instruct",
+      "family": "llama-3",
+      "organization": "meta-llama",
+      "hf_base_repo": "meta-llama/Llama-3.1-8B-Instruct",
+      "architecture_type": "dense",
+      "attention_type": "gqa",
+      "total_params_b": 8.03,
+      "active_params_b": 8.03,
+      "num_experts": null,
+      "num_active_experts": null,
+      "num_layers": 32,
+      "num_swa_layers": 0,
+      "sliding_window_size": null,
+      "num_ssm_layers": 0,
+      "hidden_size": 4096,
+      "num_attention_heads": 32,
+      "num_kv_heads": 8,
+      "head_dim": 128,
+      "kv_lora_rank": null,
+      "qk_rope_head_dim": null,
+      "ssm_state_bytes_per_layer": null,
+      "vocab_size": 128256,
+      "max_context_length": 131072,
+      "license": "llama3.1",
+      "hf_downloads_30d": 1000000,
+      "hf_likes": 5000,
+      "popularity_rank": 1,
+      "verified_specs": true
+    },
+    "variant_size_bytes": 4920733888,
+    "params": {
+      "quant_label": "Q4_K_M",
+      "format": "gguf",
+      "context_length": 8192,
+      "engine": "llama.cpp"
+    },
+    "expected": {
+      "verdict": "FULL_GPU_OPTIMAL",
+      "vram_allocated_gib": 6.2,
+      "vram_tolerance_pct": 5,
+      "tok_per_sec_short": 49,
+      "tok_tolerance_pct": 20
+    }
+  },
+  {
+    "id": "m2-pro-16g-llama31-8b-mlx-4k",
+    "description": "Apple M2 Pro 16 GiB (200 GB/s) + Llama-3.1-8B MLX 4-bit 4K ctx",
+    "hardware": {
+      "mode": "unified",
+      "label": "Apple M2 Pro (16 GB)",
+      "unified": {
+        "vendor": "apple",
+        "chip_name": "Apple M2 Pro",
+        "total_memory_bytes": 17179869184,
+        "memory_bandwidth_gbps": 200,
+        "gpu_cores": 19,
+        "fp16_tflops": 6.8,
+        "default_vram_ratio": 0.667,
+        "max_override_vram_ratio": 0.75
+      },
+      "system_ram_bytes": 17179869184,
+      "ram_bandwidth_gbps": 200,
+      "os": "macos"
+    },
+    "model": {
+      "id": "meta-llama--llama-3.1-8b-instruct",
+      "slug": "llama-3.1-8b",
+      "name": "Llama 3.1 8B Instruct",
+      "family": "llama-3",
+      "organization": "meta-llama",
+      "hf_base_repo": "meta-llama/Llama-3.1-8B-Instruct",
+      "architecture_type": "dense",
+      "attention_type": "gqa",
+      "total_params_b": 8.03,
+      "active_params_b": 8.03,
+      "num_experts": null,
+      "num_active_experts": null,
+      "num_layers": 32,
+      "num_swa_layers": 0,
+      "sliding_window_size": null,
+      "num_ssm_layers": 0,
+      "hidden_size": 4096,
+      "num_attention_heads": 32,
+      "num_kv_heads": 8,
+      "head_dim": 128,
+      "kv_lora_rank": null,
+      "qk_rope_head_dim": null,
+      "ssm_state_bytes_per_layer": null,
+      "vocab_size": 128256,
+      "max_context_length": 131072,
+      "license": "llama3.1",
+      "hf_downloads_30d": 1000000,
+      "hf_likes": 5000,
+      "popularity_rank": 1,
+      "verified_specs": true
+    },
+    "params": {
+      "quant_label": "MLX 4-bit",
+      "format": "mlx",
+      "context_length": 4096,
+      "engine": "mlx"
+    },
+    "expected": {
+      "verdict": "FULL_GPU_OPTIMAL",
+      "vram_allocated_gib": 5.3,
+      "vram_tolerance_pct": 5,
+      "tok_per_sec_short": 32,
+      "tok_tolerance_pct": 20
+    }
+  },
+  {
+    "id": "m2-ultra-192g-deepseek-v3-q2k",
+    "description": "Apple M2 Ultra 192 GiB (800 GB/s) + Qwen3-235B-A22B Q4_K_M 16K ctx (llama.cpp Metal)",
+    "hardware": {
+      "mode": "unified",
+      "label": "Apple M2 Ultra 76-Core (192 GB)",
+      "unified": {
+        "vendor": "apple",
+        "chip_name": "Apple M2 Ultra",
+        "total_memory_bytes": 206158430208,
+        "memory_bandwidth_gbps": 800,
+        "gpu_cores": 76,
+        "fp16_tflops": 27.2,
+        "default_vram_ratio": 0.75,
+        "max_override_vram_ratio": 0.88
+      },
+      "system_ram_bytes": 206158430208,
+      "ram_bandwidth_gbps": 800,
+      "os": "macos"
+    },
+    "model": {
+      "id": "qwen--qwen3-235b-a22b",
+      "slug": "qwen3-235b",
+      "name": "Qwen3 235B A22B",
+      "family": "qwen3",
+      "organization": "Qwen",
+      "hf_base_repo": "Qwen/Qwen3-235B-A22B",
+      "architecture_type": "moe",
+      "attention_type": "gqa",
+      "total_params_b": 235.1,
+      "active_params_b": 22.0,
+      "num_experts": 128,
+      "num_active_experts": 8,
+      "num_layers": 94,
+      "num_swa_layers": 0,
+      "sliding_window_size": null,
+      "num_ssm_layers": 0,
+      "hidden_size": 4096,
+      "num_attention_heads": 64,
+      "num_kv_heads": 4,
+      "head_dim": 128,
+      "kv_lora_rank": null,
+      "qk_rope_head_dim": null,
+      "ssm_state_bytes_per_layer": null,
+      "vocab_size": 151936,
+      "max_context_length": 131072,
+      "license": "apache-2.0",
+      "hf_downloads_30d": 650000,
+      "hf_likes": 3200,
+      "popularity_rank": 4,
+      "verified_specs": true
+    },
+    "variant_size_bytes": 142000000000,
+    "params": {
+      "quant_label": "Q4_K_M",
+      "format": "gguf",
+      "context_length": 16384,
+      "engine": "llama.cpp"
+    },
+    "expected": {
+      "verdict": "FULL_GPU_OPTIMAL",
+      "vram_allocated_gib": 135.7,
+      "vram_tolerance_pct": 5,
+      "tok_per_sec_short": 24,
+      "tok_tolerance_pct": 20
+    }
+  },
+  {
+    "id": "strix-halo-128g-llama33-70b-q4km-rocm",
+    "description": "AMD Strix Halo 128 GiB (256 GB/s) + Llama-3.3-70B Q4_K_M 8K ctx (ROCm)",
+    "hardware": {
+      "mode": "unified",
+      "label": "AMD Ryzen AI Max+ 395 (128 GB)",
+      "unified": {
+        "vendor": "amd",
+        "chip_name": "AMD Ryzen AI Max+ 395",
+        "total_memory_bytes": 137438953472,
+        "memory_bandwidth_gbps": 256,
+        "gpu_cores": 40,
+        "fp16_tflops": 59.0,
+        "default_vram_ratio": 0.75,
+        "max_override_vram_ratio": 0.75
+      },
+      "system_ram_bytes": 137438953472,
+      "ram_bandwidth_gbps": 256,
+      "os": "linux"
+    },
+    "model": {
+      "id": "meta-llama--llama-3.3-70b-instruct",
+      "slug": "llama-3.3-70b",
+      "name": "Llama 3.3 70B Instruct",
+      "family": "llama-3",
+      "organization": "meta-llama",
+      "hf_base_repo": "meta-llama/Llama-3.3-70B-Instruct",
+      "architecture_type": "dense",
+      "attention_type": "gqa",
+      "total_params_b": 70.55,
+      "active_params_b": 70.55,
+      "num_experts": null,
+      "num_active_experts": null,
+      "num_layers": 80,
+      "num_swa_layers": 0,
+      "sliding_window_size": null,
+      "num_ssm_layers": 0,
+      "hidden_size": 8192,
+      "num_attention_heads": 64,
+      "num_kv_heads": 8,
+      "head_dim": 128,
+      "kv_lora_rank": null,
+      "qk_rope_head_dim": null,
+      "ssm_state_bytes_per_layer": null,
+      "vocab_size": 128256,
+      "max_context_length": 131072,
+      "license": "llama3.3",
+      "hf_downloads_30d": 800000,
+      "hf_likes": 3500,
+      "popularity_rank": 3,
+      "verified_specs": true
+    },
+    "variant_size_bytes": 42520000000,
+    "params": {
+      "quant_label": "Q4_K_M",
+      "format": "gguf",
+      "context_length": 8192,
+      "engine": "llama.cpp"
+    },
+    "expected": {
+      "verdict": "HYBRID_USABLE",
+      "vram_allocated_gib": 42.9,
+      "vram_tolerance_pct": 5,
+      "tok_per_sec_short": 4.2,
+      "tok_tolerance_pct": 25
+    }
+  },
+  {
+    "id": "h100-80g-llama33-70b-fp8-vllm",
+    "description": "NVIDIA H100 PCIe 80 GiB (2000 GB/s) + Llama-3.3-70B FP8 16K ctx FP8 KV (vLLM)",
+    "hardware": {
+      "mode": "discrete",
+      "label": "NVIDIA H100 80GB PCIe",
+      "gpus": [
+        {
+          "vendor": "nvidia",
+          "name": "NVIDIA H100 80GB PCIe",
+          "vram_bytes": 85899345920,
+          "memory_bandwidth_gbps": 2000,
+          "fp16_tflops": 756.0,
+          "backend": "cuda",
+          "pcie_gen": 5,
+          "pcie_lanes": 16,
+          "nvlink": false
+        }
+      ],
+      "system_ram_bytes": 274877906944,
+      "ram_bandwidth_gbps": 307.2
+    },
+    "model": {
+      "id": "meta-llama--llama-3.3-70b-instruct",
+      "slug": "llama-3.3-70b",
+      "name": "Llama 3.3 70B Instruct",
+      "family": "llama-3",
+      "organization": "meta-llama",
+      "hf_base_repo": "meta-llama/Llama-3.3-70B-Instruct",
+      "architecture_type": "dense",
+      "attention_type": "gqa",
+      "total_params_b": 70.55,
+      "active_params_b": 70.55,
+      "num_experts": null,
+      "num_active_experts": null,
+      "num_layers": 80,
+      "num_swa_layers": 0,
+      "sliding_window_size": null,
+      "num_ssm_layers": 0,
+      "hidden_size": 8192,
+      "num_attention_heads": 64,
+      "num_kv_heads": 8,
+      "head_dim": 128,
+      "kv_lora_rank": null,
+      "qk_rope_head_dim": null,
+      "ssm_state_bytes_per_layer": null,
+      "vocab_size": 128256,
+      "max_context_length": 131072,
+      "license": "llama3.3",
+      "hf_downloads_30d": 800000,
+      "hf_likes": 3500,
+      "popularity_rank": 3,
+      "verified_specs": true
+    },
+    "params": {
+      "quant_label": "FP8",
+      "format": "safetensors",
+      "context_length": 16384,
+      "engine": "vllm",
+      "kv_quant_k": "fp8",
+      "kv_quant_v": "fp8"
+    },
+    "expected": {
+      "verdict": "FULL_GPU_OPTIMAL",
+      "tok_per_sec_short": 22.0,
+      "tok_tolerance_pct": 20
+    }
+  },
+  {
+    "id": "rtx-3080-10g-phi4-14b-q4km-hybrid",
+    "description": "RTX 3080 10 GiB (760 GB/s) + Phi-4 14B Q4_K_M 8K ctx (Hybrid)",
+    "hardware": {
+      "mode": "discrete",
+      "label": "NVIDIA GeForce RTX 3080",
+      "gpus": [
+        {
+          "vendor": "nvidia",
+          "name": "NVIDIA GeForce RTX 3080",
+          "vram_bytes": 10737418240,
+          "memory_bandwidth_gbps": 760,
+          "fp16_tflops": 59.5,
+          "backend": "cuda",
+          "pcie_gen": 4,
+          "pcie_lanes": 16,
+          "nvlink": false
+        }
+      ],
+      "system_ram_bytes": 34359738368,
+      "ram_bandwidth_gbps": 51.2,
+      "cpu": {
+        "name": "Intel Core i7-13700K",
+        "physical_cores": 16,
+        "logical_threads": 24,
+        "simd_level": "avx2"
+      }
+    },
+    "model": {
+      "id": "microsoft--phi-4",
+      "slug": "phi-4-14b",
+      "name": "Phi-4 14B",
+      "family": "phi-4",
+      "organization": "microsoft",
+      "hf_base_repo": "microsoft/phi-4",
+      "architecture_type": "dense",
+      "attention_type": "gqa",
+      "total_params_b": 14.66,
+      "active_params_b": 14.66,
+      "num_experts": null,
+      "num_active_experts": null,
+      "num_layers": 40,
+      "num_swa_layers": 0,
+      "sliding_window_size": null,
+      "num_ssm_layers": 0,
+      "hidden_size": 5120,
+      "num_attention_heads": 40,
+      "num_kv_heads": 10,
+      "head_dim": 128,
+      "kv_lora_rank": null,
+      "qk_rope_head_dim": null,
+      "ssm_state_bytes_per_layer": null,
+      "vocab_size": 100352,
+      "max_context_length": 16384,
+      "license": "mit",
+      "hf_downloads_30d": 350000,
+      "hf_likes": 1900,
+      "popularity_rank": 15,
+      "verified_specs": true
+    },
+    "variant_size_bytes": 9050000000,
+    "params": {
+      "quant_label": "Q4_K_M",
+      "format": "gguf",
+      "context_length": 8192,
+      "engine": "llama.cpp"
+    },
+    "expected": {
+      "verdict": "HYBRID_USABLE",
+      "tok_per_sec_short": 15.0,
+      "tok_tolerance_pct": 30
+    }
+  },
+  {
+    "id": "cpu-only-ryzen-7950x-llama31-8b-q4km",
+    "description": "CPU-only Ryzen 9 7950X (64 GiB DDR5-5600, 89.6 GB/s AVX-512) + Llama-3.1-8B Q4_K_M",
+    "hardware": {
+      "mode": "cpu_only",
+      "label": "AMD Ryzen 9 7950X (CPU Only)",
+      "gpus": [],
+      "system_ram_bytes": 68719476736,
+      "ram_bandwidth_gbps": 89.6,
+      "cpu": {
+        "name": "AMD Ryzen 9 7950X",
+        "physical_cores": 16,
+        "logical_threads": 32,
+        "simd_level": "avx512"
+      }
+    },
+    "model": {
+      "id": "meta-llama--llama-3.1-8b-instruct",
+      "slug": "llama-3.1-8b",
+      "name": "Llama 3.1 8B Instruct",
+      "family": "llama-3",
+      "organization": "meta-llama",
+      "hf_base_repo": "meta-llama/Llama-3.1-8B-Instruct",
+      "architecture_type": "dense",
+      "attention_type": "gqa",
+      "total_params_b": 8.03,
+      "active_params_b": 8.03,
+      "num_experts": null,
+      "num_active_experts": null,
+      "num_layers": 32,
+      "num_swa_layers": 0,
+      "sliding_window_size": null,
+      "num_ssm_layers": 0,
+      "hidden_size": 4096,
+      "num_attention_heads": 32,
+      "num_kv_heads": 8,
+      "head_dim": 128,
+      "kv_lora_rank": null,
+      "qk_rope_head_dim": null,
+      "ssm_state_bytes_per_layer": null,
+      "vocab_size": 128256,
+      "max_context_length": 131072,
+      "license": "llama3.1",
+      "hf_downloads_30d": 1000000,
+      "hf_likes": 5000,
+      "popularity_rank": 1,
+      "verified_specs": true
+    },
+    "variant_size_bytes": 4920733888,
+    "params": {
+      "quant_label": "Q4_K_M",
+      "format": "gguf",
+      "context_length": 8192,
+      "engine": "llama.cpp"
+    },
+    "expected": {
+      "verdict": "HYBRID_USABLE",
+      "tok_per_sec_short": 11.5,
+      "tok_tolerance_pct": 30
+    }
+  },
+  {
+    "id": "rtx-4090-moe-expert-offload-mixtral",
+    "description": "RTX 4090 + 64 GiB DDR5 + Mixtral 8x7B Q4_K_M 32K ctx (MoE expert offload keeps KV in VRAM)",
+    "hardware": {
+      "mode": "discrete",
+      "label": "RTX 4090 + 64GB DDR5",
+      "gpus": [
+        {
+          "vendor": "nvidia",
+          "name": "NVIDIA GeForce RTX 4090",
+          "vram_bytes": 25769803776,
+          "memory_bandwidth_gbps": 1008,
+          "fp16_tflops": 165.2,
+          "backend": "cuda",
+          "pcie_gen": 4,
+          "pcie_lanes": 16,
+          "nvlink": false
+        }
+      ],
+      "system_ram_bytes": 68719476736,
+      "ram_bandwidth_gbps": 89.6,
+      "cpu": {
+        "name": "AMD Ryzen 9 7950X",
+        "physical_cores": 16,
+        "logical_threads": 32,
+        "simd_level": "avx512"
+      }
+    },
+    "model": {
+      "id": "mistralai--mixtral-8x7b-instruct-v0.1",
+      "slug": "mixtral-8x7b",
+      "name": "Mixtral 8x7B Instruct",
+      "family": "mixtral",
+      "organization": "mistralai",
+      "hf_base_repo": "mistralai/Mixtral-8x7B-Instruct-v0.1",
+      "architecture_type": "moe",
+      "attention_type": "gqa",
+      "total_params_b": 46.7,
+      "active_params_b": 12.9,
+      "num_experts": 8,
+      "num_active_experts": 2,
+      "num_layers": 32,
+      "num_swa_layers": 0,
+      "sliding_window_size": null,
+      "num_ssm_layers": 0,
+      "hidden_size": 4096,
+      "num_attention_heads": 32,
+      "num_kv_heads": 8,
+      "head_dim": 128,
+      "kv_lora_rank": null,
+      "qk_rope_head_dim": null,
+      "ssm_state_bytes_per_layer": null,
+      "vocab_size": 32000,
+      "max_context_length": 32768,
+      "license": "apache-2.0",
+      "hf_downloads_30d": 400000,
+      "hf_likes": 2900,
+      "popularity_rank": 12,
+      "verified_specs": true
+    },
+    "variant_size_bytes": 28400000000,
+    "params": {
+      "quant_label": "Q4_K_M",
+      "format": "gguf",
+      "context_length": 32768,
+      "engine": "llama.cpp",
+      "moe_expert_offload": true
+    },
+    "expected": {
+      "verdict": "HYBRID_USABLE",
+      "tok_per_sec_full": 15.5,
+      "tok_tolerance_pct": 30
+    }
+  },
+  {
+    "id": "rtx-4090-plus-3090-heterogeneous-70b",
+    "description": "Heterogeneous RTX 4090 + RTX 3090 (48 GiB) + Llama-3.3-70B Q4_K_M 8K ctx (llama.cpp)",
+    "hardware": {
+      "mode": "discrete",
+      "label": "RTX 4090 + RTX 3090",
+      "gpus": [
+        {
+          "vendor": "nvidia",
+          "name": "NVIDIA GeForce RTX 4090",
+          "vram_bytes": 25769803776,
+          "memory_bandwidth_gbps": 1008,
+          "fp16_tflops": 165.2,
+          "backend": "cuda",
+          "pcie_gen": 4,
+          "pcie_lanes": 16,
+          "nvlink": false
+        },
+        {
+          "vendor": "nvidia",
+          "name": "NVIDIA GeForce RTX 3090",
+          "vram_bytes": 25769803776,
+          "memory_bandwidth_gbps": 936,
+          "fp16_tflops": 71.0,
+          "backend": "cuda",
+          "pcie_gen": 4,
+          "pcie_lanes": 16,
+          "nvlink": false
+        }
+      ],
+      "system_ram_bytes": 68719476736,
+      "ram_bandwidth_gbps": 89.6
+    },
+    "model": {
+      "id": "meta-llama--llama-3.3-70b-instruct",
+      "slug": "llama-3.3-70b",
+      "name": "Llama 3.3 70B Instruct",
+      "family": "llama-3",
+      "organization": "meta-llama",
+      "hf_base_repo": "meta-llama/Llama-3.3-70B-Instruct",
+      "architecture_type": "dense",
+      "attention_type": "gqa",
+      "total_params_b": 70.55,
+      "active_params_b": 70.55,
+      "num_experts": null,
+      "num_active_experts": null,
+      "num_layers": 80,
+      "num_swa_layers": 0,
+      "sliding_window_size": null,
+      "num_ssm_layers": 0,
+      "hidden_size": 8192,
+      "num_attention_heads": 64,
+      "num_kv_heads": 8,
+      "head_dim": 128,
+      "kv_lora_rank": null,
+      "qk_rope_head_dim": null,
+      "ssm_state_bytes_per_layer": null,
+      "vocab_size": 128256,
+      "max_context_length": 131072,
+      "license": "llama3.3",
+      "hf_downloads_30d": 800000,
+      "hf_likes": 3500,
+      "popularity_rank": 3,
+      "verified_specs": true
+    },
+    "variant_size_bytes": 42520000000,
+    "params": {
+      "quant_label": "Q4_K_M",
+      "format": "gguf",
+      "context_length": 8192,
+      "engine": "llama.cpp"
+    },
+    "expected": {
+      "verdict": "FULL_GPU_OPTIMAL",
+      "vram_allocated_gib": 43.3,
+      "vram_tolerance_pct": 5,
+      "tok_per_sec_short": 17.5,
+      "tok_tolerance_pct": 20
+    }
+  },
+  {
+    "id": "rtx-4070-super-llama31-8b-q6k-8k",
+    "description": "RTX 4070 Super (12 GiB, 504 GB/s) + Llama-3.1-8B Q6_K 8K ctx (llama.cpp CUDA)",
+    "hardware": {
+      "mode": "discrete",
+      "label": "NVIDIA GeForce RTX 4070 Super",
+      "gpus": [
+        {
+          "vendor": "nvidia",
+          "name": "NVIDIA GeForce RTX 4070 Super",
+          "vram_bytes": 12884901888,
+          "memory_bandwidth_gbps": 504,
+          "fp16_tflops": 71.0,
+          "backend": "cuda",
+          "pcie_gen": 4,
+          "pcie_lanes": 16,
+          "nvlink": false
+        }
+      ],
+      "system_ram_bytes": 34359738368,
+      "ram_bandwidth_gbps": 76.8
+    },
+    "model": {
+      "id": "meta-llama--llama-3.1-8b-instruct",
+      "slug": "llama-3.1-8b",
+      "name": "Llama 3.1 8B Instruct",
+      "family": "llama-3",
+      "organization": "meta-llama",
+      "hf_base_repo": "meta-llama/Llama-3.1-8B-Instruct",
+      "architecture_type": "dense",
+      "attention_type": "gqa",
+      "total_params_b": 8.03,
+      "active_params_b": 8.03,
+      "num_experts": null,
+      "num_active_experts": null,
+      "num_layers": 32,
+      "num_swa_layers": 0,
+      "sliding_window_size": null,
+      "num_ssm_layers": 0,
+      "hidden_size": 4096,
+      "num_attention_heads": 32,
+      "num_kv_heads": 8,
+      "head_dim": 128,
+      "kv_lora_rank": null,
+      "qk_rope_head_dim": null,
+      "ssm_state_bytes_per_layer": null,
+      "vocab_size": 128256,
+      "max_context_length": 131072,
+      "license": "llama3.1",
+      "hf_downloads_30d": 1000000,
+      "hf_likes": 5000,
+      "popularity_rank": 1,
+      "verified_specs": true
+    },
+    "variant_size_bytes": 6596000000,
+    "params": {
+      "quant_label": "Q6_K",
+      "format": "gguf",
+      "context_length": 8192,
+      "engine": "llama.cpp"
+    },
+    "expected": {
+      "verdict": "FULL_GPU_OPTIMAL",
+      "vram_allocated_gib": 7.8,
+      "vram_tolerance_pct": 5,
+      "tok_per_sec_short": 57,
+      "tok_tolerance_pct": 20
+    }
+  },
+  {
+    "id": "m4-max-64g-qwen25-32b-mlx-8k",
+    "description": "Apple M4 Max 32c (64 GiB, 410 GB/s) + Qwen2.5-32B MLX 4-bit 8K ctx",
+    "hardware": {
+      "mode": "unified",
+      "label": "Apple M4 Max 32-Core (64 GB)",
+      "unified": {
+        "vendor": "apple",
+        "chip_name": "Apple M4 Max",
+        "total_memory_bytes": 68719476736,
+        "memory_bandwidth_gbps": 410,
+        "gpu_cores": 32,
+        "fp16_tflops": 29.4,
+        "default_vram_ratio": 0.75,
+        "max_override_vram_ratio": 0.88
+      },
+      "system_ram_bytes": 68719476736,
+      "ram_bandwidth_gbps": 410,
+      "os": "macos"
+    },
+    "model": {
+      "id": "qwen--qwen2.5-32b-instruct",
+      "slug": "qwen2.5-32b",
+      "name": "Qwen 2.5 32B Instruct",
+      "family": "qwen2.5",
+      "organization": "Qwen",
+      "hf_base_repo": "Qwen/Qwen2.5-32B-Instruct",
+      "architecture_type": "dense",
+      "attention_type": "gqa",
+      "total_params_b": 32.76,
+      "active_params_b": 32.76,
+      "num_experts": null,
+      "num_active_experts": null,
+      "num_layers": 64,
+      "num_swa_layers": 0,
+      "sliding_window_size": null,
+      "num_ssm_layers": 0,
+      "hidden_size": 5120,
+      "num_attention_heads": 40,
+      "num_kv_heads": 8,
+      "head_dim": 128,
+      "kv_lora_rank": null,
+      "qk_rope_head_dim": null,
+      "ssm_state_bytes_per_layer": null,
+      "vocab_size": 152064,
+      "max_context_length": 131072,
+      "license": "apache-2.0",
+      "hf_downloads_30d": 600000,
+      "hf_likes": 2500,
+      "popularity_rank": 5,
+      "verified_specs": true
+    },
+    "params": {
+      "quant_label": "MLX 4-bit",
+      "format": "mlx",
+      "context_length": 8192,
+      "engine": "mlx"
+    },
+    "expected": {
+      "verdict": "FULL_GPU_OPTIMAL",
+      "vram_allocated_gib": 20.5,
+      "vram_tolerance_pct": 5,
+      "tok_per_sec_short": 16.5,
+      "tok_tolerance_pct": 20
+    }
+  },
+  {
+    "id": "rtx-3060-8g-phi4-14b-hybrid",
+    "description": "RTX 3060 8 GiB (240 GB/s) + Phi-4 14B Q4_K_M 8K ctx (Hybrid)",
+    "hardware": {
+      "mode": "discrete",
+      "label": "NVIDIA GeForce RTX 3060 8GB",
+      "gpus": [
+        {
+          "vendor": "nvidia",
+          "name": "NVIDIA GeForce RTX 3060 8GB",
+          "vram_bytes": 8589934592,
+          "memory_bandwidth_gbps": 240,
+          "fp16_tflops": 18.0,
+          "backend": "cuda",
+          "pcie_gen": 4,
+          "pcie_lanes": 16,
+          "nvlink": false
+        }
+      ],
+      "system_ram_bytes": 34359738368,
+      "ram_bandwidth_gbps": 51.2,
+      "cpu": {
+        "name": "AMD Ryzen 5 7600",
+        "physical_cores": 6,
+        "logical_threads": 12,
+        "simd_level": "avx512"
+      }
+    },
+    "model": {
+      "id": "microsoft--phi-4",
+      "slug": "phi-4-14b",
+      "name": "Phi-4 14B",
+      "family": "phi-4",
+      "organization": "microsoft",
+      "hf_base_repo": "microsoft/phi-4",
+      "architecture_type": "dense",
+      "attention_type": "gqa",
+      "total_params_b": 14.66,
+      "active_params_b": 14.66,
+      "num_experts": null,
+      "num_active_experts": null,
+      "num_layers": 40,
+      "num_swa_layers": 0,
+      "sliding_window_size": null,
+      "num_ssm_layers": 0,
+      "hidden_size": 5120,
+      "num_attention_heads": 40,
+      "num_kv_heads": 10,
+      "head_dim": 128,
+      "kv_lora_rank": null,
+      "qk_rope_head_dim": null,
+      "ssm_state_bytes_per_layer": null,
+      "vocab_size": 100352,
+      "max_context_length": 16384,
+      "license": "mit",
+      "hf_downloads_30d": 350000,
+      "hf_likes": 1900,
+      "popularity_rank": 15,
+      "verified_specs": true
+    },
+    "variant_size_bytes": 9050000000,
+    "params": {
+      "quant_label": "Q4_K_M",
+      "format": "gguf",
+      "context_length": 8192,
+      "engine": "llama.cpp"
+    },
+    "expected": {
+      "verdict": "HYBRID_USABLE",
+      "tok_per_sec_short": 8.0,
+      "tok_tolerance_pct": 30
+    }
+  },
+  {
+    "id": "rtx-4090-r1-distill-32b-q4km-8k",
+    "description": "RTX 4090 (24 GiB) + DeepSeek-R1-Distill-Qwen-32B Q4_K_M 8K ctx (llama.cpp CUDA)",
+    "hardware": {
+      "mode": "discrete",
+      "label": "NVIDIA GeForce RTX 4090",
+      "gpus": [
+        {
+          "vendor": "nvidia",
+          "name": "NVIDIA GeForce RTX 4090",
+          "vram_bytes": 25769803776,
+          "memory_bandwidth_gbps": 1008,
+          "fp16_tflops": 165.2,
+          "backend": "cuda",
+          "pcie_gen": 4,
+          "pcie_lanes": 16,
+          "nvlink": false
+        }
+      ],
+      "system_ram_bytes": 68719476736,
+      "ram_bandwidth_gbps": 89.6
+    },
+    "model": {
+      "id": "deepseek-ai--deepseek-r1-distill-qwen-32b",
+      "slug": "deepseek-r1-32b",
+      "name": "DeepSeek-R1-Distill-Qwen-32B",
+      "family": "qwen2.5",
+      "organization": "deepseek-ai",
+      "hf_base_repo": "deepseek-ai/DeepSeek-R1-Distill-Qwen-32B",
+      "architecture_type": "dense",
+      "attention_type": "gqa",
+      "total_params_b": 32.76,
+      "active_params_b": 32.76,
+      "num_experts": null,
+      "num_active_experts": null,
+      "num_layers": 64,
+      "num_swa_layers": 0,
+      "sliding_window_size": null,
+      "num_ssm_layers": 0,
+      "hidden_size": 5120,
+      "num_attention_heads": 40,
+      "num_kv_heads": 8,
+      "head_dim": 128,
+      "kv_lora_rank": null,
+      "qk_rope_head_dim": null,
+      "ssm_state_bytes_per_layer": null,
+      "vocab_size": 152064,
+      "max_context_length": 131072,
+      "license": "mit",
+      "hf_downloads_30d": 750000,
+      "hf_likes": 4100,
+      "popularity_rank": 4,
+      "verified_specs": true
+    },
+    "variant_size_bytes": 19851349248,
+    "params": {
+      "quant_label": "Q4_K_M",
+      "format": "gguf",
+      "context_length": 8192,
+      "engine": "llama.cpp"
+    },
+    "expected": {
+      "verdict": "FULL_GPU_OPTIMAL",
+      "vram_allocated_gib": 21.2,
+      "vram_tolerance_pct": 5,
+      "tok_per_sec_short": 38,
+      "tok_tolerance_pct": 20
+    }
+  },
+  {
+    "id": "dgx-spark-gb10-128g-llama33-70b-q4km",
+    "description": "NVIDIA DGX Spark GB10 (128 GiB, 273 GB/s) + Llama-3.3-70B Q4_K_M 8K ctx (CUDA)",
+    "hardware": {
+      "mode": "unified",
+      "label": "NVIDIA DGX Spark (GB10 128 GB)",
+      "unified": {
+        "vendor": "nvidia",
+        "chip_name": "NVIDIA GB10",
+        "total_memory_bytes": 137438953472,
+        "memory_bandwidth_gbps": 273,
+        "gpu_cores": 6144,
+        "fp16_tflops": 100.0,
+        "default_vram_ratio": 0.85,
+        "max_override_vram_ratio": 0.9
+      },
+      "system_ram_bytes": 137438953472,
+      "ram_bandwidth_gbps": 273,
+      "os": "linux"
+    },
+    "model": {
+      "id": "meta-llama--llama-3.3-70b-instruct",
+      "slug": "llama-3.3-70b",
+      "name": "Llama 3.3 70B Instruct",
+      "family": "llama-3",
+      "organization": "meta-llama",
+      "hf_base_repo": "meta-llama/Llama-3.3-70B-Instruct",
+      "architecture_type": "dense",
+      "attention_type": "gqa",
+      "total_params_b": 70.55,
+      "active_params_b": 70.55,
+      "num_experts": null,
+      "num_active_experts": null,
+      "num_layers": 80,
+      "num_swa_layers": 0,
+      "sliding_window_size": null,
+      "num_ssm_layers": 0,
+      "hidden_size": 8192,
+      "num_attention_heads": 64,
+      "num_kv_heads": 8,
+      "head_dim": 128,
+      "kv_lora_rank": null,
+      "qk_rope_head_dim": null,
+      "ssm_state_bytes_per_layer": null,
+      "vocab_size": 128256,
+      "max_context_length": 131072,
+      "license": "llama3.3",
+      "hf_downloads_30d": 800000,
+      "hf_likes": 3500,
+      "popularity_rank": 3,
+      "verified_specs": true
+    },
+    "variant_size_bytes": 42520000000,
+    "params": {
+      "quant_label": "Q4_K_M",
+      "format": "gguf",
+      "context_length": 8192,
+      "engine": "llama.cpp"
+    },
+    "expected": {
+      "verdict": "FULL_GPU_OPTIMAL",
+      "vram_allocated_gib": 42.9,
+      "vram_tolerance_pct": 5,
+      "tok_per_sec_short": 5.0,
+      "tok_tolerance_pct": 20
+    }
+  }
+]
