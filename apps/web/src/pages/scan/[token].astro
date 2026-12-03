@@ -1,0 +1,114 @@
+---
+export const prerender = false;
+
+import { ScanLookupResponseSchema } from "@mitchy/schema";
+import ScanHydrator from "../../islands/ScanHydrator";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { loadServerCatalog } from "../../lib/catalog-server";
+import { formatBytes, pickDefaultModel } from "../../lib/format";
+
+Astro.response.headers.set("Cache-Control", "private, no-store");
+Astro.response.headers.set("Referrer-Policy", "no-referrer");
+Astro.response.headers.set("X-Robots-Tag", "noindex, nofollow");
+
+const TOKEN_RE = /^[A-Za-z0-9_-]{43}$/;
+const { token } = Astro.params;
+
+let lookupData: ReturnType<typeof ScanLookupResponseSchema.parse> | null = null;
+let lookupError: string | null = null;
+
+if (!token || !TOKEN_RE.test(token)) {
+  Astro.response.status = 400;
+  lookupError = "Malformed scan token.";
+} else {
+  try {
+    const { env } = await import("cloudflare:workers");
+    const typedEnv = env as unknown as Env;
+    const apiRes = await typedEnv.API_SERVICE.fetch(
+      `https://internal/internal/scan/${encodeURIComponent(token)}`,
+    );
+    if (!apiRes.ok) {
+      Astro.response.status = 404;
+      lookupError = "Scan link not found, already consumed, or expired (15-minute TTL).";
+    } else {
+      const json = await apiRes.json();
+      lookupData = ScanLookupResponseSchema.parse(json);
+    }
+  } catch {
+    Astro.response.status = 502;
+    lookupError = "Could not load scan from backend API service.";
+  }
+}
+
+const catalog = await loadServerCatalog();
+const defaultModel = pickDefaultModel(catalog.models);
+---
+
+<BaseLayout
+  title="Hardware Scan Import | mitchy"
+  description="Single-use local hardware scan hydration."
+  noindex={true}
+>
+  <section class="max-w-3xl space-y-5">
+    <h1 class="text-2xl font-bold tracking-tight">Scanned Hardware Profile</h1>
+
+    {
+      lookupError && (
+        <div class="rounded-xl border border-rose-500/40 bg-rose-500/10 p-5 space-y-3">
+          <p class="text-sm font-medium text-rose-400">{lookupError}</p>
+          <div class="flex flex-wrap gap-3 text-xs">
+            <a href="/scanner" class="underline text-[var(--color-accent)]">
+              Run a fresh scan →
+            </a>
+            <a href="/" class="underline">
+              Configure hardware manually
+            </a>
+          </div>
+        </div>
+      )
+    }
+
+    {
+      lookupData && (
+        <>
+          <ScanHydrator
+            client:load
+            token={lookupData.token}
+            matchedHardware={lookupData.matched_hardware}
+            defaultModelSlug={defaultModel?.slug ?? catalog.models[0]?.slug ?? "qwen3-32b"}
+          />
+
+          <div class="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 space-y-3 text-xs">
+            <h2 class="text-sm font-semibold">Detected System Summary</h2>
+            <dl class="grid grid-cols-1 sm:grid-cols-2 gap-3 tabular-nums">
+              <div>
+                <dt class="text-[var(--color-muted)]">Matched Profile</dt>
+                <dd class="font-semibold">{lookupData.matched_hardware.label}</dd>
+              </div>
+              <div>
+                <dt class="text-[var(--color-muted)]">OS / Arch</dt>
+                <dd class="font-semibold">
+                  {lookupData.scan_payload.os} / {lookupData.scan_payload.arch}
+                </dd>
+              </div>
+              <div>
+                <dt class="text-[var(--color-muted)]">CPU</dt>
+                <dd class="font-semibold">
+                  {lookupData.scan_payload.cpu.brand} ({lookupData.scan_payload.cpu.physical_cores}C/
+                  {lookupData.scan_payload.cpu.logical_threads}T)
+                </dd>
+              </div>
+              <div>
+                <dt class="text-[var(--color-muted)]">System Memory</dt>
+                <dd class="font-semibold">
+                  {formatBytes(lookupData.scan_payload.memory.total_ram_bytes)}
+                  {lookupData.scan_payload.memory.is_unified ? " (Unified)" : ""}
+                </dd>
+              </div>
+            </dl>
+          </div>
+        </>
+      )
+    }
+  </section>
+</BaseLayout>

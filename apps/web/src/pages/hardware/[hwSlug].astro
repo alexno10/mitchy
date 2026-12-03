@@ -1,0 +1,153 @@
+---
+export const prerender = false;
+
+import { evaluateCompatibility, normalizeRuntimeParams } from "@mitchy/engine";
+import InteractiveTuner from "../../islands/InteractiveTuner";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { loadServerCatalog } from "../../lib/catalog-server";
+import { formatBytes, pickDefaultModel, speedTierClass, verdictMeta } from "../../lib/format";
+import { profileFromGpu, profileFromUnified } from "../../lib/rig-store";
+
+const { hwSlug } = Astro.params;
+const catalog = await loadServerCatalog();
+
+const gpu = catalog.gpus.find((g) => g.slug === hwSlug);
+const unified = catalog.unified_systems.find((u) => u.slug === hwSlug);
+
+if (!gpu && !unified) {
+  return new Response("Hardware profile not found", { status: 404 });
+}
+
+Astro.cache?.set?.({
+  maxAge: 3600,
+  swr: 86400,
+  tags: ["catalog", `hw:${hwSlug}`],
+});
+
+const profile = gpu
+  ? profileFromGpu(gpu, { ramGb: 64, cpu: catalog.cpus[0] })
+  : profileFromUnified(unified!);
+
+const hwTitle = gpu ? gpu.name : `${unified!.chip_name} (${unified!.tier_label})`;
+const specsLine = gpu
+  ? `${gpu.vram_gb} GiB VRAM · ${gpu.memory_bandwidth_gbps} GB/s bandwidth · ${gpu.fp16_tflops} FP16 TFLOPS · ${gpu.primary_backend.toUpperCase()} (assumed 64 GiB System RAM for hybrid spillover)`
+  : `${unified!.total_memory_gb} GiB Unified Memory · ${unified!.memory_bandwidth_gbps} GB/s bandwidth · ${unified!.gpu_cores} GPU cores`;
+
+const models = [...catalog.models].sort((a, b) => a.popularity_rank - b.popularity_rank);
+const rows = models.map((model) => {
+  const rec = model.variants.find((v) => v.is_recommended) ?? model.variants[0];
+  const params = normalizeRuntimeParams({
+    quant_label: rec?.quant_label ?? "Q4_K_M",
+    format: rec?.format,
+    context_length: Math.min(8192, model.max_context_length),
+  });
+  return {
+    model,
+    quant: params.quant_label,
+    evalResult: evaluateCompatibility(profile, model, params, rec, model.variants),
+  };
+});
+
+const featuredModel =
+  rows.find((r) => r.evalResult.verdict === "FULL_GPU_OPTIMAL")?.model ??
+  pickDefaultModel(models) ??
+  models[0]!;
+const featuredRec =
+  featuredModel.variants.find((v) => v.is_recommended) ?? featuredModel.variants[0];
+const featuredParams = normalizeRuntimeParams({
+  quant_label: featuredRec?.quant_label ?? "Q4_K_M",
+  format: featuredRec?.format,
+  context_length: Math.min(8192, featuredModel.max_context_length),
+});
+---
+
+<BaseLayout
+  title={`Best Local LLMs for ${hwTitle} — VRAM Fit & Speed | mitchy`}
+  description={`See which local LLMs run on ${hwTitle} (${specsLine}), with estimated tokens/sec and launch commands.`}
+  canonicalPath={`/hardware/${hwSlug}`}
+>
+  <article class="space-y-8">
+    <header class="space-y-2">
+      <div class="text-xs text-[var(--color-muted)]">
+        <a href="/hardware" class="hover:underline">Hardware</a> / {profile.mode.replace("_", " ")}
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">Best Local LLMs for {hwTitle}</h1>
+      <p class="text-sm text-[var(--color-muted)]">{specsLine}</p>
+    </header>
+
+    <InteractiveTuner
+      client:idle
+      profile={profile}
+      model={featuredModel}
+      initialParams={featuredParams}
+    />
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-semibold">All {rows.length} Models on {hwTitle}</h2>
+      <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="hw-models-heading">
+        <h3 id="hw-models-heading" class="sr-only">Model Compatibility on {hwTitle}</h3>
+        <table
+          class="responsive-table"
+          style="--label-2: 'Params / Arch'; --label-3: 'Quant & Memory'; --label-4: 'Verdict'; --label-5: 'Est. Speed'; --label-6: 'Detailed Page';"
+        >
+          <thead>
+            <tr>
+              <th scope="col">Model</th>
+              <th scope="col">Params / Arch</th>
+              <th scope="col">Quant &amp; Memory</th>
+              <th scope="col">Verdict</th>
+              <th scope="col">Est. Speed</th>
+              <th scope="col">Full Analysis</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              rows.map(({ model, quant, evalResult }) => {
+                const vMeta = verdictMeta(evalResult.verdict);
+                return (
+                  <tr class="hover:bg-[var(--color-surface-elevated)]/60">
+                    <th scope="row">
+                      <a
+                        href={`/models/${model.slug}`}
+                        class="hover:text-[var(--color-accent)] font-semibold"
+                      >
+                        {model.name}
+                      </a>
+                      <div class="text-[11px] font-normal text-[var(--color-muted)]">
+                        {model.organization}
+                      </div>
+                    </th>
+                    <td class="tabular-nums">
+                      {model.total_params_b}B {model.architecture_type.toUpperCase()}
+                    </td>
+                    <td class="tabular-nums">
+                      <code>{quant}</code> · {formatBytes(evalResult.memory.total_required_bytes)}
+                    </td>
+                    <td>
+                      <span class={`px-2 py-0.5 rounded-full text-xs font-semibold ${vMeta.badgeClass}`}>
+                        {vMeta.label}
+                      </span>
+                    </td>
+                    <td class="tabular-nums">
+                      <span class={`font-semibold ${speedTierClass(evalResult.speed_tier)}`}>
+                        {evalResult.throughput.decode_short_ctx.tok_per_sec.toFixed(1)} tok/s
+                      </span>
+                    </td>
+                    <td>
+                      <a
+                        href={`/can-${hwSlug}-run-${model.slug}`}
+                        class="text-xs text-[var(--color-accent)] hover:underline"
+                      >
+                        Can {hwTitle} run {model.name}? →
+                      </a>
+                    </td>
+                  </tr>
+                );
+              })
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </article>
+</BaseLayout>

@@ -1,0 +1,205 @@
+---
+export const prerender = false;
+
+import { evaluateCompatibility, normalizeRuntimeParams } from "@mitchy/engine";
+import InteractiveTuner from "../../islands/InteractiveTuner";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { loadServerCatalog } from "../../lib/catalog-server";
+import { formatBytes, pickDefaultGpu, speedTierClass, verdictMeta } from "../../lib/format";
+import { profileFromGpu, profileFromUnified } from "../../lib/rig-store";
+
+const { modelSlug } = Astro.params;
+const catalog = await loadServerCatalog();
+const model = catalog.models.find((m) => m.slug === modelSlug);
+
+if (!model) {
+  return new Response("Model not found", { status: 404 });
+}
+
+Astro.cache?.set?.({
+  maxAge: 3600,
+  swr: 86400,
+  tags: ["catalog", `model:${model.slug}`],
+});
+
+const recVariant = model.variants.find((v) => v.is_recommended) ?? model.variants[0];
+const defaultParams = normalizeRuntimeParams({
+  quant_label: recVariant?.quant_label ?? "Q4_K_M",
+  format: recVariant?.format,
+  context_length: Math.min(8192, model.max_context_length),
+});
+
+const defaultGpu = pickDefaultGpu(catalog.gpus);
+const defaultProfile = defaultGpu
+  ? profileFromGpu(defaultGpu, { ramGb: 64, cpu: catalog.cpus[0] })
+  : profileFromUnified(catalog.unified_systems[0]!);
+
+// Pick representative GPUs & Unified Memory machines for 0-JS SSR matrix
+const refGpus = catalog.gpus.slice(0, 8);
+const refUnified = catalog.unified_systems.slice(0, 6);
+const hwProfiles = [
+  ...refGpus.map((gpu) => ({
+    slug: gpu.slug,
+    label: gpu.name,
+    vramLabel: `${gpu.vram_gb} GiB VRAM`,
+    profile: profileFromGpu(gpu, { ramGb: 64 }),
+  })),
+  ...refUnified.map((sys) => ({
+    slug: sys.slug,
+    label: `${sys.chip_name} (${sys.tier_label})`,
+    vramLabel: `${sys.total_memory_gb} GiB Unified`,
+    profile: profileFromUnified(sys),
+  })),
+];
+
+const matrix = hwProfiles.map((hw) => ({
+  ...hw,
+  evalResult: evaluateCompatibility(hw.profile, model, defaultParams, recVariant, model.variants),
+}));
+---
+
+<BaseLayout
+  title={`${model.name} VRAM & Hardware Requirements (${model.total_params_b}B) | mitchy`}
+  description={`Memory footprint, quantization sizes, and GPU compatibility matrix for ${model.name} (${model.total_params_b}B ${model.architecture_type}). Check RTX 4090, RTX 5090, and Apple Silicon performance.`}
+  canonicalPath={`/models/${model.slug}`}
+>
+  <article class="space-y-8">
+    <header class="space-y-2">
+      <div class="text-xs text-[var(--color-muted)]">
+        <a href="/models" class="hover:underline">Models</a> / {model.organization}
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">{model.name}</h1>
+      <p class="text-sm text-[var(--color-muted)]">
+        {model.total_params_b}B {model.architecture_type === "moe" ? `MoE (${model.active_params_b}B active)` : "Dense"} ·{" "}
+        {model.attention_type.toUpperCase()} attention · {model.num_layers} layers · Max context{" "}
+        {model.max_context_length.toLocaleString()} · License: {model.license}
+      </p>
+      <p class="text-xs text-[var(--color-muted)]">
+        Base repo:{" "}
+        <a
+          href={`https://huggingface.co/${model.hf_base_repo}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="text-[var(--color-accent)] hover:underline"
+        >
+          {model.hf_base_repo}
+        </a>{" "}
+        · {model.hf_downloads_30d.toLocaleString()} downloads (30d)
+      </p>
+    </header>
+
+    <InteractiveTuner
+      client:idle
+      profile={defaultProfile}
+      model={model}
+      initialParams={defaultParams}
+      allowSavedRigButton={true}
+    />
+
+    {
+      model.variants.length > 0 && (
+        <section class="space-y-3">
+          <h2 class="text-lg font-semibold">Known Quantization Variants ({model.variants.length})</h2>
+          <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="variants-heading">
+            <h3 id="variants-heading" class="sr-only">Quantization Variants</h3>
+            <table
+              class="responsive-table"
+              style="--label-2: 'Format'; --label-3: 'BPW'; --label-4: 'Disk Size'; --label-5: 'Quality Tier'; --label-6: 'Repository';"
+            >
+              <thead>
+                <tr>
+                  <th scope="col">Quantization</th>
+                  <th scope="col">Format</th>
+                  <th scope="col">BPW</th>
+                  <th scope="col">Disk Size</th>
+                  <th scope="col">Quality Tier</th>
+                  <th scope="col">HF Repo</th>
+                </tr>
+              </thead>
+              <tbody>
+                {model.variants.map((v) => (
+                  <tr>
+                    <th scope="row">
+                      <code>{v.quant_label}</code>
+                      {v.is_recommended && (
+                        <span class="ml-2 text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400">
+                          Recommended
+                        </span>
+                      )}
+                    </th>
+                    <td>{v.format.toUpperCase()}</td>
+                    <td class="tabular-nums">{v.bits_per_weight.toFixed(2)}</td>
+                    <td class="tabular-nums">{formatBytes(v.file_size_bytes)}</td>
+                    <td>{v.quality_tier.replaceAll("_", " ")}</td>
+                    <td class="text-xs text-[var(--color-muted)]">{v.hf_repo}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )
+    }
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-semibold">
+        Hardware Compatibility Matrix ({defaultParams.quant_label} @{" "}
+        {defaultParams.context_length.toLocaleString()} ctx)
+      </h2>
+      <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="hw-matrix-heading">
+        <h3 id="hw-matrix-heading" class="sr-only">Hardware Compatibility Matrix</h3>
+        <table
+          class="responsive-table"
+          style="--label-2: 'Memory Pool'; --label-3: 'Required Memory'; --label-4: 'Verdict'; --label-5: 'Speed'; --label-6: 'Detailed Check';"
+        >
+          <thead>
+            <tr>
+              <th scope="col">Hardware</th>
+              <th scope="col">Memory Pool</th>
+              <th scope="col">Required</th>
+              <th scope="col">Verdict</th>
+              <th scope="col">Est. Speed</th>
+              <th scope="col">Full Report</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              matrix.map(({ slug, label, vramLabel, evalResult }) => {
+                const vMeta = verdictMeta(evalResult.verdict);
+                return (
+                  <tr>
+                    <th scope="row">
+                      <a href={`/hardware/${slug}`} class="hover:text-[var(--color-accent)]">
+                        {label}
+                      </a>
+                    </th>
+                    <td>{vramLabel}</td>
+                    <td class="tabular-nums">{formatBytes(evalResult.memory.total_required_bytes)}</td>
+                    <td>
+                      <span class={`px-2 py-0.5 rounded-full text-xs font-semibold ${vMeta.badgeClass}`}>
+                        {vMeta.label}
+                      </span>
+                    </td>
+                    <td class="tabular-nums">
+                      <span class={`font-semibold ${speedTierClass(evalResult.speed_tier)}`}>
+                        {evalResult.throughput.decode_short_ctx.tok_per_sec.toFixed(1)} tok/s
+                      </span>
+                    </td>
+                    <td>
+                      <a
+                        href={`/can-${slug}-run-${model.slug}`}
+                        class="text-xs text-[var(--color-accent)] hover:underline"
+                      >
+                        Full analysis →
+                      </a>
+                    </td>
+                  </tr>
+                );
+              })
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </article>
+</BaseLayout>

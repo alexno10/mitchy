@@ -1,0 +1,125 @@
+---
+import "../styles/global.css";
+
+interface Props {
+  title: string;
+  description?: string;
+  canonicalPath?: string;
+  noindex?: boolean;
+  jsonLd?: Record<string, unknown> | Array<Record<string, unknown>>;
+}
+
+const {
+  title,
+  description = "Check local LLM hardware compatibility, VRAM/RAM footprint, KV cache, and tokens/sec across NVIDIA, AMD, Intel, Apple Silicon, and hybrid CPU+GPU rigs.",
+  canonicalPath,
+  noindex = false,
+  jsonLd,
+} = Astro.props;
+
+const siteUrl = "https://mitchy.dev";
+const canonicalUrl = canonicalPath ? `${siteUrl}${canonicalPath}` : undefined;
+const currentPath = Astro.url.pathname;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark light" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    {
+      jsonLd && (
+        <script
+          type="application/ld+json"
+          is:inline
+          set:html={JSON.stringify(jsonLd)}
+        />
+      )
+    }
+  </head>
+  <body class="min-h-screen flex flex-col">
+    <header
+      class="border-b border-[var(--color-border)] bg-[var(--color-surface)]/95 backdrop-blur sticky top-0 z-30"
+    >
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
+        <a href="/" class="flex items-center gap-2 font-bold text-lg tracking-tight">
+          <span
+            class="inline-flex h-7 w-7 items-center justify-center rounded-md bg-[var(--color-accent)] text-[var(--color-accent-contrast)] font-mono text-sm"
+          >
+            m
+          </span>
+          <span>mitchy</span>
+        </a>
+        <nav aria-label="Primary navigation" class="flex items-center gap-5 text-sm font-medium">
+          <a
+            href="/"
+            class:list={[
+              "hover:text-[var(--color-accent)] transition-colors",
+              currentPath === "/" ? "text-[var(--color-accent)]" : "text-[var(--color-muted)]",
+            ]}
+          >
+            Workbench
+          </a>
+          <a
+            href="/models"
+            class:list={[
+              "hover:text-[var(--color-accent)] transition-colors",
+              currentPath.startsWith("/models")
+                ? "text-[var(--color-accent)]"
+                : "text-[var(--color-muted)]",
+            ]}
+          >
+            Models
+          </a>
+          <a
+            href="/hardware"
+            class:list={[
+              "hover:text-[var(--color-accent)] transition-colors",
+              currentPath.startsWith("/hardware")
+                ? "text-[var(--color-accent)]"
+                : "text-[var(--color-muted)]",
+            ]}
+          >
+            Hardware
+          </a>
+          <a
+            href="/scanner"
+            class:list={[
+              "px-3 py-1.5 rounded-lg border border-[var(--color-border)] hover:border-[var(--color-accent)] transition-colors",
+              currentPath.startsWith("/scanner")
+                ? "border-[var(--color-accent)] text-[var(--color-accent)]"
+                : "",
+            ]}
+          >
+            CLI Scanner
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+      <slot />
+    </main>
+
+    <footer class="border-t border-[var(--color-border)] bg-[var(--color-surface)] mt-12">
+      <div
+        class="max-w-7xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[var(--color-muted)]"
+      >
+        <p>
+          <strong>mitchy</strong> — Physics-calibrated local LLM VRAM &amp; tokens/sec estimator.
+          Zero accounts, zero tracking, zero PII.
+        </p>
+        <div class="flex items-center gap-4">
+          <a href="/scanner" class="hover:text-[var(--color-text)]">mitchy-scan</a>
+          <a href="/models" class="hover:text-[var(--color-text)]">Model Catalog</a>
+          <a href="/hardware" class="hover:text-[var(--color-text)]">GPU Index</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

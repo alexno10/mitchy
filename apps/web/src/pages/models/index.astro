@@ -1,0 +1,80 @@
+---
+export const prerender = true;
+
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { loadServerCatalog } from "../../lib/catalog-server";
+import { formatBytes } from "../../lib/format";
+
+const catalog = await loadServerCatalog();
+const models = [...catalog.models].sort((a, b) => a.popularity_rank - b.popularity_rank);
+---
+
+<BaseLayout
+  title="Supported Local LLM Models — VRAM & Quantization Directory | mitchy"
+  description={`Explore VRAM requirements, quantization sizes, and hardware compatibility for ${models.length} open-weight models including DeepSeek, Qwen, Llama, Gemma, and Mistral.`}
+  canonicalPath="/models"
+>
+  <section class="space-y-4">
+    <div class="space-y-1">
+      <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">Local LLM Model Directory</h1>
+      <p class="text-sm text-[var(--color-muted)]">
+        {models.length} tracked open-weight models with verified tensor specs and Hugging Face
+        shard sizes.
+      </p>
+    </div>
+
+    <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="models-dir-heading">
+      <h2 id="models-dir-heading" class="sr-only">Tracked Open-Weight LLM Models</h2>
+      <table
+        class="responsive-table"
+        style="--label-2: 'Arch / Active'; --label-3: 'Attention'; --label-4: 'Recommended Quant'; --label-5: 'Max Context'; --label-6: 'HF Downloads';"
+      >
+        <thead>
+          <tr>
+            <th scope="col">Model</th>
+            <th scope="col">Arch / Active</th>
+            <th scope="col">Attention</th>
+            <th scope="col">Recommended Quant</th>
+            <th scope="col">Max Context</th>
+            <th scope="col">HF Downloads (30d)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            models.map((m) => {
+              const rec = m.variants.find((v) => v.is_recommended) ?? m.variants[0];
+              return (
+                <tr class="hover:bg-[var(--color-surface-elevated)]/60">
+                  <th scope="row">
+                    <a href={`/models/${m.slug}`} class="text-[var(--color-accent)] hover:underline">
+                      {m.name}
+                    </a>
+                    <div class="text-[11px] font-normal text-[var(--color-muted)]">
+                      {m.organization} · {m.license}
+                    </div>
+                  </th>
+                  <td class="tabular-nums">
+                    {m.total_params_b}B {m.architecture_type.toUpperCase()}
+                    {m.architecture_type === "moe" && ` (${m.active_params_b}B active)`}
+                  </td>
+                  <td>{m.attention_type.toUpperCase()}</td>
+                  <td class="tabular-nums">
+                    {rec ? (
+                      <>
+                        <code>{rec.quant_label}</code> · {formatBytes(rec.file_size_bytes)}
+                      </>
+                    ) : (
+                      <span>Formula (~Q4_K_M)</span>
+                    )}
+                  </td>
+                  <td class="tabular-nums">{m.max_context_length.toLocaleString()}</td>
+                  <td class="tabular-nums">{m.hf_downloads_30d.toLocaleString()}</td>
+                </tr>
+              );
+            })
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+</BaseLayout>

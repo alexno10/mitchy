@@ -1,0 +1,162 @@
+---
+export const prerender = true;
+
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+const targets = [
+  {
+    os: "Windows (x64)",
+    file: "mitchy-scan-windows-x86_64.exe",
+    notes: "NVML + DXGI 64-bit VRAM (no WMI 4 GiB cap)",
+  },
+  {
+    os: "macOS Apple Silicon (arm64)",
+    file: "mitchy-scan-macos-aarch64",
+    notes: "Metal + IOKit gpu-core-count + sysctl iogpu.wired_limit_mb",
+  },
+  {
+    os: "macOS Intel (x64)",
+    file: "mitchy-scan-macos-x86_64",
+    notes: "Metal + sysctl RAM probe",
+  },
+  {
+    os: "Linux (x86_64 static musl)",
+    file: "mitchy-scan-linux-x86_64",
+    notes: "NVML + /sys/class/drm + ROCm check",
+  },
+  {
+    os: "Linux ARM64 (aarch64 static musl)",
+    file: "mitchy-scan-linux-aarch64",
+    notes: "DGX Spark / Ampere Altra + DRM",
+  },
+];
+
+const samplePayload = `{
+  "schema_version": 1,
+  "scanner_version": "0.1.0",
+  "os": "windows",
+  "arch": "x86_64",
+  "cpu": { "brand": "AMD Ryzen 9 7950X", "physical_cores": 16, "logical_threads": 32, "simd": ["avx2", "avx512"] },
+  "memory": { "total_ram_bytes": 68719476736, "available_ram_bytes": 51539607552, "is_unified": false },
+  "storage": { "free_disk_bytes": 536870912000 },
+  "gpus": [{ "vendor": "nvidia", "name": "NVIDIA GeForce RTX 4090", "pci_vendor_id": "10de", "pci_device_id": "2684", "vram_bytes": 25769803776, "backend": "cuda", "detection_source": "nvml" }]
+}`;
+---
+
+<BaseLayout
+  title="Hardware CLI Scanner (mitchy-scan) — Zero-PII Detection | mitchy"
+  description="Download the open-source single-binary Rust scanner or auditable PowerShell/POSIX shell scripts to detect exact VRAM, PCIe link speed, Apple Silicon GPU cores, and System RAM."
+  canonicalPath="/scanner"
+>
+  <article class="space-y-8 max-w-4xl">
+    <header class="space-y-2">
+      <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">
+        Native CLI &amp; Portable Hardware Scanner (<code>mitchy-scan</code>)
+      </h1>
+      <p class="text-sm sm:text-base text-[var(--color-muted)]">
+        Browsers mask Apple Silicon chips, cap <code>navigator.deviceMemory</code> at 8 GB, and
+        block multi-GPU / PCIe topology. Run our open-source zero-PII binary or shell script once
+        to import your exact rig in under 2 seconds.
+      </p>
+    </header>
+
+    <section class="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 space-y-4">
+      <h2 class="text-lg font-semibold">Option A: Auditable Scripts (Download &amp; Inspect First)</h2>
+      <p class="text-xs text-[var(--color-muted)]">
+        Preview everything locally with <code>-DryRun</code> / <code>--dry-run</code> or{" "}
+        <code>--confirm</code> before sending anything. Token links self-destruct after 15 minutes
+        or immediately upon browser import.
+      </p>
+
+      <div class="space-y-3">
+        <div>
+          <div class="text-xs font-semibold mb-1">macOS / Linux (POSIX sh — download &amp; inspect)</div>
+          <pre class="p-3 rounded-lg bg-[#050811] text-slate-100 text-xs overflow-x-auto border border-[var(--color-border)]"><code>curl -fsSLO https://mitchy.dev/scripts/scan.sh &amp;&amp; less scan.sh
+sh scan.sh --dry-run
+sh scan.sh --confirm</code></pre>
+        </div>
+
+        <div>
+          <div class="text-xs font-semibold mb-1">Windows PowerShell (64-bit Registry VRAM + nvidia-smi)</div>
+          <pre class="p-3 rounded-lg bg-[#050811] text-slate-100 text-xs overflow-x-auto border border-[var(--color-border)]"><code>Invoke-WebRequest https://mitchy.dev/scripts/scan.ps1 -OutFile scan.ps1
+Get-Content .\scan.ps1
+powershell -ExecutionPolicy Bypass -File .\scan.ps1 -DryRun</code></pre>
+        </div>
+
+        <div>
+          <div class="text-xs font-semibold mb-1">Direct One-Liners (when ready)</div>
+          <pre class="p-3 rounded-lg bg-[#050811] text-slate-100 text-xs overflow-x-auto border border-[var(--color-border)]"><code># macOS / Linux:
+curl -fsSL https://mitchy.dev/scripts/scan.sh | sh
+
+# Windows PowerShell:
+irm https://mitchy.dev/scripts/scan.ps1 | iex</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-semibold">
+        Option B: Portable Rust Binaries (&lt; 5 MiB Static Executables)
+      </h2>
+      <p class="text-xs text-[var(--color-muted)]">
+        Zero installation, zero admin privileges, zero background daemon, zero listening sockets.
+        Flags: <code>--dry-run</code>, <code>--no-open</code> (headless/SSH),{" "}
+        <code>--confirm</code>.
+      </p>
+
+      <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="scanner-bins-heading">
+        <h3 id="scanner-bins-heading" class="sr-only">mitchy-scan Binary Releases</h3>
+        <table
+          class="responsive-table"
+          style="--label-2: 'Binary'; --label-3: 'Probes'; --label-4: 'Download';"
+        >
+          <thead>
+            <tr>
+              <th scope="col">Platform</th>
+              <th scope="col">Filename</th>
+              <th scope="col">Hardware Probes</th>
+              <th scope="col">Release Link</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              targets.map((t) => (
+                <tr>
+                  <th scope="row">{t.os}</th>
+                  <td>
+                    <code>{t.file}</code>
+                  </td>
+                  <td class="text-xs text-[var(--color-muted)]">{t.notes}</td>
+                  <td>
+                    <a
+                      href={`https://github.com/sp1kelee/mitchy/releases/latest/download/${t.file}`}
+                      class="text-xs text-[var(--color-accent)] hover:underline"
+                    >
+                      GitHub Release →
+                    </a>
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-elevated)] p-3 text-xs space-y-1.5">
+        <div class="font-semibold">Supply-Chain Verification (SHA-256 + GitHub SLSA Provenance)</div>
+        <pre class="p-2.5 rounded bg-[#050811] text-slate-100 overflow-x-auto"><code>sha256sum -c SHA256SUMS.txt --ignore-missing
+gh attestation verify ./mitchy-scan-* -R sp1kelee/mitchy</code></pre>
+      </div>
+    </section>
+
+    <section class="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 space-y-3">
+      <h2 class="text-lg font-semibold">Zero-PII Schema Guarantee (Strictly Enforced)</h2>
+      <p class="text-xs text-[var(--color-muted)]">
+        Our API validates every scan against a strict Zod schema (<code>ScanPayloadSchema</code>)
+        that rejects any extra fields. No hostname, username, MAC address, serial number, disk UUID,
+        or raw IP address is ever collected or stored.
+      </p>
+      <pre class="p-3 rounded-lg bg-[#050811] text-slate-100 text-xs overflow-x-auto border border-[var(--color-border)]"><code>{samplePayload}</code></pre>
+    </section>
+  </article>
+</BaseLayout>

@@ -1,0 +1,244 @@
+@import "tailwindcss";
+
+:root {
+  --bg-light: #f6f8fb;
+  --bg-dark: #090d16;
+  --surface-light: #ffffff;
+  --surface-dark: #111827;
+  --surface-elevated-light: #eef2f7;
+  --surface-elevated-dark: #172033;
+  --border-light: #d7e0ec;
+  --border-dark: #25324a;
+  --text-light: #0f172a;
+  --text-dark: #e6edf7;
+  --muted-light: #475569;
+  --muted-dark: #94a3b8;
+  --accent-light: #0284c7;
+  --accent-dark: #38bdf8;
+  --accent-contrast-light: #ffffff;
+  --accent-contrast-dark: #062235;
+
+  --color-bg: var(--bg-dark);
+  --color-surface: var(--surface-dark);
+  --color-surface-elevated: var(--surface-elevated-dark);
+  --color-border: var(--border-dark);
+  --color-text: var(--text-dark);
+  --color-muted: var(--muted-dark);
+  --color-accent: var(--accent-dark);
+  --color-accent-contrast: var(--accent-contrast-dark);
+
+  @media (prefers-color-scheme: light) {
+    --color-bg: var(--bg-light);
+    --color-surface: var(--surface-light);
+    --color-surface-elevated: var(--surface-elevated-light);
+    --color-border: var(--border-light);
+    --color-text: var(--text-light);
+    --color-muted: var(--muted-light);
+    --color-accent: var(--accent-light);
+    --color-accent-contrast: var(--accent-contrast-light);
+  }
+
+  @supports (color: light-dark(white, black)) {
+    --color-bg: light-dark(var(--bg-light), var(--bg-dark));
+    --color-surface: light-dark(var(--surface-light), var(--surface-dark));
+    --color-surface-elevated: light-dark(
+      var(--surface-elevated-light),
+      var(--surface-elevated-dark)
+    );
+    --color-border: light-dark(var(--border-light), var(--border-dark));
+    --color-text: light-dark(var(--text-light), var(--text-dark));
+    --color-muted: light-dark(var(--muted-light), var(--muted-dark));
+    --color-accent: light-dark(var(--accent-light), var(--accent-dark));
+    --color-accent-contrast: light-dark(var(--accent-contrast-light), var(--accent-contrast-dark));
+  }
+
+  color-scheme: dark light;
+  accent-color: var(--color-accent);
+}
+
+html,
+body {
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-family:
+    ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+pre,
+code {
+  color-scheme: dark;
+  accent-color: var(--color-accent);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+/* Native <details> accordion with ::before SVG mask chevron & discrete intrinsic animation */
+.mitchy-accordion details {
+  border: 1px solid var(--color-border);
+  border-radius: 0.75rem;
+  background-color: var(--color-surface);
+}
+
+.mitchy-accordion summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.85rem 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+}
+
+.mitchy-accordion summary::-webkit-details-marker {
+  display: none;
+}
+
+.mitchy-accordion summary::before {
+  content: "";
+  inline-size: 1rem;
+  block-size: 1rem;
+  flex-shrink: 0;
+  background-color: currentColor;
+  mask:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='currentColor'%3E%3Cpath fill-rule='evenodd' d='M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z' clip-rule='evenodd'/%3E%3C/svg%3E")
+    no-repeat center / contain;
+  rotate: -90deg;
+}
+
+.mitchy-accordion details[open] > summary::before {
+  rotate: 0deg;
+}
+
+.mitchy-accordion details::details-content {
+  interpolate-size: allow-keywords;
+  overflow: clip;
+  contain: layout;
+}
+
+.mitchy-accordion details:not([open])::details-content {
+  block-size: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mitchy-accordion summary::before {
+    transition: rotate 0.2s ease;
+  }
+
+  .mitchy-accordion details::details-content {
+    transition: block-size, content-visibility, display;
+    transition-duration: 0.25s;
+    transition-timing-function: ease-in-out;
+    transition-behavior: allow-discrete;
+  }
+}
+
+/* Responsive data table using container queries & sticky headers */
+.table-wrapper {
+  overflow: auto;
+  max-inline-size: 100%;
+  max-block-size: min(640px, 75vh);
+  container-type: inline-size;
+  border: 1px solid var(--color-border);
+  border-radius: 0.75rem;
+  background-color: var(--color-surface);
+}
+
+.responsive-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  text-align: left;
+  font-size: 0.92rem;
+}
+
+.responsive-table thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  background-color: var(--color-surface-elevated);
+}
+
+.responsive-table th,
+.responsive-table td {
+  padding: 0.75rem 0.9rem;
+  border-bottom: 1px solid var(--color-border);
+  white-space: nowrap;
+}
+
+.responsive-table tbody th {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  background-color: var(--color-surface);
+  font-weight: 600;
+}
+
+@container (width < 600px) {
+  .responsive-table,
+  .responsive-table thead,
+  .responsive-table tbody,
+  .responsive-table tr,
+  .responsive-table th,
+  .responsive-table td {
+    display: block;
+  }
+
+  .responsive-table thead {
+    display: none;
+  }
+
+  .responsive-table tr {
+    margin-block-end: 0.75rem;
+    border-bottom: 2px solid var(--color-border);
+  }
+
+  .responsive-table tbody th {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 2;
+    background-color: var(--color-surface-elevated);
+  }
+
+  .responsive-table td {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    white-space: normal;
+  }
+
+  .responsive-table td:nth-child(2)::before {
+    content: var(--label-2, "Column 2") ": ";
+    color: var(--color-muted);
+    font-weight: 500;
+  }
+
+  .responsive-table td:nth-child(3)::before {
+    content: var(--label-3, "Column 3") ": ";
+    color: var(--color-muted);
+    font-weight: 500;
+  }
+
+  .responsive-table td:nth-child(4)::before {
+    content: var(--label-4, "Column 4") ": ";
+    color: var(--color-muted);
+    font-weight: 500;
+  }
+
+  .responsive-table td:nth-child(5)::before {
+    content: var(--label-5, "Column 5") ": ";
+    color: var(--color-muted);
+    font-weight: 500;
+  }
+
+  .responsive-table td:nth-child(6)::before {
+    content: var(--label-6, "Column 6") ": ";
+    color: var(--color-muted);
+    font-weight: 500;
+  }
+}

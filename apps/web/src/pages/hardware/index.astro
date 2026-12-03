@@ -1,0 +1,158 @@
+---
+export const prerender = true;
+
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { loadServerCatalog } from "../../lib/catalog-server";
+
+const catalog = await loadServerCatalog();
+const gpus = [...catalog.gpus].sort((a, b) => a.popularity_rank - b.popularity_rank);
+const unified = [...catalog.unified_systems].sort((a, b) => a.popularity_rank - b.popularity_rank);
+const cpus = [...catalog.cpus].sort((a, b) => a.popularity_rank - b.popularity_rank);
+---
+
+<BaseLayout
+  title="Supported GPUs, Apple Silicon & CPUs for Local LLMs | mitchy"
+  description={`Compare VRAM, memory bandwidth, and FP16 compute across ${gpus.length} GPUs, ${unified.length} Apple Silicon / Unified Memory systems, and ${cpus.length} host CPUs.`}
+  canonicalPath="/hardware"
+>
+  <div class="space-y-8">
+    <header class="space-y-1">
+      <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">Local AI Hardware Directory</h1>
+      <p class="text-sm text-[var(--color-muted)]">
+        Pick any GPU or Unified Memory system to inspect compatible LLMs, token generation speeds,
+        and memory budgets.
+      </p>
+    </header>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-semibold">Discrete GPUs ({gpus.length})</h2>
+      <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="gpu-dir-heading">
+        <h3 id="gpu-dir-heading" class="sr-only">Discrete GPUs</h3>
+        <table
+          class="responsive-table"
+          style="--label-2: 'Vendor'; --label-3: 'VRAM'; --label-4: 'Bandwidth'; --label-5: 'FP16 TFLOPS'; --label-6: 'Backend';"
+        >
+          <thead>
+            <tr>
+              <th scope="col">GPU</th>
+              <th scope="col">Vendor</th>
+              <th scope="col">VRAM</th>
+              <th scope="col">Bandwidth</th>
+              <th scope="col">FP16 TFLOPS</th>
+              <th scope="col">Backend</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              gpus.map((g) => (
+                <tr class="hover:bg-[var(--color-surface-elevated)]/60">
+                  <th scope="row">
+                    <a
+                      href={`/hardware/${g.slug}`}
+                      class="text-[var(--color-accent)] hover:underline"
+                    >
+                      {g.name}
+                    </a>
+                    <div class="text-[11px] font-normal text-[var(--color-muted)]">
+                      {g.architecture}
+                    </div>
+                  </th>
+                  <td>{g.vendor.toUpperCase()}</td>
+                  <td class="tabular-nums">{g.vram_gb} GiB</td>
+                  <td class="tabular-nums">{g.memory_bandwidth_gbps} GB/s</td>
+                  <td class="tabular-nums">{g.fp16_tflops}</td>
+                  <td>{g.primary_backend.toUpperCase()}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-semibold">
+        Unified Memory Systems — Apple Silicon, AMD Strix Halo, NVIDIA DGX Spark ({unified.length})
+      </h2>
+      <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="unified-dir-heading">
+        <h3 id="unified-dir-heading" class="sr-only">Unified Memory Systems</h3>
+        <table
+          class="responsive-table"
+          style="--label-2: 'Vendor'; --label-3: 'Total Memory'; --label-4: 'Bandwidth'; --label-5: 'GPU Cores'; --label-6: 'FP16 TFLOPS';"
+        >
+          <thead>
+            <tr>
+              <th scope="col">System</th>
+              <th scope="col">Vendor</th>
+              <th scope="col">Total Memory</th>
+              <th scope="col">Bandwidth</th>
+              <th scope="col">GPU Cores</th>
+              <th scope="col">FP16 TFLOPS</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              unified.map((u) => (
+                <tr class="hover:bg-[var(--color-surface-elevated)]/60">
+                  <th scope="row">
+                    <a
+                      href={`/hardware/${u.slug}`}
+                      class="text-[var(--color-accent)] hover:underline"
+                    >
+                      {u.chip_name} ({u.tier_label})
+                    </a>
+                  </th>
+                  <td>{u.vendor.toUpperCase()}</td>
+                  <td class="tabular-nums">{u.total_memory_gb} GiB</td>
+                  <td class="tabular-nums">{u.memory_bandwidth_gbps} GB/s</td>
+                  <td class="tabular-nums">{u.gpu_cores}</td>
+                  <td class="tabular-nums">{u.fp16_tflops}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-semibold">Host &amp; Server CPUs ({cpus.length})</h2>
+      <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="cpu-dir-heading">
+        <h3 id="cpu-dir-heading" class="sr-only">CPUs</h3>
+        <table
+          class="responsive-table"
+          style="--label-2: 'Vendor'; --label-3: 'Cores / Threads'; --label-4: 'RAM Bandwidth'; --label-5: 'SIMD'; --label-6: 'RAM Type';"
+        >
+          <thead>
+            <tr>
+              <th scope="col">CPU</th>
+              <th scope="col">Vendor</th>
+              <th scope="col">Cores / Threads</th>
+              <th scope="col">Est. RAM Bandwidth</th>
+              <th scope="col">SIMD ISA</th>
+              <th scope="col">Memory</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              cpus.map((c) => (
+                <tr>
+                  <th scope="row">{c.name}</th>
+                  <td>{c.vendor.toUpperCase()}</td>
+                  <td class="tabular-nums">
+                    {c.physical_cores}C / {c.logical_threads}T
+                  </td>
+                  <td class="tabular-nums">{c.default_ram_bandwidth_gbps} GB/s</td>
+                  <td>{c.simd_level.toUpperCase()}</td>
+                  <td>
+                    {c.memory_channels}-ch {c.ram_type}
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</BaseLayout>

@@ -1,0 +1,109 @@
+name: Release Hardware Scanner
+
+on:
+  push:
+    tags:
+      - "scanner-v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            artifact: mitchy-scan-windows-x86_64.exe
+            ext: .exe
+          - os: macos-latest
+            target: aarch64-apple-darwin
+            artifact: mitchy-scan-macos-aarch64
+            ext: ""
+          - os: macos-latest
+            target: x86_64-apple-darwin
+            artifact: mitchy-scan-macos-x86_64
+            ext: ""
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-musl
+            artifact: mitchy-scan-linux-x86_64
+            ext: ""
+          - os: ubuntu-latest
+            target: aarch64-unknown-linux-musl
+            artifact: mitchy-scan-linux-aarch64
+            ext: ""
+
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - name: Install musl cross-linker on Ubuntu
+        if: matrix.os == 'ubuntu-latest'
+        run: sudo apt-get update && sudo apt-get install -y musl-tools gcc-aarch64-linux-gnu
+
+      - name: Run Rust unit tests (native target)
+        if: matrix.target != 'aarch64-unknown-linux-musl' && matrix.target != 'x86_64-apple-darwin'
+        run: cargo test --manifest-path scanner/Cargo.toml
+
+      - name: Build release binary
+        env:
+          CARGO_TARGET_AARCH64_UNKNOWN_LINUX_MUSL_LINKER: aarch64-linux-gnu-gcc
+        run: |
+          cargo build --release --manifest-path scanner/Cargo.toml --target ${{ matrix.target }}
+          mkdir -p dist-bins
+          cp "scanner/target/${{ matrix.target }}/release/mitchy-scan${{ matrix.ext }}" "dist-bins/${{ matrix.artifact }}"
+
+      - name: Verify stripped size under 6 MiB and test dry-run schema
+        if: matrix.target != 'aarch64-unknown-linux-musl' && matrix.target != 'x86_64-apple-darwin'
+        shell: bash
+        run: |
+          size=$(wc -c < "dist-bins/${{ matrix.artifact }}")
+          echo "Binary size: $size bytes"
+          if [ "$size" -gt 6291456 ]; then
+            echo "ERROR: binary exceeds 6 MiB ceiling"
+            exit 1
+          fi
+          "./dist-bins/${{ matrix.artifact }}" --dry-run > dryrun.json
+          cat dryrun.json
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: dist-bins/${{ matrix.artifact }}
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - name: Generate SHA256SUMS.txt
+        run: |
+          cd artifacts
+          sha256sum mitchy-scan-* > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Attest Build Provenance (SLSA)
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: "artifacts/mitchy-scan-*"
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            artifacts/mitchy-scan-*
+            artifacts/SHA256SUMS.txt

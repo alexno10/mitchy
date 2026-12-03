@@ -1,17 +1,98 @@
 ---
 export const prerender = true;
+
+import WorkbenchApp from "../islands/WorkbenchApp";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { loadServerCatalog } from "../lib/catalog-server";
+import { pickDefaultGpu, pickDefaultModel } from "../lib/format";
+
+const catalog = await loadServerCatalog();
+const featuredGpu = pickDefaultGpu(catalog.gpus);
+const featuredModel = pickDefaultModel(catalog.models);
+
+const popularPairs = catalog.models.slice(0, 6).flatMap((m) => {
+  const hwList = [featuredGpu, catalog.unified_systems[0]].filter(Boolean);
+  return hwList.map((hw) => ({
+    label: `Can ${hw && "name" in hw ? hw.name : `${hw?.chip_name} ${hw?.tier_label}`} run ${m.name}?`,
+    href: `/can-${hw?.slug}-run-${m.slug}`,
+  }));
+});
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name: "mitchy Local LLM Compatibility & Speed Estimator",
+  url: "https://mitchy.dev/",
+  applicationCategory: "DeveloperApplication",
+  operatingSystem: "Windows, macOS, Linux",
+  description:
+    "Check whether your GPU, Apple Silicon Mac, AMD Strix Halo APU, or multi-GPU rig can run DeepSeek, Qwen, Llama, Gemma, and Mistral locally.",
+};
 ---
 
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>mitchy — Local LLM Hardware Compatibility</title>
-  </head>
-  <body>
-    <main>
-      <h1>mitchy</h1>
-      <p>Scaffolding initialized.</p>
-    </main>
-  </body>
-</html>
+<BaseLayout
+  title="mitchy — Can My PC Run That Local LLM? (VRAM, KV Cache & Tok/s)"
+  description="Zero-bloat local LLM compatibility workbench for NVIDIA, AMD, Intel, Apple Silicon, and hybrid CPU+GPU rigs. Live quantization, KV cache, MoE offload, and exact tokens/sec estimates."
+  canonicalPath="/"
+  jsonLd={jsonLd}
+>
+  <section class="mb-6 space-y-3">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div class="space-y-1.5 max-w-3xl">
+        <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">
+          Local LLM Hardware Compatibility &amp; Speed Estimator
+        </h1>
+        <p class="text-sm sm:text-base text-[var(--color-muted)]">
+          Model weights, KV cache, Mamba/SSM recurrent state, macOS wired memory limits, and MoE
+          expert offload — computed accurately across {catalog.gpus.length} GPUs,{" "}
+          {catalog.unified_systems.length} Unified Memory systems, and {catalog.models.length}{" "}
+          models.
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-2 text-xs">
+        <a
+          href="/models"
+          class="px-3 py-1.5 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] hover:border-[var(--color-accent)] transition-colors"
+        >
+          Browse {catalog.models.length} Models
+        </a>
+        <a
+          href="/hardware"
+          class="px-3 py-1.5 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] hover:border-[var(--color-accent)] transition-colors"
+        >
+          Browse Hardware
+        </a>
+        {
+          featuredGpu && featuredModel && (
+            <a
+              href={`/can-${featuredGpu.slug}-run-${featuredModel.slug}`}
+              class="px-3 py-1.5 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] hover:border-[var(--color-accent)] transition-colors"
+            >
+              Sample Report
+            </a>
+          )
+        }
+      </div>
+    </div>
+  </section>
+
+  <WorkbenchApp client:load initialCatalog={catalog} />
+
+  <section class="mt-10 space-y-3">
+    <h2 class="text-base font-semibold">Popular Hardware &amp; Model Checks</h2>
+    <ul class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs">
+      {
+        popularPairs.slice(0, 9).map((pair) => (
+          <li>
+            <a
+              href={pair.href}
+              class="block rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-2.5 hover:border-[var(--color-accent)] transition-colors"
+            >
+              {pair.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</BaseLayout>
