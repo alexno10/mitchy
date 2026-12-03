@@ -1,0 +1,25 @@
+{
+  "name": "@mitchy/db",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "build": "tsc --noEmit",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --passWithNoTests",
+    "generate": "drizzle-kit generate"
+  },
+  "dependencies": {
+    "@mitchy/schema": "workspace:*",
+    "drizzle-orm": "^0.45.4"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261202.1",
+    "drizzle-kit": "^0.31.11",
+    "typescript": "^5.8.0",
+    "vitest": "^5.1.2"
+  }
+}

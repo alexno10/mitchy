@@ -1,0 +1,38 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "mitchy-web",
+  "main": "@astrojs/cloudflare/entrypoints/server",
+  "compatibility_date": "2026-11-23",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 1
+    },
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 0.1
+    }
+  },
+  "assets": {
+    "binding": "ASSETS",
+    "not_found_handling": "404-page"
+  },
+  "services": [
+    {
+      "binding": "API_SERVICE",
+      "service": "mitchy-api"
+    }
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "CATALOG_KV",
+      "id": "00000000000000000000000000000000"
+    }
+  ],
+  "vars": {
+    "PUBLIC_SITE_URL": "https://mitchy.dev",
+    "PUBLIC_API_BASE": ""
+  }
+}

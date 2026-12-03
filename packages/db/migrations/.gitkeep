@@ -1,0 +1,2 @@
+-- Placeholder directory marker for Drizzle D1 migrations (0000_init.sql generated in Phase 2)
+SELECT 1;

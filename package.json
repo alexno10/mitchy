@@ -1,0 +1,26 @@
+{
+  "name": "mitchy",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@12.26.0",
+  "type": "module",
+  "scripts": {
+    "build": "turbo run build",
+    "dev": "turbo run dev --parallel",
+    "lint": "biome check . && oxlint .",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "validate-data": "tsx scripts/validate-data.ts",
+    "seed:local": "tsx scripts/seed-d1.ts --local",
+    "cf-typegen": "pnpm --filter @mitchy/api cf-typegen && pnpm --filter @mitchy/web cf-typegen"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.10",
+    "@types/node": "^26.6.11",
+    "oxlint": "^1.96.0",
+    "tsx": "^4.19.0",
+    "turbo": "^2.11.13",
+    "typescript": "^5.8.0",
+    "yaml": "^2.9.1"
+  }
+}
