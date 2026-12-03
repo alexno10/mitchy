@@ -27,7 +27,7 @@ export const UnifiedSystemSchema = z.object({
   tier_label: z.string().min(1).max(128),
   total_memory_gb: z.number().positive().max(4096),
   memory_bandwidth_gbps: z.number().positive().max(20000),
-  gpu_cores: z.number().int().min(1).max(2048),
+  gpu_cores: z.number().int().min(1).max(65536),
   fp16_tflops: z.number().nonnegative().max(10000),
   default_vram_ratio: z.number().positive().max(1),
   max_override_vram_ratio: z.number().positive().max(1),

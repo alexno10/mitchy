@@ -1,0 +1,459 @@
+# PCI Vendor:Device IDs, ANGLE/WebGPU/WebGL renderer patterns, and disambiguation families
+# Lower priority number matches first.
+- {
+    target_type: gpu,
+    target_id: nvidia-rtx-5090,
+    match_type: pci_id,
+    pattern: "10de:2b85",
+    priority: 10,
+  }
+- {
+    target_type: gpu,
+    target_id: nvidia-rtx-5080,
+    match_type: pci_id,
+    pattern: "10de:2c02",
+    priority: 10,
+  }
+- {
+    target_type: gpu,
+    target_id: nvidia-rtx-5070-ti,
+    match_type: pci_id,
+    pattern: "10de:2c05",
+    priority: 10,
+  }
+- {
+    target_type: gpu,
+    target_id: nvidia-rtx-4090,
+    match_type: pci_id,
+    pattern: "10de:2684",
+    priority: 10,
+  }
+- {
+    target_type: gpu,
+    target_id: nvidia-rtx-4080-super,
+    match_type: pci_id,
+    pattern: "10de:2702",
+    priority: 10,
+  }
+- {
+    target_type: gpu,
+    target_id: nvidia-rtx-4080,
+    match_type: pci_id,
+    pattern: "10de:2704",
+    priority: 10,
+  }
+- {
+    target_type: gpu,
+    target_id: nvidia-rtx-4070-ti-super,
+    match_type: pci_id,
+    pattern: "10de:2705",
+    priority: 10,
+  }
+- {
+    target_type: gpu,
+    target_id: nvidia-rtx-4070-ti,
+    match_type: pci_id,
+    pattern: "10de:2782",
+    priority: 10,
+  }
+- {
+    target_type: gpu,
+    target_id: nvidia-rtx-4070-super,
+    match_type: pci_id,
+    pattern: "10de:2783",
+    priority: 10,
+  }
+- {
+    target_type: gpu,
+    target_id: nvidia-rtx-4070,
+    match_type: pci_id,
+    pattern: "10de:2786",
+    priority: 10,
+  }
+- {
+    target_type: gpu,
+    target_id: nvidia-rtx-4060,
+    match_type: pci_id,
+    pattern: "10de:2882",
+    priority: 10,
+  }
+- {
+    target_type: gpu,
+    target_id: nvidia-rtx-3090-ti,
+    match_type: pci_id,
+    pattern: "10de:2203",
+    priority: 10,
+  }
+- {
+    target_type: gpu,
+    target_id: nvidia-rtx-3090,
+    match_type: pci_id,
+    pattern: "10de:2204",
+    priority: 10,
+  }
+- {
+    target_type: gpu,
+    target_id: nvidia-rtx-3080-ti,
+    match_type: pci_id,
+    pattern: "10de:2208",
+    priority: 10,
+  }
+- {
+    target_type: gpu,
+    target_id: nvidia-rtx-3080,
+    match_type: pci_id,
+    pattern: "10de:2206",
+    priority: 10,
+  }
+- {
+    target_type: gpu,
+    target_id: nvidia-rtx-3070-ti,
+    match_type: pci_id,
+    pattern: "10de:2482",
+    priority: 10,
+  }
+- {
+    target_type: gpu,
+    target_id: nvidia-rtx-3070,
+    match_type: pci_id,
+    pattern: "10de:2484",
+    priority: 10,
+  }
+- {
+    target_type: gpu,
+    target_id: nvidia-rtx-3060-ti,
+    match_type: pci_id,
+    pattern: "10de:2486",
+    priority: 10,
+  }
+- {
+    target_type: gpu,
+    target_id: nvidia-rtx-3060-12gb,
+    match_type: pci_id,
+    pattern: "10de:2503",
+    priority: 10,
+  }
+- {
+    target_type: gpu,
+    target_id: nvidia-rtx-3060-12gb,
+    match_type: pci_id,
+    pattern: "10de:2504",
+    priority: 10,
+  }
+- {
+    target_type: gpu,
+    target_id: nvidia-rtx-3060-8gb,
+    match_type: pci_id,
+    pattern: "10de:2507",
+    priority: 10,
+  }
+- {
+    target_type: gpu,
+    target_id: amd-rx-7900-xtx,
+    match_type: pci_id,
+    pattern: "1002:744c",
+    priority: 10,
+  }
+- {
+    target_type: gpu,
+    target_id: amd-rx-7800-xt,
+    match_type: pci_id,
+    pattern: "1002:747e",
+    priority: 10,
+  }
+- {
+    target_type: gpu,
+    target_id: amd-rx-9070-xt,
+    match_type: pci_id,
+    pattern: "1002:7550",
+    priority: 10,
+  }
+- {
+    target_type: gpu,
+    target_id: intel-arc-b580,
+    match_type: pci_id,
+    pattern: "8086:e20b",
+    priority: 10,
+  }
+- {
+    target_type: gpu,
+    target_id: intel-arc-a770-16gb,
+    match_type: pci_id,
+    pattern: "8086:56a0",
+    priority: 10,
+  }
+# Specific substring rules (desktop/laptop distinction)
+- {
+    target_type: gpu,
+    target_id: nvidia-rtx-5090,
+    match_type: substring,
+    pattern: "RTX 5090",
+    priority: 30,
+  }
+- {
+    target_type: gpu,
+    target_id: nvidia-rtx-5080,
+    match_type: substring,
+    pattern: "RTX 5080",
+    priority: 30,
+  }
+- {
+    target_type: gpu,
+    target_id: nvidia-rtx-5070-ti,
+    match_type: substring,
+    pattern: "RTX 5070 Ti",
+    priority: 30,
+  }
+- {
+    target_type: gpu,
+    target_id: nvidia-rtx-5070,
+    match_type: substring,
+    pattern: "RTX 5070",
+    priority: 35,
+  }
+- {
+    target_type: gpu,
+    target_id: nvidia-rtx-4090-laptop,
+    match_type: substring,
+    pattern: "RTX 4090 Laptop",
+    priority: 25,
+  }
+- {
+    target_type: gpu,
+    target_id: nvidia-rtx-4080-laptop,
+    match_type: substring,
+    pattern: "RTX 4080 Laptop",
+    priority: 25,
+  }
+- {
+    target_type: gpu,
+    target_id: nvidia-rtx-4070-laptop,
+    match_type: substring,
+    pattern: "RTX 4070 Laptop",
+    priority: 25,
+  }
+- {
+    target_type: gpu,
+    target_id: nvidia-rtx-4060-laptop,
+    match_type: substring,
+    pattern: "RTX 4060 Laptop",
+    priority: 25,
+  }
+- {
+    target_type: gpu,
+    target_id: nvidia-rtx-4090,
+    match_type: substring,
+    pattern: "RTX 4090",
+    priority: 30,
+  }
+- {
+    target_type: gpu,
+    target_id: nvidia-rtx-4080-super,
+    match_type: substring,
+    pattern: "RTX 4080 SUPER",
+    priority: 30,
+  }
+- {
+    target_type: gpu,
+    target_id: nvidia-rtx-4080,
+    match_type: substring,
+    pattern: "RTX 4080",
+    priority: 35,
+  }
+- {
+    target_type: gpu,
+    target_id: nvidia-rtx-4070-ti-super,
+    match_type: substring,
+    pattern: "RTX 4070 Ti SUPER",
+    priority: 28,
+  }
+- {
+    target_type: gpu,
+    target_id: nvidia-rtx-4070-ti,
+    match_type: substring,
+    pattern: "RTX 4070 Ti",
+    priority: 30,
+  }
+- {
+    target_type: gpu,
+    target_id: nvidia-rtx-4070-super,
+    match_type: substring,
+    pattern: "RTX 4070 SUPER",
+    priority: 30,
+  }
+- {
+    target_type: gpu,
+    target_id: nvidia-rtx-4070,
+    match_type: substring,
+    pattern: "RTX 4070",
+    priority: 35,
+  }
+- {
+    target_type: family,
+    target_id: "nvidia-rtx-4060-ti-16gb|nvidia-rtx-4060-ti-8gb",
+    match_type: substring,
+    pattern: "RTX 4060 Ti",
+    priority: 32,
+  }
+- {
+    target_type: gpu,
+    target_id: nvidia-rtx-4060,
+    match_type: substring,
+    pattern: "RTX 4060",
+    priority: 35,
+  }
+- {
+    target_type: gpu,
+    target_id: nvidia-rtx-3090-ti,
+    match_type: substring,
+    pattern: "RTX 3090 Ti",
+    priority: 30,
+  }
+- {
+    target_type: gpu,
+    target_id: nvidia-rtx-3090,
+    match_type: substring,
+    pattern: "RTX 3090",
+    priority: 35,
+  }
+- {
+    target_type: gpu,
+    target_id: nvidia-rtx-3080-ti,
+    match_type: substring,
+    pattern: "RTX 3080 Ti",
+    priority: 30,
+  }
+- {
+    target_type: family,
+    target_id: "nvidia-rtx-3080|nvidia-rtx-3080-12gb",
+    match_type: substring,
+    pattern: "RTX 3080",
+    priority: 35,
+  }
+- {
+    target_type: gpu,
+    target_id: nvidia-rtx-3070-ti,
+    match_type: substring,
+    pattern: "RTX 3070 Ti",
+    priority: 30,
+  }
+- {
+    target_type: gpu,
+    target_id: nvidia-rtx-3070,
+    match_type: substring,
+    pattern: "RTX 3070",
+    priority: 35,
+  }
+- {
+    target_type: gpu,
+    target_id: nvidia-rtx-3060-ti,
+    match_type: substring,
+    pattern: "RTX 3060 Ti",
+    priority: 30,
+  }
+- {
+    target_type: family,
+    target_id: "nvidia-rtx-3060-12gb|nvidia-rtx-3060-8gb",
+    match_type: substring,
+    pattern: "RTX 3060",
+    priority: 35,
+  }
+- {
+    target_type: gpu,
+    target_id: amd-rx-9070-xt,
+    match_type: substring,
+    pattern: "RX 9070 XT",
+    priority: 30,
+  }
+- {
+    target_type: gpu,
+    target_id: amd-rx-7900-xtx,
+    match_type: substring,
+    pattern: "RX 7900 XTX",
+    priority: 30,
+  }
+- {
+    target_type: gpu,
+    target_id: amd-rx-7900-xt,
+    match_type: substring,
+    pattern: "RX 7900 XT",
+    priority: 35,
+  }
+- {
+    target_type: gpu,
+    target_id: amd-rx-7800-xt,
+    match_type: substring,
+    pattern: "RX 7800 XT",
+    priority: 35,
+  }
+- {
+    target_type: gpu,
+    target_id: intel-arc-b580,
+    match_type: substring,
+    pattern: "Arc B580",
+    priority: 30,
+  }
+- {
+    target_type: family,
+    target_id: "intel-arc-a770-16gb|intel-arc-a770-8gb",
+    match_type: substring,
+    pattern: "Arc A770",
+    priority: 35,
+  }
+# Apple Silicon browser / Safari disambiguation families
+- {
+    target_type: family,
+    target_id: "apple-m4-max-40c-128gb|apple-m4-max-40c-64gb|apple-m4-max-40c-48gb|apple-m4-max-32c-36gb",
+    match_type: substring,
+    pattern: "Apple M4 Max",
+    priority: 40,
+  }
+- {
+    target_type: family,
+    target_id: "apple-m4-pro-20c-64gb|apple-m4-pro-20c-48gb|apple-m4-pro-16c-24gb",
+    match_type: substring,
+    pattern: "Apple M4 Pro",
+    priority: 40,
+  }
+- {
+    target_type: family,
+    target_id: "apple-m4-10c-32gb|apple-m4-10c-24gb|apple-m4-10c-16gb",
+    match_type: substring,
+    pattern: "Apple M4",
+    priority: 45,
+  }
+- {
+    target_type: family,
+    target_id: "apple-m3-max-40c-128gb|apple-m3-max-40c-64gb|apple-m3-max-40c-48gb|apple-m3-max-30c-36gb",
+    match_type: substring,
+    pattern: "Apple M3 Max",
+    priority: 40,
+  }
+- {
+    target_type: family,
+    target_id: "apple-m3-pro-18c-36gb|apple-m3-pro-14c-18gb",
+    match_type: substring,
+    pattern: "Apple M3 Pro",
+    priority: 40,
+  }
+- {
+    target_type: family,
+    target_id: "apple-m2-max-38c-96gb|apple-m2-max-38c-64gb|apple-m2-max-30c-32gb",
+    match_type: substring,
+    pattern: "Apple M2 Max",
+    priority: 40,
+  }
+- {
+    target_type: family,
+    target_id: "apple-m1-max-32c-64gb|apple-m1-max-24c-32gb",
+    match_type: substring,
+    pattern: "Apple M1 Max",
+    priority: 40,
+  }
+- {
+    target_type: family,
+    target_id: "apple-m4-max-40c-128gb|apple-m4-max-40c-64gb|apple-m4-pro-20c-48gb|apple-m3-max-40c-64gb|apple-m2-pro-16c-16gb|apple-m1-max-32c-64gb",
+    match_type: exact,
+    pattern: "Apple GPU",
+    priority: 90,
+  }
