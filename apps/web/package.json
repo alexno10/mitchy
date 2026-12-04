@@ -8,7 +8,8 @@
     "build": "astro build",
     "prerender:seo": "tsx scripts/prerender-top-seo.ts",
     "typecheck": "astro check && tsc --noEmit",
-    "test": "vitest run --passWithNoTests",
+    "test": "vitest run --passWithNoTests --dir src",
+    "test:e2e": "playwright test",
     "cf-typegen": "wrangler types"
   },
   "dependencies": {
@@ -24,6 +25,7 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.6",
+    "@playwright/test": "^1.65.2",
     "@types/node": "^26.6.11",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",

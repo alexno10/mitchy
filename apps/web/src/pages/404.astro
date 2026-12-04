@@ -1,0 +1,45 @@
+---
+export const prerender = true;
+
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+  title="Page Not Found (404) | mitchy"
+  description="The requested page could not be found."
+  noindex={true}
+>
+  <section class="max-w-xl py-10 space-y-4">
+    <p class="text-xs font-mono uppercase tracking-wider text-[var(--color-muted)]">HTTP 404</p>
+    <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">Page Not Found</h1>
+    <p class="text-sm text-[var(--color-muted)]">
+      That model, hardware profile, or single-use scan link does not exist or has expired.
+    </p>
+    <div class="flex flex-wrap gap-2.5 pt-2 text-xs font-medium">
+      <a
+        href="/"
+        class="px-3.5 py-2 rounded-lg bg-[var(--color-accent)] text-[var(--color-accent-contrast)] hover:opacity-90 transition-opacity"
+      >
+        Open Workbench
+      </a>
+      <a
+        href="/models"
+        class="px-3.5 py-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] hover:border-[var(--color-accent)] transition-colors"
+      >
+        Browse Models
+      </a>
+      <a
+        href="/hardware"
+        class="px-3.5 py-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] hover:border-[var(--color-accent)] transition-colors"
+      >
+        Browse Hardware
+      </a>
+      <a
+        href="/scanner"
+        class="px-3.5 py-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] hover:border-[var(--color-accent)] transition-colors"
+      >
+        CLI Scanner
+      </a>
+    </div>
+  </section>
+</BaseLayout>
