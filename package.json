@@ -12,6 +12,7 @@
     "test": "turbo run test",
     "validate-data": "tsx scripts/validate-data.ts",
     "seed:local": "tsx scripts/seed-d1.ts --local",
+    "seed:remote": "tsx scripts/seed-d1.ts --remote",
     "cf-typegen": "pnpm --filter @mitchy/api cf-typegen && pnpm --filter @mitchy/web cf-typegen"
   },
   "devDependencies": {

@@ -1,0 +1,55 @@
+name: Deploy Cloudflare Edge
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "pnpm"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Validate data & run tests
+        run: |
+          pnpm validate-data
+          pnpm lint
+          pnpm typecheck
+          pnpm test
+
+      - name: Apply D1 migrations & seed remote catalog
+        run: |
+          pnpm --filter @mitchy/api exec wrangler d1 migrations apply mitchy-db --remote
+          pnpm seed:remote
+
+      - name: Build and deploy apps/api
+        run: |
+          pnpm --filter @mitchy/api exec wrangler deploy
+
+      - name: Build and prerender top static SEO pages for apps/web
+        run: |
+          pnpm --filter @mitchy/web build
+          pnpm --filter @mitchy/web prerender:seo
+
+      - name: Deploy apps/web
+        run: |
+          pnpm --filter @mitchy/web exec wrangler deploy
+
+      - name: Post-deploy smoke check
+        run: |
+          curl -fsSL https://mitchy.dev/api/v1/health
+          curl -fsSL https://mitchy.dev/can-rtx-4090-run-deepseek-r1-70b | grep -q "FAQPage"

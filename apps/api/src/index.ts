@@ -6,6 +6,7 @@ import { evaluateRoutes } from "./routes/evaluate";
 import { healthRoutes } from "./routes/health";
 import { scanRoutes } from "./routes/scan";
 import { telemetryRoutes } from "./routes/telemetry";
+import { runIncrementalSync } from "./sync/cron";
 
 const app = new Hono<{ Bindings: Env }>();
 
@@ -45,4 +46,7 @@ app.onError((err, c) => {
 
 export default {
   fetch: app.fetch,
+  scheduled(_controller: ScheduledController, env: Env, ctx: ExecutionContext) {
+    ctx.waitUntil(runIncrementalSync(env));
+  },
 } satisfies ExportedHandler<Env>;

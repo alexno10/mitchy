@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "prerender:seo": "tsx scripts/prerender-top-seo.ts",
     "typecheck": "astro check && tsc --noEmit",
     "test": "vitest run --passWithNoTests",
     "cf-typegen": "wrangler types"
