@@ -71,14 +71,14 @@ const samplePayload = `{
       <div class="space-y-3">
         <div>
           <div class="text-xs font-semibold mb-1">macOS / Linux (POSIX sh — download &amp; inspect)</div>
-          <pre class="p-3 rounded-lg bg-[#050811] text-slate-100 text-xs overflow-x-auto border border-[var(--color-border)]"><code>curl -fsSLO https://mitchy.dev/scripts/scan.sh &amp;&amp; less scan.sh
+          <pre class="p-3 rounded-lg bg-[#050811] text-slate-100 text-xs overflow-x-auto border border-[var(--color-border)]"><code>curl -fsSLO https://mitchy.qoderman.workers.dev/scripts/scan.sh &amp;&amp; less scan.sh
 sh scan.sh --dry-run
 sh scan.sh --confirm</code></pre>
         </div>
 
         <div>
           <div class="text-xs font-semibold mb-1">Windows PowerShell (64-bit Registry VRAM + nvidia-smi)</div>
-          <pre class="p-3 rounded-lg bg-[#050811] text-slate-100 text-xs overflow-x-auto border border-[var(--color-border)]"><code>Invoke-WebRequest https://mitchy.dev/scripts/scan.ps1 -OutFile scan.ps1
+          <pre class="p-3 rounded-lg bg-[#050811] text-slate-100 text-xs overflow-x-auto border border-[var(--color-border)]"><code>Invoke-WebRequest https://mitchy.qoderman.workers.dev/scripts/scan.ps1 -OutFile scan.ps1
 Get-Content .\scan.ps1
 powershell -ExecutionPolicy Bypass -File .\scan.ps1 -DryRun</code></pre>
         </div>
@@ -86,10 +86,10 @@ powershell -ExecutionPolicy Bypass -File .\scan.ps1 -DryRun</code></pre>
         <div>
           <div class="text-xs font-semibold mb-1">Direct One-Liners (when ready)</div>
           <pre class="p-3 rounded-lg bg-[#050811] text-slate-100 text-xs overflow-x-auto border border-[var(--color-border)]"><code># macOS / Linux:
-curl -fsSL https://mitchy.dev/scripts/scan.sh | sh
+curl -fsSL https://mitchy.qoderman.workers.dev/scripts/scan.sh | sh
 
 # Windows PowerShell:
-irm https://mitchy.dev/scripts/scan.ps1 | iex</code></pre>
+irm https://mitchy.qoderman.workers.dev/scripts/scan.ps1 | iex</code></pre>
         </div>
       </div>
     </section>
@@ -129,7 +129,7 @@ irm https://mitchy.dev/scripts/scan.ps1 | iex</code></pre>
                   <td class="text-xs text-[var(--color-muted)]">{t.notes}</td>
                   <td>
                     <a
-                      href={`https://github.com/sp1kelee/mitchy/releases/latest/download/${t.file}`}
+                      href={`https://github.com/alexno10/mitchy/releases/latest/download/${t.file}`}
                       class="text-xs text-[var(--color-accent)] hover:underline"
                     >
                       GitHub Release →
@@ -145,7 +145,7 @@ irm https://mitchy.dev/scripts/scan.ps1 | iex</code></pre>
       <div class="rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-elevated)] p-3 text-xs space-y-1.5">
         <div class="font-semibold">Supply-Chain Verification (SHA-256 + GitHub SLSA Provenance)</div>
         <pre class="p-2.5 rounded bg-[#050811] text-slate-100 overflow-x-auto"><code>sha256sum -c SHA256SUMS.txt --ignore-missing
-gh attestation verify ./mitchy-scan-* -R sp1kelee/mitchy</code></pre>
+gh attestation verify ./mitchy-scan-* -R alexno10/mitchy</code></pre>
       </div>
     </section>
 

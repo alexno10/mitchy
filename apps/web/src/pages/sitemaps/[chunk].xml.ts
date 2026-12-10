@@ -4,7 +4,7 @@ import { loadServerCatalog, loadServerSeoIndex } from "../../lib/catalog-server"
 export const prerender = false;
 
 const CHUNK_SIZE = 1000;
-const SITE = "https://mitchy.dev";
+const SITE = "https://mitchy.qoderman.workers.dev";
 
 export const GET: APIRoute = async ({ params }) => {
   const rawChunk = params.chunk ?? "";

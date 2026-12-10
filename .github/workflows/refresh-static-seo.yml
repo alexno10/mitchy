@@ -33,4 +33,9 @@ jobs:
 
       - name: Deploy refreshed Workers Static Assets
         run: |
+          if [ -z "${CLOUDFLARE_API_TOKEN:-}" ] || [ -z "${CLOUDFLARE_ACCOUNT_ID:-}" ]; then
+            echo "::notice::Skipping Cloudflare deploy until CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID secrets are added."
+            exit 0
+          fi
+          pnpm seed:remote
           pnpm --filter @mitchy/web exec wrangler deploy

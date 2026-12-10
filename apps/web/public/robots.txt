@@ -3,4 +3,4 @@ Allow: /
 Disallow: /scan/
 Disallow: /api/
 
-Sitemap: https://mitchy.dev/sitemap-index.xml
+Sitemap: https://mitchy.qoderman.workers.dev/sitemap-index.xml

@@ -203,7 +203,7 @@ test.describe("mitchy End-to-End Verification", () => {
     await expect(page.getByText("Runs Great").first()).toBeVisible();
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       "href",
-      "https://mitchy.dev/can-rtx-4090-run-qwen3.8-27b",
+      "https://mitchy.qoderman.workers.dev/can-rtx-4090-run-qwen3.8-27b",
     );
     const flagshipLd = await page.locator('script[type="application/ld+json"]').textContent();
     expect(flagshipLd).toContain("FAQPage");
@@ -233,7 +233,7 @@ test.describe("mitchy End-to-End Verification", () => {
     await expect(page.getByRole("heading", { level: 1 })).toContainText(longTailPair.hwName);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       "href",
-      `https://mitchy.dev${longTailPath}`,
+      `https://mitchy.qoderman.workers.dev${longTailPath}`,
     );
 
     // 4d. Sitemaps & robots.txt

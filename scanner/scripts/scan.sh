@@ -1,7 +1,7 @@
 #!/usr/bin/env sh
 set -eu
 
-ENDPOINT="https://mitchy.dev/api/v1/scan"
+ENDPOINT="https://mitchy.qoderman.workers.dev/api/v1/scan"
 DRY_RUN=0
 NO_OPEN=0
 CONFIRM=0

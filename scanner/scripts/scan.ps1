@@ -2,7 +2,7 @@ param(
   [switch]$DryRun,
   [switch]$NoOpen,
   [switch]$Confirm,
-  [string]$Endpoint = "https://mitchy.dev/api/v1/scan"
+  [string]$Endpoint = "https://mitchy.qoderman.workers.dev/api/v1/scan"
 )
 
 $ErrorActionPreference = "Stop"

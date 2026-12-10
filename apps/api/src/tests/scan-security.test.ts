@@ -98,7 +98,7 @@ describe("mitchy scan lifecycle, security bounds & unknown GPU telemetry", () =>
       expires_at: number;
     };
     expect(created.token).toMatch(/^[A-Za-z0-9_-]{43}$/);
-    expect(created.redirect_url).toBe(`https://mitchy.dev/scan/${created.token}`);
+    expect(created.redirect_url).toBe(`${env.PUBLIC_SITE_URL}/scan/${created.token}`);
 
     // Non-consuming primary read
     const readRes = await callWorker(`/api/v1/scan/${created.token}`, {

@@ -19,14 +19,14 @@
     {
       "binding": "DB",
       "database_name": "mitchy-db",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "26fe67c2-d179-47f4-bee7-8601bf4da2a0",
       "migrations_dir": "../../packages/db/migrations"
     }
   ],
   "kv_namespaces": [
     {
       "binding": "CATALOG_KV",
-      "id": "00000000000000000000000000000000"
+      "id": "2164b04199b747b8bd058266739ee157"
     }
   ],
   "ratelimits": [
@@ -67,7 +67,7 @@
     "crons": ["0 */6 * * *"]
   },
   "vars": {
-    "PUBLIC_SITE_URL": "https://mitchy.dev",
+    "PUBLIC_SITE_URL": "https://mitchy.qoderman.workers.dev",
     "APP_VERSION": "0.1.0"
   }
 }

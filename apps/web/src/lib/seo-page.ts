@@ -204,7 +204,7 @@ export function buildSeoPageData(
     name: `mitchy Compatibility Check: ${model.name} on ${hwLabel}`,
     applicationCategory: "UtilitiesApplication",
     operatingSystem: unified?.vendor === "apple" ? "macOS" : "Windows, Linux",
-    url: `https://mitchy.dev${canonicalPath}`,
+    url: `https://mitchy.qoderman.workers.dev${canonicalPath}`,
   };
 
   return {
@@ -301,7 +301,7 @@ export function renderStaticSeoHtml(data: SeoPageData, stylesheetHrefs: string[]
 <meta name="color-scheme" content="dark light">
 <title>${escapeHtml(data.title)}</title>
 <meta name="description" content="${escapeHtml(data.description)}">
-<link rel="canonical" href="https://mitchy.dev${escapeHtml(data.canonicalPath)}">
+<link rel="canonical" href="https://mitchy.qoderman.workers.dev${escapeHtml(data.canonicalPath)}">
 <script type="application/ld+json">${JSON.stringify([data.faqJsonLd, data.appJsonLd])}</script>
 ${cssLinks}
 </head>

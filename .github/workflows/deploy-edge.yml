@@ -31,25 +31,40 @@ jobs:
           pnpm typecheck
           pnpm test
 
+      - name: Check Cloudflare deploy credentials
+        id: cf-auth
+        run: |
+          if [ -z "${CLOUDFLARE_API_TOKEN:-}" ] || [ -z "${CLOUDFLARE_ACCOUNT_ID:-}" ]; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Skipping Cloudflare deploy until CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID secrets are added to repository settings."
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Apply D1 migrations & seed remote catalog
+        if: steps.cf-auth.outputs.ready == 'true'
         run: |
           pnpm --filter @mitchy/api exec wrangler d1 migrations apply mitchy-db --remote
           pnpm seed:remote
 
       - name: Build and deploy apps/api
+        if: steps.cf-auth.outputs.ready == 'true'
         run: |
           pnpm --filter @mitchy/api exec wrangler deploy
 
       - name: Build and prerender top static SEO pages for apps/web
+        if: steps.cf-auth.outputs.ready == 'true'
         run: |
           pnpm --filter @mitchy/web build
           pnpm --filter @mitchy/web prerender:seo
 
       - name: Deploy apps/web
+        if: steps.cf-auth.outputs.ready == 'true'
         run: |
           pnpm --filter @mitchy/web exec wrangler deploy
 
       - name: Post-deploy smoke check
+        if: steps.cf-auth.outputs.ready == 'true'
         run: |
-          curl -fsSL https://mitchy.dev/api/v1/health
-          curl -fsSL https://mitchy.dev/can-rtx-4090-run-deepseek-r1-70b | grep -q "FAQPage"
+          curl -fsSL https://mitchy.qoderman.workers.dev/api/v1/health
+          curl -fsSL https://mitchy.qoderman.workers.dev/can-rtx-4090-run-qwen3.8-27b | grep -q "FAQPage"

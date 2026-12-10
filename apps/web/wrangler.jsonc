@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "mitchy-web",
+  "name": "mitchy",
   "main": "@astrojs/cloudflare/entrypoints/server",
   "compatibility_date": "2026-11-23",
   "compatibility_flags": ["nodejs_compat"],
@@ -28,11 +28,11 @@
   "kv_namespaces": [
     {
       "binding": "CATALOG_KV",
-      "id": "00000000000000000000000000000000"
+      "id": "2164b04199b747b8bd058266739ee157"
     }
   ],
   "vars": {
-    "PUBLIC_SITE_URL": "https://mitchy.dev",
+    "PUBLIC_SITE_URL": "https://mitchy.qoderman.workers.dev",
     "PUBLIC_API_BASE": ""
   }
 }

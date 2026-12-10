@@ -29,7 +29,7 @@ struct Cli {
     confirm: bool,
 
     /// Override upload endpoint URL
-    #[arg(long, default_value = "https://mitchy.dev/api/v1/scan")]
+    #[arg(long, default_value = "https://mitchy.qoderman.workers.dev/api/v1/scan")]
     endpoint: String,
 }
 

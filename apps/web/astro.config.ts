@@ -5,7 +5,7 @@ import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "astro/config";
 
 export default defineConfig({
-  site: "https://mitchy.dev",
+  site: "https://mitchy.qoderman.workers.dev",
   output: "server",
   session: false,
   adapter: cloudflare({
