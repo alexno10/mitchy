@@ -103,8 +103,8 @@ function main() {
   fs.writeFileSync(seedSqlPath, `${sqlStatements.join("\n")}\n`, "utf8");
 
   // Apply migrations and execute seed SQL
-  runWrangler(["d1", "migrations", "apply", "mitchy-db", modeFlag], apiDir);
-  runWrangler(["d1", "execute", "mitchy-db", modeFlag, "--file", seedSqlPath], apiDir);
+  runWrangler(["d1", "migrations", "apply", "mitchy-db", modeFlag, "-y"], apiDir);
+  runWrangler(["d1", "execute", "mitchy-db", modeFlag, "-y", "--file", seedSqlPath], apiDir);
 
   // Build compact KV blobs
   const bootstrap: CatalogBootstrap = {
