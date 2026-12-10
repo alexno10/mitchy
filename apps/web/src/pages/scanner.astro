@@ -50,17 +50,17 @@ const samplePayload = `{
 >
   <article class="space-y-8 max-w-4xl">
     <header class="space-y-2">
-      <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">
-        Native CLI &amp; Portable Hardware Scanner (<code>mitchy-scan</code>)
+      <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight">
+        Auto-Scan Your Computer (<code>mitchy-scan</code>)
       </h1>
       <p class="text-sm sm:text-base text-[var(--color-muted)]">
-        Browsers mask Apple Silicon chips, cap <code>navigator.deviceMemory</code> at 8 GB, and
-        block multi-GPU / PCIe topology. Run our open-source zero-PII binary or shell script once
-        to import your exact rig in under 2 seconds.
+        Browsers hide exact Apple Silicon chip models, cap reported RAM at 8 GB, and cannot see
+        multi-GPU setups. Run our open-source zero-PII scanner once to detect your exact hardware
+        in under 2 seconds.
       </p>
     </header>
 
-    <section class="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 space-y-4">
+    <section class="mitchy-card p-6 space-y-4">
       <h2 class="text-lg font-semibold">Option A: Auditable Scripts (Download &amp; Inspect First)</h2>
       <p class="text-xs text-[var(--color-muted)]">
         Preview everything locally with <code>-DryRun</code> / <code>--dry-run</code> or{" "}
@@ -149,7 +149,7 @@ gh attestation verify ./mitchy-scan-* -R sp1kelee/mitchy</code></pre>
       </div>
     </section>
 
-    <section class="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 space-y-3">
+    <section class="mitchy-card p-6 space-y-3">
       <h2 class="text-lg font-semibold">Zero-PII Schema Guarantee (Strictly Enforced)</h2>
       <p class="text-xs text-[var(--color-muted)]">
         Our API validates every scan against a strict Zod schema (<code>ScanPayloadSchema</code>)

@@ -6,7 +6,13 @@ import type {
   HardwareProfile,
   RuntimeParams,
 } from "@mitchy/schema";
-import { formatBytes, getModelQuantOptions, speedTierClass, verdictMeta } from "./format";
+import {
+  formatBytes,
+  friendlySpeedLabel,
+  getModelQuantOptions,
+  speedTierClass,
+  verdictMeta,
+} from "./format";
 import { profileFromGpu, profileFromUnified } from "./rig-store";
 
 export interface SeoQuantRow {
@@ -71,8 +77,8 @@ export function buildSeoPageData(
   const hwType: "gpu" | "unified" = gpu ? "gpu" : "unified";
   const hwLabel = gpu ? gpu.name : `${unified!.chip_name} (${unified!.tier_label})`;
   const hwSpecs = gpu
-    ? `${gpu.vram_gb} GiB VRAM · ${gpu.memory_bandwidth_gbps} GB/s · ${gpu.fp16_tflops} FP16 TFLOPS · ${gpu.primary_backend.toUpperCase()} (assumed 64 GiB System RAM for hybrid spillover)`
-    : `${unified!.total_memory_gb} GiB Unified Memory · ${unified!.memory_bandwidth_gbps} GB/s · ${unified!.gpu_cores} GPU cores`;
+    ? `${gpu.vram_gb} GB VRAM · ${gpu.memory_bandwidth_gbps} GB/s bandwidth · ${gpu.primary_backend.toUpperCase()} (assumes 64 GB System RAM for hybrid spillover)`
+    : `${unified!.total_memory_gb} GB Unified Memory · ${unified!.memory_bandwidth_gbps} GB/s bandwidth · ${unified!.gpu_cores} GPU cores`;
 
   const profile = gpu
     ? profileFromGpu(gpu, { ramGb: 64, cpu: catalog.cpus[0] })
@@ -83,7 +89,7 @@ export function buildSeoPageData(
     quant_label: recVariant?.quant_label ?? "Q4_K_M",
     format: recVariant?.format,
     context_length: Math.min(8192, model.max_context_length),
-    engine: unified?.vendor === "apple" ? "mlx" : "llama.cpp",
+    engine: unified?.vendor === "apple" ? "mlx" : "ollama",
   });
 
   const result = evaluateCompatibility(profile, model, defaultParams, recVariant, model.variants);
@@ -124,7 +130,7 @@ export function buildSeoPageData(
       .map((g) => ({
         slug: g.slug,
         label: g.name,
-        vramLabel: `${g.vram_gb} GiB VRAM`,
+        vramLabel: `${g.vram_gb} GB VRAM`,
         upProfile: profileFromGpu(g, { ramGb: 64, cpu: catalog.cpus[0] }),
       })),
     ...catalog.unified_systems
@@ -136,7 +142,7 @@ export function buildSeoPageData(
       .map((u) => ({
         slug: u.slug,
         label: `${u.chip_name} (${u.tier_label})`,
-        vramLabel: `${u.total_memory_gb} GiB Unified`,
+        vramLabel: `${u.total_memory_gb} GB Unified`,
         upProfile: profileFromUnified(u),
       })),
   ];
@@ -166,11 +172,11 @@ export function buildSeoPageData(
   const faqItems: SeoFaqItem[] = [
     {
       question: `Can ${hwLabel} run ${model.name}?`,
-      answer: `${vMeta.label}: ${model.name} (${model.total_params_b}B ${model.architecture_type}) at ${defaultParams.quant_label} and ${defaultParams.context_length.toLocaleString()} context requires ${reqStr} total memory vs ${usableStr} usable GPU/unified memory on ${hwLabel}, delivering roughly ${tokStr} tok/s (${result.speed_tier}).`,
+      answer: `${vMeta.label} (${vMeta.technicalLabel}): ${model.name} (${model.total_params_b}B ${model.architecture_type}) at ${defaultParams.quant_label} and ${defaultParams.context_length.toLocaleString()} context requires ${reqStr} total memory vs ${usableStr} usable GPU/unified memory on ${hwLabel}, delivering roughly ${tokStr} tok/s (${friendlySpeedLabel(result.throughput.decode_short_ctx.tok_per_sec, result.speed_tier)}).`,
     },
     {
-      question: `How much VRAM does ${model.name} need at ${defaultParams.quant_label}?`,
-      answer: `Weights take ${formatBytes(result.memory.weights_bytes)}, KV cache adds ${formatBytes(result.memory.kv_cache_bytes)}${result.memory.ssm_state_bytes > 0 ? `, SSM recurrent state takes ${formatBytes(result.memory.ssm_state_bytes)}` : ""}, and compute overhead adds ${formatBytes(result.memory.compute_overhead_bytes)}, totaling ${reqStr}.`,
+      question: `How much memory does ${model.name} need at ${defaultParams.quant_label}?`,
+      answer: `Model weights take ${formatBytes(result.memory.weights_bytes)}, chat context memory adds ${formatBytes(result.memory.kv_cache_bytes)}${result.memory.ssm_state_bytes > 0 ? `, recurrent state takes ${formatBytes(result.memory.ssm_state_bytes)}` : ""}, and compute overhead adds ${formatBytes(result.memory.compute_overhead_bytes)}, totaling ${reqStr}.`,
     },
     {
       question: `What command runs ${model.name} on ${hwLabel}?`,
@@ -196,7 +202,7 @@ export function buildSeoPageData(
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
     name: `mitchy Compatibility Check: ${model.name} on ${hwLabel}`,
-    applicationCategory: "DeveloperApplication",
+    applicationCategory: "UtilitiesApplication",
     operatingSystem: unified?.vendor === "apple" ? "macOS" : "Windows, Linux",
     url: `https://mitchy.dev${canonicalPath}`,
   };
@@ -235,9 +241,11 @@ export function renderStaticSeoHtml(data: SeoPageData, stylesheetHrefs: string[]
   const { memory, offload, throughput } = data.result;
   const denom = Math.max(memory.usable_vram_bytes, memory.total_required_bytes, 1);
   const wPct = ((memory.weights_bytes / denom) * 100).toFixed(2);
-  const kPct = ((memory.kv_cache_bytes / denom) * 100).toFixed(2);
-  const sPct = ((memory.ssm_state_bytes / denom) * 100).toFixed(2);
-  const oPct = ((memory.compute_overhead_bytes / denom) * 100).toFixed(2);
+  const chatMemBytes =
+    memory.kv_cache_bytes + memory.ssm_state_bytes + memory.compute_overhead_bytes;
+  const chatPct = ((chatMemBytes / denom) * 100).toFixed(2);
+  const shortSpeed = throughput.decode_short_ctx.tok_per_sec;
+  const speedText = friendlySpeedLabel(shortSpeed, data.result.speed_tier);
 
   const cssLinks = stylesheetHrefs
     .map((href) => `<link rel="stylesheet" href="${escapeHtml(href)}">`)
@@ -246,11 +254,11 @@ export function renderStaticSeoHtml(data: SeoPageData, stylesheetHrefs: string[]
   const quantRowsHtml = data.quantRows
     .map(
       (q) => `<tr>
-<th scope="row"><code>${escapeHtml(q.quantLabel)}</code> <span class="text-[11px] font-normal text-[var(--color-muted)]">(${escapeHtml(q.formatLabel)})</span></th>
+<th scope="row"><code>${escapeHtml(q.quantLabel)}</code> <span class="text-xs font-normal text-[var(--color-muted)]">(${escapeHtml(q.formatLabel)})</span></th>
 <td class="tabular-nums">${q.effectiveBpw.toFixed(2)} bpw${q.weightsExact ? " (exact)" : ""}</td>
 <td class="tabular-nums">${escapeHtml(formatBytes(q.totalRequiredBytes))}</td>
-<td><span class="px-2 py-0.5 rounded-full text-xs font-semibold ${escapeHtml(q.verdictBadgeClass)}">${escapeHtml(q.verdictLabel)}</span></td>
-<td class="tabular-nums"><span class="font-semibold ${escapeHtml(q.speedClass)}">${q.tokPerSecShort.toFixed(1)} tok/s</span> <span class="text-[11px] text-[var(--color-muted)]">(${escapeHtml(q.speedTier)})</span></td>
+<td><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${escapeHtml(q.verdictBadgeClass)}">${escapeHtml(q.verdictLabel)}</span></td>
+<td class="tabular-nums"><span class="font-semibold ${escapeHtml(q.speedClass)}">${q.tokPerSecShort.toFixed(1)} tok/s</span> <span class="text-xs text-[var(--color-muted)]">(${escapeHtml(friendlySpeedLabel(q.tokPerSecShort))})</span></td>
 <td class="tabular-nums">${q.tokPerSecFull.toFixed(1)} tok/s</td>
 </tr>`,
     )
@@ -258,27 +266,27 @@ export function renderStaticSeoHtml(data: SeoPageData, stylesheetHrefs: string[]
 
   const upgradeHtml =
     data.upgradeLinks.length > 0
-      ? `<section class="space-y-3"><h2 class="text-lg font-semibold">Compare Higher-Memory Hardware Upgrades</h2><div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">${data.upgradeLinks
+      ? `<section class="space-y-3"><h2 class="text-lg font-bold tracking-tight">Compare Higher-Memory Hardware</h2><div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-sm">${data.upgradeLinks
           .map(
             (u) =>
-              `<a href="/can-${escapeHtml(u.slug)}-run-${escapeHtml(data.model.slug)}" class="block rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-3.5 hover:border-[var(--color-accent)] transition-colors"><div class="font-semibold">${escapeHtml(u.label)}</div><div class="text-[var(--color-muted)]">${escapeHtml(u.vramLabel)} · ${escapeHtml(u.verdictLabel)} · <span class="tabular-nums">${u.tokPerSec.toFixed(1)} tok/s</span></div></a>`,
+              `<a href="/can-${escapeHtml(u.slug)}-run-${escapeHtml(data.model.slug)}" class="mitchy-card block p-4 hover:border-[var(--color-accent)] transition-colors"><div class="font-semibold">${escapeHtml(u.label)}</div><div class="text-xs text-[var(--color-muted)] mt-1">${escapeHtml(u.vramLabel)} · ${escapeHtml(u.verdictLabel)} · <span class="tabular-nums">${u.tokPerSec.toFixed(1)} tok/s</span></div></a>`,
           )
           .join("")}</div></section>`
       : "";
 
-  const faqHtml = `<section class="space-y-3"><h2 class="text-lg font-semibold">Frequently Asked Questions</h2><div class="mitchy-accordion space-y-2">${data.faqItems
+  const faqHtml = `<section class="space-y-3"><h2 class="text-lg font-bold tracking-tight">Frequently Asked Questions</h2><div class="mitchy-accordion space-y-2.5">${data.faqItems
     .map(
       (f, idx) =>
-        `<details${idx === 0 ? " open" : ""}><summary class="text-sm">${escapeHtml(f.question)}</summary><div class="px-4 pb-4 pt-2 border-t border-[var(--color-border)] text-xs sm:text-sm text-[var(--color-muted)]">${escapeHtml(f.answer)}</div></details>`,
+        `<details${idx === 0 ? " open" : ""}><summary class="text-sm">${escapeHtml(f.question)}</summary><div class="px-4 pb-4 pt-3 border-t border-[var(--color-border)] text-sm text-[var(--color-muted)]">${escapeHtml(f.answer)}</div></details>`,
     )
     .join("")}</div></section>`;
 
   const remHtml =
     data.result.remediations.length > 0
-      ? `<section class="space-y-2"><h2 class="text-base font-semibold">Ways to Improve Fit or Speed</h2><ul class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">${data.result.remediations
+      ? `<section class="space-y-3"><h2 class="text-lg font-bold tracking-tight">Ways to Run Faster or Fit Better</h2><ul class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">${data.result.remediations
           .map(
             (r) =>
-              `<li class="rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] p-3"><div class="font-semibold">${escapeHtml(r.title)}</div><div class="text-[var(--color-muted)]">${escapeHtml(r.description)} → ${r.resulting_tok_per_sec.toFixed(1)} tok/s</div></li>`,
+              `<li class="mitchy-card p-4"><div class="font-semibold">${escapeHtml(r.title)}</div><div class="text-xs text-[var(--color-muted)] mt-1">${escapeHtml(r.description)} → ${r.resulting_tok_per_sec.toFixed(1)} tok/s</div></li>`,
           )
           .join("")}</ul></section>`
       : "";
@@ -297,40 +305,40 @@ export function renderStaticSeoHtml(data: SeoPageData, stylesheetHrefs: string[]
 <script type="application/ld+json">${JSON.stringify([data.faqJsonLd, data.appJsonLd])}</script>
 ${cssLinks}
 </head>
-<body class="min-h-screen flex flex-col">
-<header class="border-b border-[var(--color-border)] bg-[var(--color-surface)]/95 backdrop-blur sticky top-0 z-30"><div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4"><a href="/" class="flex items-center gap-2 font-bold text-lg tracking-tight"><span class="inline-flex h-7 w-7 items-center justify-center rounded-md bg-[var(--color-accent)] text-[var(--color-accent-contrast)] font-mono text-sm">m</span><span>mitchy</span></a><nav aria-label="Primary navigation" class="flex items-center gap-5 text-sm font-medium"><a href="/" class="text-[var(--color-muted)] hover:text-[var(--color-accent)] transition-colors">Workbench</a><a href="/models" class="text-[var(--color-muted)] hover:text-[var(--color-accent)] transition-colors">Models</a><a href="/hardware" class="text-[var(--color-muted)] hover:text-[var(--color-accent)] transition-colors">Hardware</a><a href="/scanner" class="px-3 py-1.5 rounded-lg border border-[var(--color-border)] hover:border-[var(--color-accent)] transition-colors">CLI Scanner</a></nav></div></header>
-<main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+<body class="min-h-dvh flex flex-col">
+<header class="border-b border-[var(--color-border)] bg-[var(--color-surface)]/90 backdrop-blur-md sticky top-0 z-30"><div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4"><a href="/" class="flex items-center gap-2.5 font-bold text-lg tracking-tight"><span class="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-[var(--color-accent)] text-[var(--color-accent-contrast)] shadow-sm" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"></rect><rect x="9" y="9" width="6" height="6" rx="1"></rect><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"></path></svg></span><span>mitchy</span></a><nav aria-label="Primary navigation" class="flex items-center gap-2 text-sm font-medium"><a href="/" class="px-3 py-2 rounded-lg text-[var(--color-muted)] hover:text-[var(--color-text)] transition-colors">Check My PC</a><a href="/models" class="px-3 py-2 rounded-lg text-[var(--color-muted)] hover:text-[var(--color-text)] transition-colors">Models</a><a href="/hardware" class="px-3 py-2 rounded-lg text-[var(--color-muted)] hover:text-[var(--color-text)] transition-colors hidden sm:inline-flex">Hardware</a><a href="/scanner" class="px-3 py-2 rounded-lg border border-[var(--color-border)] hover:border-[var(--color-accent)] transition-colors hidden md:inline-flex">Auto-Scan App</a></nav></div></header>
+<main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12">
 <article class="space-y-8">
-<header class="space-y-2">
-<div class="text-xs text-[var(--color-muted)]"><a href="/hardware/${escapeHtml(data.hwSlug)}" class="hover:underline">${escapeHtml(data.hwLabel)}</a> × <a href="/models/${escapeHtml(data.model.slug)}" class="hover:underline">${escapeHtml(data.model.name)}</a></div>
-<h1 class="text-2xl sm:text-3xl font-bold tracking-tight">Can ${escapeHtml(data.hwLabel)} Run ${escapeHtml(data.model.name)}?</h1>
-<p class="text-sm text-[var(--color-muted)]">${escapeHtml(data.hwSpecs)}</p>
-<div class="pt-1 flex flex-wrap gap-2 text-xs"><a href="${escapeHtml(interactiveHref)}" class="px-3.5 py-2 rounded-lg bg-[var(--color-accent)] text-[var(--color-accent-contrast)] font-semibold hover:opacity-90 transition-opacity">Tune Quant &amp; Context Interactively →</a></div>
+<header class="space-y-3">
+<div class="text-sm text-[var(--color-muted)]"><a href="/hardware/${escapeHtml(data.hwSlug)}" class="hover:underline">${escapeHtml(data.hwLabel)}</a> × <a href="/models/${escapeHtml(data.model.slug)}" class="hover:underline">${escapeHtml(data.model.name)}</a></div>
+<h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight">Can ${escapeHtml(data.hwLabel)} Run ${escapeHtml(data.model.name)}?</h1>
+<p class="text-sm sm:text-base text-[var(--color-muted)]">${escapeHtml(data.hwSpecs)}</p>
+<div class="pt-1 flex flex-wrap gap-2"><a href="${escapeHtml(interactiveHref)}" class="inline-flex items-center min-h-[44px] px-4 py-2.5 rounded-xl bg-[var(--color-accent)] text-[var(--color-accent-contrast)] text-sm font-semibold hover:bg-[var(--color-accent-hover)] transition-colors">Customize Settings &amp; Test Your PC →</a></div>
 </header>
-<section class="rounded-xl border p-5 space-y-4 ${escapeHtml(vMeta.panelClass)}">
-<div class="flex flex-wrap items-start justify-between gap-4">
-<div class="space-y-1">
-<div class="flex flex-wrap items-center gap-2"><span class="px-2.5 py-1 rounded-full text-xs font-bold ${escapeHtml(vMeta.badgeClass)}">${escapeHtml(vMeta.label)}</span><span class="text-sm font-bold ${escapeHtml(speedTierClass(data.result.speed_tier))}">${escapeHtml(data.result.speed_tier)}</span></div>
-<p class="text-sm">${escapeHtml(data.result.reasons[0] ?? vMeta.summary)}</p>
+<section class="rounded-2xl border p-6 space-y-5 ${escapeHtml(vMeta.panelClass)}">
+<div class="flex flex-col md:flex-row md:items-start justify-between gap-5">
+<div class="space-y-2">
+<div class="flex flex-wrap items-center gap-2"><span class="px-3 py-1 rounded-full text-xs font-bold ${escapeHtml(vMeta.badgeClass)}">${escapeHtml(vMeta.label)}</span><span class="text-xs font-medium text-[var(--color-muted)]">${escapeHtml(vMeta.technicalLabel)}</span></div>
+<p class="text-sm sm:text-base">${escapeHtml(vMeta.summary)}</p>
 </div>
-<div class="flex gap-5 text-right tabular-nums">
-<div><div class="text-[11px] uppercase text-[var(--color-muted)]">Short Ctx</div><div class="text-2xl font-bold">${throughput.decode_short_ctx.tok_per_sec.toFixed(1)} tok/s</div><div class="text-[11px] text-[var(--color-muted)]">${throughput.decode_short_ctx.low_tok_per_sec.toFixed(1)}–${throughput.decode_short_ctx.high_tok_per_sec.toFixed(1)} (±${throughput.confidence_pct}%)</div></div>
-<div><div class="text-[11px] uppercase text-[var(--color-muted)]">Full ${data.defaultParams.context_length.toLocaleString()}t</div><div class="text-2xl font-bold">${throughput.decode_full_ctx.tok_per_sec.toFixed(1)} tok/s</div><div class="text-[11px] text-[var(--color-muted)]">TTFT 2K: ${(throughput.ttft_2k_ms / 1000).toFixed(2)}s</div></div>
+<div class="grid grid-cols-2 gap-6 shrink-0 tabular-nums">
+<div><div class="text-xs text-[var(--color-muted)]">Estimated Speed</div><div class="text-2xl font-bold ${escapeHtml(speedTierClass(data.result.speed_tier))}">${escapeHtml(speedText)}</div><div class="text-xs text-[var(--color-muted)]">~${shortSpeed.toFixed(1)} tok/s</div></div>
+<div><div class="text-xs text-[var(--color-muted)]">Memory Needed</div><div class="text-2xl font-bold">${escapeHtml(formatBytes(memory.total_required_bytes))}</div><div class="text-xs text-[var(--color-muted)]">of ${escapeHtml(formatBytes(memory.usable_vram_bytes))} usable</div></div>
 </div>
 </div>
 <div class="space-y-2">
-<div class="flex flex-wrap justify-between text-xs tabular-nums"><span>Total Memory Required: <strong>${escapeHtml(formatBytes(memory.total_required_bytes))}</strong></span><span>Usable VRAM/Unified: <strong>${escapeHtml(formatBytes(memory.usable_vram_bytes))}</strong> · Offload: <strong>${offload.gpu_layers}/${offload.total_layers} layers</strong></span></div>
-<div class="h-4 w-full rounded-md overflow-hidden border border-[var(--color-border)] bg-[var(--color-bg)] flex"><div style="width:${wPct}%" class="h-full bg-sky-500"></div><div style="width:${kPct}%" class="h-full bg-indigo-500"></div><div style="width:${sPct}%" class="h-full bg-purple-500"></div><div style="width:${oPct}%" class="h-full bg-slate-500"></div></div>
+<div class="h-3 w-full rounded-full overflow-hidden border border-[var(--color-border)] bg-[var(--color-surface)] flex"><div style="width:${wPct}%" class="h-full bg-[var(--color-accent)]"></div><div style="width:${chatPct}%" class="h-full bg-sky-500"></div></div>
+<div class="flex flex-wrap justify-between gap-2 text-xs text-[var(--color-muted)] tabular-nums"><span>Model: <strong class="text-[var(--color-text)]">${escapeHtml(formatBytes(memory.weights_bytes))}</strong> · Chat Memory: <strong class="text-[var(--color-text)]">${escapeHtml(formatBytes(chatMemBytes))}</strong></span><span>GPU Layers: <strong class="text-[var(--color-text)]">${offload.gpu_layers}/${offload.total_layers}</strong></span></div>
 </div>
-<div class="space-y-1.5"><div class="text-xs font-semibold text-[var(--color-muted)]">Recommended Launch Command (${escapeHtml(data.defaultParams.engine)})</div><pre class="p-3 rounded-lg bg-[#050811] text-slate-100 text-xs overflow-x-auto border border-[var(--color-border)]"><code>${escapeHtml(data.result.cli_command)}</code></pre></div>
+<div class="space-y-1.5"><div class="text-xs font-semibold text-[var(--color-muted)]">Ready-to-Run Command (${escapeHtml(data.defaultParams.engine)})</div><pre class="p-4 rounded-xl bg-[#0b1020] text-slate-100 text-xs sm:text-sm overflow-x-auto border border-[var(--color-border)]"><code>${escapeHtml(data.result.cli_command)}</code></pre></div>
 </section>
 ${remHtml}
-<section class="space-y-3"><h2 id="quant-table-heading" class="text-lg font-semibold">Quantization Comparison on ${escapeHtml(data.hwLabel)} (@ ${data.defaultParams.context_length.toLocaleString()} ctx)</h2><section class="table-wrapper" tabindex="0" aria-labelledby="quant-table-heading"><table class="responsive-table" style="--label-2: 'Bitrate'; --label-3: 'Total Memory'; --label-4: 'Verdict'; --label-5: 'Short Ctx Speed'; --label-6: 'Full Ctx Speed';"><thead><tr><th scope="col">Quant</th><th scope="col">Bitrate</th><th scope="col">Total Memory</th><th scope="col">Verdict</th><th scope="col">Short Ctx Speed</th><th scope="col">Full Ctx Speed</th></tr></thead><tbody>${quantRowsHtml}</tbody></table></section></section>
+<section class="space-y-3"><h2 id="quant-table-heading" class="text-lg font-bold tracking-tight">Quality &amp; Memory Options on ${escapeHtml(data.hwLabel)}</h2><section class="table-wrapper" tabindex="0" aria-labelledby="quant-table-heading"><table class="responsive-table" style="--label-2: 'Bitrate'; --label-3: 'Total Memory'; --label-4: 'Verdict'; --label-5: 'Short Ctx Speed'; --label-6: 'Full Ctx Speed';"><thead><tr><th scope="col">Quant</th><th scope="col">Bitrate</th><th scope="col">Total Memory</th><th scope="col">Verdict</th><th scope="col">Short Ctx Speed</th><th scope="col">Full Ctx Speed</th></tr></thead><tbody>${quantRowsHtml}</tbody></table></section></section>
 ${upgradeHtml}
 ${faqHtml}
 </article>
 </main>
-<footer class="border-t border-[var(--color-border)] bg-[var(--color-surface)] mt-12"><div class="max-w-7xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[var(--color-muted)]"><p><strong>mitchy</strong> — Physics-calibrated local LLM VRAM &amp; tokens/sec estimator. Zero accounts, zero tracking, zero PII.</p><div class="flex items-center gap-4"><a href="/scanner" class="hover:text-[var(--color-text)]">mitchy-scan</a><a href="/models" class="hover:text-[var(--color-text)]">Model Catalog</a><a href="/hardware" class="hover:text-[var(--color-text)]">GPU Index</a></div></div></footer>
+<footer class="border-t border-[var(--color-border)] bg-[var(--color-surface)] mt-16"><div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-sm text-[var(--color-muted)]"><p><strong class="text-[var(--color-text)]">mitchy</strong> — Simple local AI compatibility checker. Auto-synced with Hugging Face. Zero accounts, zero tracking.</p><div class="flex flex-wrap items-center gap-5"><a href="/models" class="hover:text-[var(--color-text)]">All Models</a><a href="/hardware" class="hover:text-[var(--color-text)]">GPUs &amp; Macs</a><a href="/scanner" class="hover:text-[var(--color-text)]">CLI Scanner</a></div></div></footer>
 </body>
 </html>`;
 }

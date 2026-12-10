@@ -11,6 +11,7 @@
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
     "validate-data": "tsx scripts/validate-data.ts",
+    "sync:models": "tsx scripts/sync-live-models.ts",
     "seed:local": "tsx scripts/seed-d1.ts --local",
     "seed:remote": "tsx scripts/seed-d1.ts --remote",
     "preview:edge": "pnpm --filter @mitchy/web exec wrangler dev -c dist/server/wrangler.json -c ../api/wrangler.jsonc --persist-to ../api/.wrangler/state --port 8788 --ip 127.0.0.1",

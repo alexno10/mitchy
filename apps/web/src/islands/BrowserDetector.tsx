@@ -1,6 +1,7 @@
 import { GIB } from "@mitchy/engine";
 import type { CatalogBootstrap, HardwareProfile } from "@mitchy/schema";
 import { useState } from "react";
+import { CheckCircleIcon, SparklesIcon } from "../components/Icons";
 import { type BrowserDetectOutcome, detectBrowserHardware } from "../lib/detect";
 import { findCandidateById } from "../lib/format";
 import { profileFromGpu, profileFromUnified } from "../lib/rig-store";
@@ -9,6 +10,8 @@ interface BrowserDetectorProps {
   catalog: CatalogBootstrap;
   profile: HardwareProfile;
   onSelectProfile: (profile: HardwareProfile) => void;
+  /** Optional custom button class when embedded in a header bar */
+  compact?: boolean;
 }
 
 const RAM_QUICK_CHOICES = [16, 32, 64, 128, 256];
@@ -17,6 +20,7 @@ export default function BrowserDetector({
   catalog,
   profile,
   onSelectProfile,
+  compact = false,
 }: BrowserDetectorProps) {
   const [detecting, setDetecting] = useState(false);
   const [outcome, setOutcome] = useState<BrowserDetectOutcome | null>(null);
@@ -49,60 +53,72 @@ export default function BrowserDetector({
   }
 
   return (
-    <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 space-y-3">
+    <div className={compact ? "space-y-3" : "mitchy-card p-5 space-y-3"}>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-sm font-semibold">2. Quick Browser Hardware Detect</h2>
-          <p className="text-xs text-[var(--color-muted)]">
-            Probes WebGPU / WebGL renderer locally in your browser (zero PII leaves your machine).
-          </p>
-        </div>
+        {!compact && (
+          <div className="space-y-0.5">
+            <h2 className="text-base font-semibold">Auto-Detect Your Graphics Card</h2>
+            <p className="text-sm text-[var(--color-muted)]">
+              Checks your GPU locally in your browser — nothing leaves your device.
+            </p>
+          </div>
+        )}
         <button
           type="button"
           onClick={handleDetect}
           disabled={detecting}
-          className="px-3.5 py-2 text-xs font-semibold rounded-lg bg-[var(--color-accent)] text-[var(--color-accent-contrast)] hover:opacity-90 disabled:opacity-50 transition-opacity cursor-pointer"
+          className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 text-sm font-semibold rounded-xl bg-[var(--color-accent)] text-[var(--color-accent-contrast)] hover:bg-[var(--color-accent-hover)] disabled:opacity-50 transition-colors cursor-pointer shadow-sm"
         >
-          {detecting ? "Probing GPU..." : "Auto-Detect My GPU"}
+          <SparklesIcon className="w-4 h-4 shrink-0" />
+          <span>{detecting ? "Checking GPU..." : "Auto-Detect My GPU"}</span>
         </button>
       </div>
 
       {outcome && (
-        <div className="rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-elevated)] p-3 text-xs space-y-2">
-          <div className="flex flex-wrap items-center justify-between gap-2">
+        <div
+          role="status"
+          className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-elevated)] p-4 text-sm space-y-3"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--color-muted)]">
             <span>
-              <strong>Source:</strong> {outcome.source.toUpperCase()}
-              {outcome.renderer ? ` · Renderer: ` : ""}
-              {outcome.renderer && <code>{outcome.renderer}</code>}
+              Checked via{" "}
+              <strong className="text-[var(--color-text)]">{outcome.source.toUpperCase()}</strong>
+              {outcome.renderer ? " · Found: " : ""}
+              {outcome.renderer && (
+                <code className="px-1.5 py-0.5 rounded bg-[var(--color-surface)] border border-[var(--color-border)] text-[var(--color-text)]">
+                  {outcome.renderer}
+                </code>
+              )}
             </span>
           </div>
 
           {outcome.isSoftwareRenderer && (
-            <p className="text-amber-400">
-              Browser reported a masked or software renderer (common in Firefox/Brave
-              anti-fingerprinting). Select your GPU manually above or run the native{" "}
-              <a href="/scanner" className="underline">
-                CLI Hardware Scanner
+            <p className="text-amber-700 dark:text-amber-400 text-sm">
+              Your browser hides graphics card details for privacy (common in Firefox or Brave).
+              Pick your GPU or Mac below, or try our{" "}
+              <a href="/scanner" className="underline font-medium">
+                Auto-Scan App
               </a>
               .
             </p>
           )}
 
           {!outcome.isSoftwareRenderer && outcome.match.status === "exact" && (
-            <div className="space-y-2">
-              <p className="text-emerald-400 font-medium">
-                Matched hardware profile loaded: {profile.label}.
-              </p>
+            <div className="space-y-3">
+              <div className="flex items-center gap-2 text-emerald-700 dark:text-emerald-400 font-semibold">
+                <CheckCircleIcon className="w-4 h-4 shrink-0" />
+                <span>Loaded your hardware: {profile.label}</span>
+              </div>
               {profile.mode === "discrete" && (
-                <div className="space-y-1.5">
-                  <p className="text-[var(--color-muted)]">
-                    Browsers cap <code>navigator.deviceMemory</code> at 8 GB
+                <div className="space-y-2">
+                  <p className="text-xs text-[var(--color-muted)]">
+                    Browsers hide total RAM above 8 GB
                     {outcome.reportedDeviceMemoryGb !== undefined
-                      ? ` (reported: ${outcome.reportedDeviceMemoryGb} GB)`
+                      ? ` (browser reported ${outcome.reportedDeviceMemoryGb} GB)`
                       : ""}
-                    . Confirm your actual System RAM for hybrid offload accuracy:
+                    . Tap your computer&apos;s actual RAM for best accuracy:
                   </p>
-                  <div className="flex flex-wrap gap-1.5">
+                  <div className="flex flex-wrap gap-2">
                     {RAM_QUICK_CHOICES.map((gb) => {
                       const active = Math.round(profile.system_ram_bytes / GIB) === gb;
                       return (
@@ -110,10 +126,10 @@ export default function BrowserDetector({
                           key={gb}
                           type="button"
                           onClick={() => pickRamForDiscrete(gb)}
-                          className={`px-2.5 py-1 rounded-md border text-xs font-medium cursor-pointer ${
+                          className={`min-h-[38px] px-3 py-1.5 rounded-lg border text-xs font-semibold transition-colors cursor-pointer ${
                             active
-                              ? "border-[var(--color-accent)] bg-[var(--color-accent)]/15 text-[var(--color-accent)]"
-                              : "border-[var(--color-border)] hover:border-[var(--color-accent)]"
+                              ? "border-[var(--color-accent)] bg-[var(--color-accent-soft)] text-[var(--color-accent)]"
+                              : "border-[var(--color-border)] bg-[var(--color-surface)] hover:border-[var(--color-accent)]"
                           }`}
                         >
                           {gb} GB RAM
@@ -127,13 +143,13 @@ export default function BrowserDetector({
           )}
 
           {!outcome.isSoftwareRenderer && outcome.match.status === "ambiguous" && (
-            <div className="space-y-2">
-              <p className="text-sky-400 font-medium">
+            <div className="space-y-2.5">
+              <p className="text-indigo-700 dark:text-indigo-400 font-medium text-sm">
                 {outcome.renderer.toLowerCase().includes("apple")
                   ? "Safari/WebGPU hides the exact Apple Silicon chip and RAM tier. Pick your Mac configuration:"
                   : "Multiple VRAM variants share this renderer string. Pick your exact variant:"}
               </p>
-              <div className="flex flex-wrap gap-1.5">
+              <div className="flex flex-wrap gap-2">
                 {(outcome.match.candidate_ids ?? []).map((id) => {
                   const candidate = findCandidateById(catalog, id);
                   if (!candidate) return null;
@@ -156,7 +172,7 @@ export default function BrowserDetector({
                           onSelectProfile(profileFromUnified(candidate.item));
                         }
                       }}
-                      className="px-2.5 py-1 rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] hover:border-[var(--color-accent)] text-xs font-medium cursor-pointer"
+                      className="min-h-[38px] px-3 py-1.5 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] hover:border-[var(--color-accent)] text-xs font-semibold transition-colors cursor-pointer"
                     >
                       {label}
                     </button>
@@ -167,11 +183,11 @@ export default function BrowserDetector({
           )}
 
           {!outcome.isSoftwareRenderer && outcome.match.status === "unmatched" && (
-            <p className="text-amber-400">
-              Unrecognized GPU renderer string — logged anonymously (zero PII) so we can expand
-              coverage. Pick your hardware manually above or run the{" "}
-              <a href="/scanner" className="underline">
-                CLI Hardware Scanner
+            <p className="text-amber-700 dark:text-amber-400 text-sm">
+              We didn&apos;t recognize that exact graphics card name automatically. Pick your GPU
+              below or run our{" "}
+              <a href="/scanner" className="underline font-medium">
+                Auto-Scan App
               </a>
               .
             </p>

@@ -5,7 +5,14 @@ import { evaluateCompatibility, normalizeRuntimeParams } from "@mitchy/engine";
 import InteractiveTuner from "../../islands/InteractiveTuner";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { loadServerCatalog } from "../../lib/catalog-server";
-import { formatBytes, pickDefaultGpu, speedTierClass, verdictMeta } from "../../lib/format";
+import {
+  formatBytes,
+  friendlySpeedLabel,
+  modelCategoryInfo,
+  pickDefaultGpu,
+  speedTierClass,
+  verdictMeta,
+} from "../../lib/format";
 import { profileFromGpu, profileFromUnified } from "../../lib/rig-store";
 
 const { modelSlug } = Astro.params;
@@ -27,7 +34,9 @@ const defaultParams = normalizeRuntimeParams({
   quant_label: recVariant?.quant_label ?? "Q4_K_M",
   format: recVariant?.format,
   context_length: Math.min(8192, model.max_context_length),
+  engine: "ollama",
 });
+const catInfo = modelCategoryInfo(model);
 
 const defaultGpu = pickDefaultGpu(catalog.gpus);
 const defaultProfile = defaultGpu
@@ -68,7 +77,17 @@ const matrix = hwProfiles.map((hw) => ({
       <div class="text-xs text-[var(--color-muted)]">
         <a href="/models" class="hover:underline">Models</a> / {model.organization}
       </div>
-      <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">{model.name}</h1>
+      <div class="flex flex-wrap items-center gap-2">
+        <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight">{model.name}</h1>
+        {catInfo.isNew && (
+          <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[var(--color-accent-soft)] text-[var(--color-accent)]">
+            2026
+          </span>
+        )}
+        <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-[var(--color-surface-elevated)] text-[var(--color-muted)]">
+          {catInfo.category}
+        </span>
+      </div>
       <p class="text-sm text-[var(--color-muted)]">
         {model.total_params_b}B {model.architecture_type === "moe" ? `MoE (${model.active_params_b}B active)` : "Dense"} ·{" "}
         {model.attention_type.toUpperCase()} attention · {model.num_layers} layers · Max context{" "}
@@ -183,6 +202,9 @@ const matrix = hwProfiles.map((hw) => ({
                     <td class="tabular-nums">
                       <span class={`font-semibold ${speedTierClass(evalResult.speed_tier)}`}>
                         {evalResult.throughput.decode_short_ctx.tok_per_sec.toFixed(1)} tok/s
+                      </span>{" "}
+                      <span class="text-xs text-[var(--color-muted)]">
+                        ({friendlySpeedLabel(evalResult.throughput.decode_short_ctx.tok_per_sec, evalResult.speed_tier)})
                       </span>
                     </td>
                     <td>

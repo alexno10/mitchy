@@ -1,5 +1,5 @@
 import { resolveEffectiveBpw } from "@mitchy/engine";
-import type { ModelFormat, QualityTier } from "@mitchy/schema";
+import { LlmModelSchema, type ModelFormat, type QualityTier } from "@mitchy/schema";
 
 export const MAX_CRON_SUBREQUESTS = 35;
 
@@ -14,9 +14,30 @@ export const ALLOWLISTED_ORGS = [
   "Qwen",
   "deepseek-ai",
   "google",
+  "openai",
   "mistralai",
   "microsoft",
+  "zai-org",
+  "moonshotai",
+  "MiniMaxAI",
+  "nvidia",
+  "openbmb",
 ] as const;
+
+const ALLOWLISTED_ORGS_LOWER = new Set(ALLOWLISTED_ORGS.map((o) => o.toLowerCase()));
+
+const EXCLUDED_REPO_RE =
+  /(image|video|music|audio|tts|whisper|clip|ocr|embed|guard|transcribe|parse|abliterated|uncensored|-base$|base-\d|fp8$|nvfp4$|mxfp8$|safetensors|styletune|cyberagent)/i;
+
+const EXCLUDED_PIPELINE_TAGS = new Set([
+  "text-to-image",
+  "image-to-image",
+  "text-to-speech",
+  "automatic-speech-recognition",
+  "feature-extraction",
+  "text-to-video",
+  "image-classification",
+]);
 
 export class SubrequestBudgetExceededError extends Error {
   constructor(limit: number) {
@@ -55,6 +76,8 @@ export class BudgetedFetcher {
 export interface HfModelStats {
   downloads: number;
   likes: number;
+  safetensorsTotal?: number;
+  license?: string;
 }
 
 export interface HfConfigSpecs {
@@ -64,6 +87,9 @@ export interface HfConfigSpecs {
   num_kv_heads?: number;
   hidden_size?: number;
   head_dim?: number;
+  kv_lora_rank?: number;
+  qk_rope_head_dim?: number;
+  sliding_window?: number;
   vocab_size?: number;
   max_context_length?: number;
   num_experts?: number;
@@ -81,16 +107,123 @@ export interface HfDiscoveredVariant {
   is_recommended: boolean;
 }
 
+export interface HfTrendingCandidate {
+  repo: string;
+  org: string;
+  slug: string;
+  name: string;
+  downloads: number;
+  likes: number;
+  license: string;
+  safetensorsTotal?: number;
+}
+
+export function normalizeRepoToSlug(repo: string): string {
+  const shortName = repo.split("/")[1] ?? repo;
+  return shortName
+    .replace(/-(GGUF|MLX-\d+bit|Instruct|IT|Chat|BF16)$/i, "")
+    .replace(/-(25\d\d|26\d\d)$/i, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9.]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 120);
+}
+
+export function isValidLocalLlmCandidate(
+  repo: string,
+  tags: string[],
+  pipelineTag?: string,
+): boolean {
+  const parts = repo.split("/");
+  if (parts.length !== 2) return false;
+  const org = parts[0]!;
+  const name = parts[1]!;
+
+  if (!ALLOWLISTED_ORGS_LOWER.has(org.toLowerCase())) return false;
+  if (EXCLUDED_REPO_RE.test(name)) return false;
+  if (pipelineTag && EXCLUDED_PIPELINE_TAGS.has(pipelineTag)) return false;
+  for (const tag of tags) {
+    if (EXCLUDED_PIPELINE_TAGS.has(tag)) return false;
+  }
+  return true;
+}
+
+export async function fetchTrendingCandidates(
+  fetcher: BudgetedFetcher,
+  limit = 25,
+): Promise<HfTrendingCandidate[]> {
+  const endpoints = [
+    `https://huggingface.co/api/models?filter=text-generation&sort=trendingScore&direction=-1&limit=${limit}`,
+    `https://huggingface.co/api/models?library=gguf&sort=trendingScore&direction=-1&limit=${limit}`,
+  ];
+
+  const seenSlugs = new Set<string>();
+  const out: HfTrendingCandidate[] = [];
+
+  for (const url of endpoints) {
+    if (fetcher.remaining < 1) break;
+    const res = await fetcher.fetch(url);
+    if (!res.ok) continue;
+    const list = (await res.json()) as Array<{
+      id?: string;
+      downloads?: number;
+      likes?: number;
+      tags?: string[];
+      pipeline_tag?: string;
+      safetensors?: { total?: number };
+    }>;
+    if (!Array.isArray(list)) continue;
+
+    for (const item of list) {
+      if (!item.id) continue;
+      const tags = Array.isArray(item.tags) ? item.tags : [];
+      if (!isValidLocalLlmCandidate(item.id, tags, item.pipeline_tag)) continue;
+
+      const slug = normalizeRepoToSlug(item.id);
+      if (!slug || seenSlugs.has(slug)) continue;
+      seenSlugs.add(slug);
+
+      const [org = "unknown", rawName = slug] = item.id.split("/");
+      const licenseTag = tags.find((t) => t.startsWith("license:"))?.slice(8);
+      out.push({
+        repo: item.id,
+        org,
+        slug,
+        name: rawName.replace(/-(GGUF|Instruct|IT|BF16)$/i, "").replaceAll("-", " "),
+        downloads: typeof item.downloads === "number" ? Math.max(0, Math.round(item.downloads)) : 0,
+        likes: typeof item.likes === "number" ? Math.max(0, Math.round(item.likes)) : 0,
+        license: (licenseTag || "apache-2.0").slice(0, 80),
+        safetensorsTotal:
+          typeof item.safetensors?.total === "number" ? item.safetensors.total : undefined,
+      });
+    }
+  }
+
+  return out;
+}
+
 export async function fetchModelStats(
   fetcher: BudgetedFetcher,
   repo: string,
 ): Promise<HfModelStats | null> {
   const res = await fetcher.fetch(`https://huggingface.co/api/models/${repo}`);
   if (!res.ok) return null;
-  const json = (await res.json()) as { downloads?: unknown; likes?: unknown };
+  const json = (await res.json()) as {
+    downloads?: unknown;
+    likes?: unknown;
+    tags?: unknown;
+    safetensors?: { total?: unknown };
+  };
+  const tags = Array.isArray(json.tags)
+    ? json.tags.filter((t): t is string => typeof t === "string")
+    : [];
+  const licenseTag = tags.find((t) => t.startsWith("license:"))?.slice(8);
   return {
     downloads: typeof json.downloads === "number" ? Math.max(0, Math.round(json.downloads)) : 0,
     likes: typeof json.likes === "number" ? Math.max(0, Math.round(json.likes)) : 0,
+    safetensorsTotal:
+      typeof json.safetensors?.total === "number" ? json.safetensors.total : undefined,
+    license: licenseTag,
   };
 }
 
@@ -100,7 +233,11 @@ export async function fetchModelConfig(
 ): Promise<HfConfigSpecs | null> {
   const res = await fetcher.fetch(`https://huggingface.co/${repo}/raw/main/config.json`);
   if (!res.ok) return null;
-  const raw = (await res.json()) as Record<string, unknown>;
+  const top = (await res.json()) as Record<string, unknown>;
+  const raw =
+    typeof top.text_config === "object" && top.text_config !== null
+      ? { ...top, ...(top.text_config as Record<string, unknown>) }
+      : top;
 
   const num = (k: string): number | undefined => {
     const v = raw[k];
@@ -114,15 +251,18 @@ export async function fetchModelConfig(
     num_kv_heads: num("num_key_value_heads"),
     hidden_size: num("hidden_size"),
     head_dim: num("head_dim"),
+    kv_lora_rank: num("kv_lora_rank"),
+    qk_rope_head_dim: num("qk_rope_head_dim"),
+    sliding_window: num("sliding_window"),
     vocab_size: num("vocab_size"),
     max_context_length: num("max_position_embeddings"),
-    num_experts: num("num_local_experts") ?? num("n_routed_experts"),
-    num_active_experts: num("num_experts_per_tok"),
+    num_experts: num("num_local_experts") ?? num("num_experts") ?? num("n_routed_experts"),
+    num_active_experts: num("num_experts_per_tok") ?? num("top_k_experts"),
   };
 }
 
 const GGUF_QUANT_RE =
-  /\b(FP16|BF16|Q8_0|Q6_K|Q5_K_M|Q5_K_S|Q5_0|Q4_K_M|Q4_K_S|Q4_0|IQ4_XS|IQ4_NL|Q3_K_L|Q3_K_M|Q3_K_S|IQ3_M|IQ3_XS|Q2_K|IQ2_XS|IQ2_XXS)\b/i;
+  /(?:^|[-_.])(FP16|BF16|Q8_0|Q6_K|Q5_K_M|Q5_K_S|Q5_0|Q4_K_M|Q4_K_S|Q4_0|IQ4_XS|IQ4_NL|Q3_K_L|Q3_K_M|Q3_K_S|IQ3_M|IQ3_XS|Q2_K|IQ2_XS|IQ2_XXS)(?:[-_.]|$)/i;
 
 function inferQualityTier(quantLabel: string): QualityTier {
   const u = quantLabel.toUpperCase();
@@ -154,6 +294,7 @@ export async function fetchModelTree(
       continue;
     }
     if (!item.path.toLowerCase().endsWith(".gguf")) continue;
+    if (item.path.toLowerCase().includes("mmproj")) continue;
     if (!firstGgufPath) firstGgufPath = item.path;
 
     const match = GGUF_QUANT_RE.exec(item.path);
@@ -188,6 +329,130 @@ export async function fetchModelTree(
   }
 
   return { variants, firstGgufPath };
+}
+
+export function buildDiscoveredModelRecord(
+  candidate: HfTrendingCandidate,
+  specs: HfConfigSpecs,
+  variants: HfDiscoveredVariant[],
+  nowUnix: number,
+) {
+  if (!specs.num_layers || !specs.hidden_size || !specs.num_attention_heads) {
+    return null;
+  }
+
+  const totalMatch = /(?:^|[-_\s])(\d+(?:\.\d+)?)B(?=$|[-_\s])/i.exec(candidate.repo);
+  const activeMatch = /(?:^|[-_\s])A(\d+(?:\.\d+)?)B(?=$|[-_\s])/i.exec(candidate.repo);
+  const q4Variant = variants.find((v) => v.quant_label === "Q4_K_M") ?? variants[0];
+
+  const totalParamsB =
+    (candidate.safetensorsTotal
+      ? Number((candidate.safetensorsTotal / 1e9).toFixed(2))
+      : undefined) ??
+    (totalMatch?.[1] ? Number.parseFloat(totalMatch[1]) : undefined) ??
+    (q4Variant
+      ? Number(((q4Variant.file_size_bytes * 8) / (q4Variant.bits_per_weight * 1e9)).toFixed(2))
+      : undefined);
+
+  if (!totalParamsB || totalParamsB < 0.3 || totalParamsB > 5000) {
+    return null;
+  }
+
+  const isMoe = Boolean(specs.num_experts && specs.num_experts > 1);
+  const activeParamsB = Math.min(
+    totalParamsB,
+    activeMatch?.[1]
+      ? Number.parseFloat(activeMatch[1])
+      : isMoe && specs.num_experts && specs.num_active_experts
+        ? Number((((totalParamsB * specs.num_active_experts) / specs.num_experts) * 1.4).toFixed(2))
+        : totalParamsB,
+  );
+
+  const numHeads = Math.min(512, specs.num_attention_heads);
+  const numKvHeads = Math.max(1, Math.min(numHeads, specs.num_kv_heads ?? Math.min(8, numHeads)));
+  const headDim = Math.max(
+    16,
+    Math.min(2048, specs.head_dim ?? Math.round(specs.hidden_size / numHeads)),
+  );
+  const attentionType = specs.kv_lora_rank
+    ? "mla"
+    : numKvHeads === 1
+      ? "mqa"
+      : numKvHeads < numHeads
+        ? "gqa"
+        : "mha";
+
+  const id = candidate.repo.toLowerCase().replaceAll("/", "--");
+  const family = (specs.architecture ?? candidate.slug.split("-")[0] ?? "llm").slice(0, 80);
+
+  const parsed = LlmModelSchema.safeParse({
+    id,
+    slug: candidate.slug,
+    name: candidate.name.slice(0, 160),
+    family,
+    organization: candidate.org.slice(0, 80),
+    hf_base_repo: candidate.repo,
+    architecture_type: isMoe ? "moe" : "dense",
+    attention_type: attentionType,
+    total_params_b: totalParamsB,
+    active_params_b: Math.max(0.2, activeParamsB),
+    num_experts: isMoe ? specs.num_experts! : null,
+    num_active_experts: isMoe ? (specs.num_active_experts ?? 2) : null,
+    num_layers: Math.min(512, specs.num_layers),
+    num_swa_layers: 0,
+    sliding_window_size: specs.sliding_window ?? null,
+    num_ssm_layers: 0,
+    hidden_size: Math.min(65536, specs.hidden_size),
+    num_attention_heads: numHeads,
+    num_kv_heads: numKvHeads,
+    head_dim: headDim,
+    kv_lora_rank: attentionType === "mla" ? (specs.kv_lora_rank ?? 512) : null,
+    qk_rope_head_dim: attentionType === "mla" ? (specs.qk_rope_head_dim ?? 64) : null,
+    ssm_state_bytes_per_layer: null,
+    vocab_size: Math.max(1000, Math.min(2_000_000, specs.vocab_size ?? 151936)),
+    max_context_length: Math.max(512, Math.min(10_000_000, specs.max_context_length ?? 131072)),
+    license: candidate.license,
+    hf_downloads_30d: candidate.downloads,
+    hf_likes: candidate.likes,
+    popularity_rank: 500,
+    verified_specs: false,
+  });
+
+  if (!parsed.success) return null;
+
+  return {
+    id: parsed.data.id,
+    slug: parsed.data.slug,
+    name: parsed.data.name,
+    family: parsed.data.family,
+    organization: parsed.data.organization,
+    hfBaseRepo: parsed.data.hf_base_repo,
+    architectureType: parsed.data.architecture_type,
+    attentionType: parsed.data.attention_type,
+    totalParamsB: parsed.data.total_params_b,
+    activeParamsB: parsed.data.active_params_b,
+    numExperts: parsed.data.num_experts,
+    numActiveExperts: parsed.data.num_active_experts,
+    numLayers: parsed.data.num_layers,
+    numSwaLayers: parsed.data.num_swa_layers,
+    slidingWindowSize: parsed.data.sliding_window_size,
+    numSsmLayers: parsed.data.num_ssm_layers,
+    hiddenSize: parsed.data.hidden_size,
+    numAttentionHeads: parsed.data.num_attention_heads,
+    numKvHeads: parsed.data.num_kv_heads,
+    headDim: parsed.data.head_dim,
+    kvLoraRank: parsed.data.kv_lora_rank,
+    qkRopeHeadDim: parsed.data.qk_rope_head_dim,
+    ssmStateBytesPerLayer: parsed.data.ssm_state_bytes_per_layer,
+    vocabSize: parsed.data.vocab_size,
+    maxContextLength: parsed.data.max_context_length,
+    license: parsed.data.license,
+    hfDownloads30d: parsed.data.hf_downloads_30d,
+    hfLikes: parsed.data.hf_likes,
+    popularityRank: parsed.data.popularity_rank,
+    verifiedSpecs: false,
+    updatedAt: nowUnix,
+  };
 }
 
 class BinaryReader {
@@ -236,25 +501,24 @@ class BinaryReader {
 
 function readGgufValue(reader: BinaryReader, valueType: number): string | number | undefined {
   switch (valueType) {
-    case 0: // uint8
-    case 1: // int8
-    case 7: // bool
+    case 0:
+    case 1:
+    case 7:
       reader.skip(1);
       return undefined;
-    case 2: // uint16
-    case 3: // int16
+    case 2:
+    case 3:
       reader.skip(2);
       return undefined;
-    case 4: // uint32
+    case 4:
       return reader.readU32();
-    case 5: // int32
-    case 6: // float32
+    case 5:
+    case 6:
       reader.skip(4);
       return undefined;
-    case 8: // string
+    case 8:
       return reader.readString();
     case 9: {
-      // array
       const elemType = reader.readU32();
       const count = reader.readU64Number();
       if (count > 8192) throw new Error("Array too large");
@@ -263,10 +527,10 @@ function readGgufValue(reader: BinaryReader, valueType: number): string | number
       }
       return undefined;
     }
-    case 10: // uint64
+    case 10:
       return reader.readU64Number();
-    case 11: // int64
-    case 12: // float64
+    case 11:
+    case 12:
       reader.skip(8);
       return undefined;
     default:
@@ -279,14 +543,13 @@ export function parseGgufHeader(buffer: ArrayBuffer): HfConfigSpecs | null {
   const reader = new BinaryReader(buffer);
 
   try {
-    // 'G' 'G' 'U' 'F' little-endian uint32 = 0x46554747
     const magic = reader.readU32();
     if (magic !== 0x46554747) return null;
 
     const version = reader.readU32();
     if (version < 2 || version > 3) return null;
 
-    void reader.readU64Number(); // tensor_count
+    void reader.readU64Number();
     const kvCount = Math.min(reader.readU64Number(), 2048);
 
     const kv = new Map<string, string | number>();

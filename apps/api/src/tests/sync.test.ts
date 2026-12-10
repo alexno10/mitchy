@@ -316,4 +316,95 @@ describe("Incremental HF Cron Sync & GGUF Parser", () => {
     void waitOnExecutionContext;
     void ctx;
   });
+
+  it("automatically discovers and inserts brand-new trending local LLMs while ignoring non-LLM or untrusted repos", async () => {
+    const mockFetch: typeof fetch = async (input) => {
+      const url =
+        typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;
+
+      if (url.includes("sort=trendingScore")) {
+        return new Response(
+          JSON.stringify([
+            {
+              id: "Qwen/Qwen5-14B-Instruct",
+              downloads: 850000,
+              likes: 2100,
+              tags: ["text-generation", "license:apache-2.0"],
+              pipeline_tag: "text-generation",
+              safetensors: { total: 14_700_000_000 },
+            },
+            {
+              id: "Qwen/Qwen-Image-3",
+              downloads: 900000,
+              likes: 1200,
+              tags: ["text-to-image"],
+              pipeline_tag: "text-to-image",
+            },
+            {
+              id: "randomuser/Untrusted-7B",
+              downloads: 500000,
+              likes: 50,
+              tags: ["text-generation"],
+              pipeline_tag: "text-generation",
+            },
+          ]),
+          { status: 200 },
+        );
+      }
+
+      if (url === "https://huggingface.co/Qwen/Qwen5-14B-Instruct/raw/main/config.json") {
+        return new Response(
+          JSON.stringify({
+            model_type: "qwen5",
+            num_hidden_layers: 40,
+            num_attention_heads: 40,
+            num_key_value_heads: 8,
+            hidden_size: 5120,
+            head_dim: 128,
+            vocab_size: 151936,
+            max_position_embeddings: 262144,
+          }),
+          { status: 200 },
+        );
+      }
+
+      if (url === "https://huggingface.co/api/models/Qwen/Qwen5-14B-Instruct/tree/main") {
+        return new Response(
+          JSON.stringify([{ type: "file", path: "Qwen5-14B-Q4_K_M.gguf", size: 8_950_000_000 }]),
+          { status: 200 },
+        );
+      }
+
+      return new Response("{}", { status: 404 });
+    };
+
+    const res = await runIncrementalSync(env, {
+      fetchImpl: mockFetch,
+      batchSize: 1,
+      enableDiscovery: true,
+      maxDiscoveries: 2,
+    });
+
+    expect(res.subrequests).toBeLessThanOrEqual(35);
+    expect(res.newModelsDiscovered).toBe(1);
+
+    const db = drizzle(env.DB);
+    const inserted = (
+      await db.select().from(llmModels).where(eq(llmModels.slug, "qwen5-14b")).all()
+    )[0];
+    expect(inserted).toBeDefined();
+    expect(inserted?.verifiedSpecs).toBe(false);
+    expect(inserted?.totalParamsB).toBe(14.7);
+    expect(inserted?.numLayers).toBe(40);
+    expect(inserted?.maxContextLength).toBe(262144);
+
+    // Non-LLM and untrusted repos MUST NOT be inserted
+    const allRows = await db.select().from(llmModels).all();
+    expect(allRows.some((r) => r.hfBaseRepo === "Qwen/Qwen-Image-3")).toBe(false);
+    expect(allRows.some((r) => r.hfBaseRepo === "randomuser/Untrusted-7B")).toBe(false);
+
+    // Discovered model appears immediately in rebuilt CATALOG_KV bootstrap snapshot
+    const bootstrapRaw = await env.CATALOG_KV.get("catalog:v1:bootstrap", "text");
+    expect(bootstrapRaw).toContain("qwen5-14b");
+  });
 });

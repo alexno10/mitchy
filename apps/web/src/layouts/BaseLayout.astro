@@ -1,4 +1,5 @@
 ---
+import "@fontsource-variable/inter";
 import "../styles/global.css";
 
 interface Props {
@@ -11,7 +12,7 @@ interface Props {
 
 const {
   title,
-  description = "Check local LLM hardware compatibility, VRAM/RAM footprint, KV cache, and tokens/sec across NVIDIA, AMD, Intel, Apple Silicon, and hybrid CPU+GPU rigs.",
+  description = "Find out which local AI models run smoothly on your PC or Mac. Instant memory fit, speed estimates, and 1-click setup commands for the latest 2026 open-weight models.",
   canonicalPath,
   noindex = false,
   jsonLd,
@@ -32,6 +33,16 @@ const currentPath = Astro.url.pathname;
     <meta name="description" content={description} />
     {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
     {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <script is:inline>
+      (() => {
+        try {
+          const saved = localStorage.getItem("mitchy:theme");
+          if (saved === "light" || saved === "dark") {
+            document.documentElement.dataset.theme = saved;
+          }
+        } catch {}
+      })();
+    </script>
     {
       jsonLd && (
         <script
@@ -42,36 +53,51 @@ const currentPath = Astro.url.pathname;
       )
     }
   </head>
-  <body class="min-h-screen flex flex-col">
-    <header
-      class="border-b border-[var(--color-border)] bg-[var(--color-surface)]/95 backdrop-blur sticky top-0 z-30"
+  <body class="min-h-dvh flex flex-col">
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:rounded-lg focus:bg-[var(--color-accent)] focus:text-[var(--color-accent-contrast)] focus:text-sm focus:font-semibold"
     >
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
-        <a href="/" class="flex items-center gap-2 font-bold text-lg tracking-tight">
+      Skip to main content
+    </a>
+
+    <header
+      class="border-b border-[var(--color-border)] bg-[var(--color-surface)]/90 backdrop-blur-md sticky top-0 z-30"
+    >
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+        <a href="/" class="flex items-center gap-2.5 font-bold text-lg tracking-tight">
           <span
-            class="inline-flex h-7 w-7 items-center justify-center rounded-md bg-[var(--color-accent)] text-[var(--color-accent-contrast)] font-mono text-sm"
+            class="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-[var(--color-accent)] text-[var(--color-accent-contrast)] shadow-sm"
+            aria-hidden="true"
           >
-            m
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="4" width="16" height="16" rx="3"></rect>
+              <rect x="9" y="9" width="6" height="6" rx="1"></rect>
+              <path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"></path>
+            </svg>
           </span>
           <span>mitchy</span>
         </a>
-        <nav aria-label="Primary navigation" class="flex items-center gap-5 text-sm font-medium">
+
+        <nav aria-label="Primary navigation" class="flex items-center gap-1 sm:gap-2 text-sm font-medium">
           <a
             href="/"
             class:list={[
-              "hover:text-[var(--color-accent)] transition-colors",
-              currentPath === "/" ? "text-[var(--color-accent)]" : "text-[var(--color-muted)]",
+              "px-3 py-2 rounded-lg transition-colors",
+              currentPath === "/"
+                ? "bg-[var(--color-accent-soft)] text-[var(--color-accent)] font-semibold"
+                : "text-[var(--color-muted)] hover:text-[var(--color-text)]",
             ]}
           >
-            Workbench
+            Check My PC
           </a>
           <a
             href="/models"
             class:list={[
-              "hover:text-[var(--color-accent)] transition-colors",
+              "px-3 py-2 rounded-lg transition-colors",
               currentPath.startsWith("/models")
-                ? "text-[var(--color-accent)]"
-                : "text-[var(--color-muted)]",
+                ? "bg-[var(--color-accent-soft)] text-[var(--color-accent)] font-semibold"
+                : "text-[var(--color-muted)] hover:text-[var(--color-text)]",
             ]}
           >
             Models
@@ -79,10 +105,10 @@ const currentPath = Astro.url.pathname;
           <a
             href="/hardware"
             class:list={[
-              "hover:text-[var(--color-accent)] transition-colors",
+              "px-3 py-2 rounded-lg transition-colors hidden sm:inline-flex",
               currentPath.startsWith("/hardware")
-                ? "text-[var(--color-accent)]"
-                : "text-[var(--color-muted)]",
+                ? "bg-[var(--color-accent-soft)] text-[var(--color-accent)] font-semibold"
+                : "text-[var(--color-muted)] hover:text-[var(--color-text)]",
             ]}
           >
             Hardware
@@ -90,36 +116,62 @@ const currentPath = Astro.url.pathname;
           <a
             href="/scanner"
             class:list={[
-              "px-3 py-1.5 rounded-lg border border-[var(--color-border)] hover:border-[var(--color-accent)] transition-colors",
+              "px-3 py-2 rounded-lg border border-[var(--color-border)] hover:border-[var(--color-accent)] transition-colors hidden md:inline-flex items-center gap-1.5",
               currentPath.startsWith("/scanner")
                 ? "border-[var(--color-accent)] text-[var(--color-accent)]"
-                : "",
+                : "text-[var(--color-text)]",
             ]}
           >
-            CLI Scanner
+            Auto-Scan App
           </a>
+          <button
+            id="theme-toggle-btn"
+            type="button"
+            aria-label="Toggle light or dark appearance"
+            class="h-10 w-10 inline-flex items-center justify-center rounded-lg border border-[var(--color-border)] text-[var(--color-muted)] hover:text-[var(--color-text)] hover:border-[var(--color-accent)] transition-colors cursor-pointer"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+            </svg>
+          </button>
         </nav>
       </div>
     </header>
 
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+    <main id="main-content" class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12">
       <slot />
     </main>
 
-    <footer class="border-t border-[var(--color-border)] bg-[var(--color-surface)] mt-12">
-      <div
-        class="max-w-7xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[var(--color-muted)]"
-      >
+    <footer class="border-t border-[var(--color-border)] bg-[var(--color-surface)] mt-16">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-sm text-[var(--color-muted)]">
         <p>
-          <strong>mitchy</strong> — Physics-calibrated local LLM VRAM &amp; tokens/sec estimator.
-          Zero accounts, zero tracking, zero PII.
+          <strong class="text-[var(--color-text)]">mitchy</strong> — Simple local AI compatibility
+          checker. Auto-synced with Hugging Face. Zero accounts, zero tracking.
         </p>
-        <div class="flex items-center gap-4">
-          <a href="/scanner" class="hover:text-[var(--color-text)]">mitchy-scan</a>
-          <a href="/models" class="hover:text-[var(--color-text)]">Model Catalog</a>
-          <a href="/hardware" class="hover:text-[var(--color-text)]">GPU Index</a>
+        <div class="flex flex-wrap items-center gap-5">
+          <a href="/models" class="hover:text-[var(--color-text)] transition-colors">All Models</a>
+          <a href="/hardware" class="hover:text-[var(--color-text)] transition-colors">GPUs &amp; Macs</a>
+          <a href="/scanner" class="hover:text-[var(--color-text)] transition-colors">CLI Scanner</a>
         </div>
       </div>
     </footer>
+
+    <script is:inline>
+      (() => {
+        const btn = document.getElementById("theme-toggle-btn");
+        if (!btn) return;
+        btn.addEventListener("click", () => {
+          const root = document.documentElement;
+          const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+          const current = root.dataset.theme || (prefersDark ? "dark" : "light");
+          const next = current === "dark" ? "light" : "dark";
+          root.dataset.theme = next;
+          try {
+            localStorage.setItem("mitchy:theme", next);
+          } catch {}
+        });
+      })();
+    </script>
   </body>
 </html>

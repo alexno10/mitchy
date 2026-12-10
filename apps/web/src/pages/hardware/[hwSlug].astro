@@ -58,6 +58,7 @@ const featuredParams = normalizeRuntimeParams({
   quant_label: featuredRec?.quant_label ?? "Q4_K_M",
   format: featuredRec?.format,
   context_length: Math.min(8192, featuredModel.max_context_length),
+  engine: unified?.vendor === "apple" ? "mlx" : "ollama",
 });
 ---
 
@@ -71,7 +72,7 @@ const featuredParams = normalizeRuntimeParams({
       <div class="text-xs text-[var(--color-muted)]">
         <a href="/hardware" class="hover:underline">Hardware</a> / {profile.mode.replace("_", " ")}
       </div>
-      <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">Best Local LLMs for {hwTitle}</h1>
+      <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight">Best Local AI Models for {hwTitle}</h1>
       <p class="text-sm text-[var(--color-muted)]">{specsLine}</p>
     </header>
 

@@ -24,8 +24,9 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Refresh local snapshot from seed data & build static SEO
+      - name: Sync latest models from Hugging Face, validate & build static SEO
         run: |
+          pnpm sync:models || true
           pnpm validate-data
           pnpm --filter @mitchy/web build
           pnpm --filter @mitchy/web prerender:seo

@@ -10,7 +10,6 @@ import {
   profileFromGpu,
   saveRigToStorage,
 } from "../lib/rig-store";
-import BrowserDetector from "./BrowserDetector";
 import HardwareSelector from "./HardwareSelector";
 import InteractiveTuner from "./InteractiveTuner";
 import ModelExplorer from "./ModelExplorer";
@@ -37,7 +36,9 @@ export default function WorkbenchApp({ initialCatalog }: WorkbenchAppProps) {
         },
   );
   const [modelSlug, setModelSlug] = useState<string>(defaultModel?.slug ?? "");
-  const [params, setParams] = useState<RuntimeParams>(() => normalizeRuntimeParams());
+  const [params, setParams] = useState<RuntimeParams>(() =>
+    normalizeRuntimeParams({ engine: "ollama" }),
+  );
   const [shareUrl, setShareUrl] = useState<string>("");
   const [hydrated, setHydrated] = useState(false);
 
@@ -98,35 +99,38 @@ export default function WorkbenchApp({ initialCatalog }: WorkbenchAppProps) {
   if (!activeModel) return null;
 
   return (
-    <div className="space-y-6">
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div className="lg:col-span-8">
-          <HardwareSelector
-            catalog={catalog}
-            profile={profile}
-            onSelectProfile={setProfile}
-            shareUrl={shareUrl}
-          />
-        </div>
-        <div className="lg:col-span-4">
-          <BrowserDetector catalog={catalog} profile={profile} onSelectProfile={setProfile} />
-        </div>
-      </div>
+    <div className="space-y-8 sm:space-y-10">
+      {/* Step 1: Pick Your Computer (with integrated 1-click Auto-Detect) */}
+      <HardwareSelector
+        catalog={catalog}
+        profile={profile}
+        onSelectProfile={setProfile}
+        shareUrl={shareUrl}
+      />
 
-      {/* Model Switcher + Interactive Tuner */}
-      <div id="tuner-anchor" className="space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-lg font-semibold">3. Inspect Model & Tune Quantization / Context</h2>
-          <label className="flex items-center gap-2 text-xs">
-            <span className="text-[var(--color-muted)] font-medium">Active Model:</span>
+      {/* Step 2: Instant Plain-English Compatibility Answer & Copyable Command */}
+      <div id="tuner-anchor" className="space-y-4 scroll-mt-20">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[var(--color-accent-soft)] text-[var(--color-accent)] text-xs font-bold">
+              2
+            </span>
+            <h2 className="text-lg sm:text-xl font-bold tracking-tight">
+              Can your PC run this model?
+            </h2>
+          </div>
+
+          <label className="flex items-center gap-2.5 text-sm">
+            <span className="text-[var(--color-muted)] font-medium shrink-0">Switch model:</span>
             <select
+              aria-label="Choose AI model"
               value={activeModel.slug}
               onChange={(e) => setModelSlug(e.target.value)}
-              className="px-3 py-1.5 text-sm rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)]"
+              className="min-h-[42px] px-3.5 py-2 text-sm rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)] cursor-pointer max-w-full"
             >
               {catalog.models.map((m) => (
                 <option key={m.id} value={m.slug}>
-                  {m.name} ({m.total_params_b}B {m.architecture_type})
+                  {m.name} ({m.total_params_b}B)
                 </option>
               ))}
             </select>
@@ -141,6 +145,7 @@ export default function WorkbenchApp({ initialCatalog }: WorkbenchAppProps) {
         />
       </div>
 
+      {/* Step 3: Visual Explorer of All 50 Latest Models */}
       <ModelExplorer
         models={catalog.models}
         profile={profile}
@@ -149,7 +154,7 @@ export default function WorkbenchApp({ initialCatalog }: WorkbenchAppProps) {
         onSelectModel={(slug) => {
           setModelSlug(slug);
           const element = document.getElementById("tuner-anchor");
-          element?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          element?.scrollIntoView({ behavior: "smooth", block: "start" });
         }}
       />
     </div>

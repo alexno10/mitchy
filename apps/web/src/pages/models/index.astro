@@ -3,68 +3,94 @@ export const prerender = true;
 
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { loadServerCatalog } from "../../lib/catalog-server";
-import { formatBytes } from "../../lib/format";
+import { formatBytes, modelCategoryInfo } from "../../lib/format";
 
 const catalog = await loadServerCatalog();
 const models = [...catalog.models].sort((a, b) => a.popularity_rank - b.popularity_rank);
 ---
 
 <BaseLayout
-  title="Supported Local LLM Models — VRAM & Quantization Directory | mitchy"
-  description={`Explore VRAM requirements, quantization sizes, and hardware compatibility for ${models.length} open-weight models including DeepSeek, Qwen, Llama, Gemma, and Mistral.`}
+  title="Latest 2026 Local AI Models — Memory & Hardware Directory | mitchy"
+  description={`Explore memory requirements, download sizes, and hardware compatibility for ${models.length} latest open-weight models including Qwen 4, Gemma 4, DeepSeek V4, GPT-OSS, GLM 5.3, and Llama 4.`}
   canonicalPath="/models"
 >
-  <section class="space-y-4">
-    <div class="space-y-1">
-      <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">Local LLM Model Directory</h1>
-      <p class="text-sm text-[var(--color-muted)]">
-        {models.length} tracked open-weight models with verified tensor specs and Hugging Face
-        shard sizes.
+  <section class="space-y-6">
+    <div class="space-y-2 max-w-3xl">
+      <div
+        class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-[var(--color-accent-soft)] text-[var(--color-accent)]"
+      >
+        <span>Auto-synced with Hugging Face</span>
+      </div>
+      <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight">Local AI Model Directory</h1>
+      <p class="text-sm sm:text-base text-[var(--color-muted)]">
+        {models.length} verified open-weight models with live Hugging Face weights and download
+        counts. Click any model to test it on your PC or Mac.
       </p>
     </div>
 
     <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="models-dir-heading">
-      <h2 id="models-dir-heading" class="sr-only">Tracked Open-Weight LLM Models</h2>
+      <h2 id="models-dir-heading" class="sr-only">Tracked Open-Weight AI Models</h2>
       <table
         class="responsive-table"
-        style="--label-2: 'Arch / Active'; --label-3: 'Attention'; --label-4: 'Recommended Quant'; --label-5: 'Max Context'; --label-6: 'HF Downloads';"
+        style="--label-2: 'Category'; --label-3: 'Size'; --label-4: 'Recommended Size'; --label-5: 'Max Chat Length'; --label-6: '30d Downloads';"
       >
         <thead>
           <tr>
             <th scope="col">Model</th>
-            <th scope="col">Arch / Active</th>
-            <th scope="col">Attention</th>
-            <th scope="col">Recommended Quant</th>
-            <th scope="col">Max Context</th>
-            <th scope="col">HF Downloads (30d)</th>
+            <th scope="col">Category</th>
+            <th scope="col">Size</th>
+            <th scope="col">Recommended Size</th>
+            <th scope="col">Max Chat Length</th>
+            <th scope="col">30d Downloads</th>
           </tr>
         </thead>
         <tbody>
           {
             models.map((m) => {
               const rec = m.variants.find((v) => v.is_recommended) ?? m.variants[0];
+              const info = modelCategoryInfo(m);
               return (
                 <tr class="hover:bg-[var(--color-surface-elevated)]/60">
                   <th scope="row">
-                    <a href={`/models/${m.slug}`} class="text-[var(--color-accent)] hover:underline">
-                      {m.name}
-                    </a>
-                    <div class="text-[11px] font-normal text-[var(--color-muted)]">
+                    <div class="flex items-center gap-2">
+                      <a
+                        href={`/models/${m.slug}`}
+                        class="text-[var(--color-accent)] hover:underline font-semibold"
+                      >
+                        {m.name}
+                      </a>
+                      {info.isNew && (
+                        <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[var(--color-accent-soft)] text-[var(--color-accent)]">
+                          2026
+                        </span>
+                      )}
+                    </div>
+                    <div class="text-xs font-normal text-[var(--color-muted)]">
                       {m.organization} · {m.license}
                     </div>
                   </th>
-                  <td class="tabular-nums">
-                    {m.total_params_b}B {m.architecture_type.toUpperCase()}
-                    {m.architecture_type === "moe" && ` (${m.active_params_b}B active)`}
+                  <td>
+                    <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-[var(--color-surface-elevated)] text-[var(--color-muted)]">
+                      {info.category}
+                    </span>
                   </td>
-                  <td>{m.attention_type.toUpperCase()}</td>
+                  <td class="tabular-nums">
+                    {m.total_params_b}B
+                    {m.architecture_type === "moe" && (
+                      <span class="text-xs text-[var(--color-muted)]">
+                        {" "}
+                        ({m.active_params_b}B active)
+                      </span>
+                    )}
+                  </td>
                   <td class="tabular-nums">
                     {rec ? (
                       <>
-                        <code>{rec.quant_label}</code> · {formatBytes(rec.file_size_bytes)}
+                        <strong>{formatBytes(rec.file_size_bytes)}</strong>{" "}
+                        <span class="text-xs text-[var(--color-muted)]">({rec.quant_label})</span>
                       </>
                     ) : (
-                      <span>Formula (~Q4_K_M)</span>
+                      <span>~Q4_K_M</span>
                     )}
                   </td>
                   <td class="tabular-nums">{m.max_context_length.toLocaleString()}</td>

@@ -1,22 +1,26 @@
 @import "tailwindcss";
 
 :root {
-  --bg-light: #f6f8fb;
-  --bg-dark: #090d16;
+  --bg-light: #f8fafc;
+  --bg-dark: #0b0f19;
   --surface-light: #ffffff;
   --surface-dark: #111827;
-  --surface-elevated-light: #eef2f7;
-  --surface-elevated-dark: #172033;
-  --border-light: #d7e0ec;
-  --border-dark: #25324a;
+  --surface-elevated-light: #f1f5f9;
+  --surface-elevated-dark: #1a2335;
+  --border-light: #e2e8f0;
+  --border-dark: #243045;
   --text-light: #0f172a;
-  --text-dark: #e6edf7;
+  --text-dark: #f1f5f9;
   --muted-light: #475569;
   --muted-dark: #94a3b8;
-  --accent-light: #0284c7;
-  --accent-dark: #38bdf8;
+  --accent-light: #4f46e5;
+  --accent-dark: #6366f1;
+  --accent-hover-light: #4338ca;
+  --accent-hover-dark: #818cf8;
   --accent-contrast-light: #ffffff;
-  --accent-contrast-dark: #062235;
+  --accent-contrast-dark: #ffffff;
+  --accent-soft-light: #eef2ff;
+  --accent-soft-dark: #1e1b4b;
 
   --color-bg: var(--bg-dark);
   --color-surface: var(--surface-dark);
@@ -25,7 +29,9 @@
   --color-text: var(--text-dark);
   --color-muted: var(--muted-dark);
   --color-accent: var(--accent-dark);
+  --color-accent-hover: var(--accent-hover-dark);
   --color-accent-contrast: var(--accent-contrast-dark);
+  --color-accent-soft: var(--accent-soft-dark);
 
   @media (prefers-color-scheme: light) {
     --color-bg: var(--bg-light);
@@ -35,7 +41,9 @@
     --color-text: var(--text-light);
     --color-muted: var(--muted-light);
     --color-accent: var(--accent-light);
+    --color-accent-hover: var(--accent-hover-light);
     --color-accent-contrast: var(--accent-contrast-light);
+    --color-accent-soft: var(--accent-soft-light);
   }
 
   @supports (color: light-dark(white, black)) {
@@ -49,11 +57,21 @@
     --color-text: light-dark(var(--text-light), var(--text-dark));
     --color-muted: light-dark(var(--muted-light), var(--muted-dark));
     --color-accent: light-dark(var(--accent-light), var(--accent-dark));
+    --color-accent-hover: light-dark(var(--accent-hover-light), var(--accent-hover-dark));
     --color-accent-contrast: light-dark(var(--accent-contrast-light), var(--accent-contrast-dark));
+    --color-accent-soft: light-dark(var(--accent-soft-light), var(--accent-soft-dark));
   }
 
   color-scheme: dark light;
   accent-color: var(--color-accent);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
 }
 
 html,
@@ -61,13 +79,41 @@ body {
   background-color: var(--color-bg);
   color: var(--color-text);
   font-family:
-    ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  line-height: 1.5;
+    "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+    "Segoe UI", Roboto, sans-serif;
+  font-size: 16px;
+  line-height: 1.55;
   margin: 0;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+button,
+a,
+select,
+summary {
+  touch-action: manipulation;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+.mitchy-card {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 1rem;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
 }
 
 pre,
@@ -80,7 +126,7 @@ code {
 /* Native <details> accordion with ::before SVG mask chevron & discrete intrinsic animation */
 .mitchy-accordion details {
   border: 1px solid var(--color-border);
-  border-radius: 0.75rem;
+  border-radius: 0.875rem;
   background-color: var(--color-surface);
 }
 
@@ -88,11 +134,12 @@ code {
   list-style: none;
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.85rem 1rem;
+  gap: 0.6rem;
+  padding: 0.9rem 1.1rem;
   font-weight: 600;
   cursor: pointer;
   user-select: none;
+  min-height: 44px;
 }
 
 .mitchy-accordion summary::-webkit-details-marker {
@@ -132,7 +179,7 @@ code {
 
   .mitchy-accordion details::details-content {
     transition: block-size, content-visibility, display;
-    transition-duration: 0.25s;
+    transition-duration: 0.22s;
     transition-timing-function: ease-in-out;
     transition-behavior: allow-discrete;
   }
@@ -145,7 +192,7 @@ code {
   max-block-size: min(640px, 75vh);
   container-type: inline-size;
   border: 1px solid var(--color-border);
-  border-radius: 0.75rem;
+  border-radius: 1rem;
   background-color: var(--color-surface);
 }
 
@@ -154,7 +201,7 @@ code {
   border-collapse: separate;
   border-spacing: 0;
   text-align: left;
-  font-size: 0.92rem;
+  font-size: 0.9375rem;
 }
 
 .responsive-table thead {
@@ -166,7 +213,7 @@ code {
 
 .responsive-table th,
 .responsive-table td {
-  padding: 0.75rem 0.9rem;
+  padding: 0.85rem 1rem;
   border-bottom: 1px solid var(--color-border);
   white-space: nowrap;
 }

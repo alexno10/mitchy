@@ -7,7 +7,7 @@ const DIST_CLIENT_DIR = path.resolve(import.meta.dirname, "../dist/client");
 const BOOTSTRAP_PATH = path.resolve(import.meta.dirname, "../../../data/.generated/bootstrap.json");
 
 test.describe("mitchy End-to-End Verification", () => {
-  test("1. Manual rig builder, Advanced accordion drawer & stateless share URL reload", async ({
+  test("1. Everyday consumer flow, Advanced accordion drawer & stateless share URL reload", async ({
     page,
     browser,
   }) => {
@@ -20,16 +20,21 @@ test.describe("mitchy End-to-End Verification", () => {
 
     await page.goto("/");
     await expect(
-      page.getByRole("heading", { name: /Local LLM Hardware Compatibility/i }),
+      page.getByRole("heading", { name: /Find the best local AI models for your computer/i }),
     ).toBeVisible();
 
-    // Switch to Unified Memory mode (Apple Silicon)
-    await page.getByRole("button", { name: "Apple Silicon / Unified" }).click();
-    await expect(page.getByText(/Active rig:/)).toContainText(/Apple/i);
+    // Switch to Mac (Apple Silicon) mode
+    await page.getByRole("button", { name: "Mac (Apple Silicon)" }).click();
+    await expect(page.getByText(/Your PC:/)).toContainText(/Apple/i);
+
+    // Toggle Card Grid -> Accessible Table view and back
+    await page.getByRole("button", { name: "Table", exact: true }).click();
+    await expect(page.locator("table.responsive-table")).toBeVisible();
+    await page.getByRole("button", { name: "Cards", exact: true }).click();
 
     // Expand collapsed native <details> Advanced drawer & change KV K Quant
     const advSummary = page.locator(".mitchy-accordion summary", {
-      hasText: "Advanced Runtime & Memory Options",
+      hasText: "Advanced / Pro Settings",
     });
     await expect(advSummary).toBeVisible();
     await advSummary.click();
@@ -44,15 +49,24 @@ test.describe("mitchy End-to-End Verification", () => {
     expect(storedRaw).not.toBeNull();
     expect(storedRaw).toContain('"mode":"unified"');
 
-    // Stateless URL sharing works in a fresh incognito browser context
+    // Stateless URL sharing works in a fresh incognito browser context with a 2026 flagship model
     const freshCtx = await browser.newContext();
     const freshPage = await freshCtx.newPage();
     await freshPage.goto(
-      "/?hw=m4-max-128gb&model=deepseek-r1-70b&quant=Q4_K_M&ctx=16384&engine=mlx&kv_k=q8_0",
+      "/?hw=m4-max-128gb&model=qwen4-35b-a3b&quant=Q4_K_M&ctx=16384&engine=mlx&kv_k=q8_0",
     );
-    await expect(freshPage.getByText(/Active rig:/)).toContainText("Apple M4 Max");
+    await expect(freshPage.getByText(/Your PC:/)).toContainText("Apple M4 Max");
+    await expect(
+      freshPage.locator("#tuner-anchor").getByRole("heading", { level: 3, name: /Qwen\s?4 35B/i }),
+    ).toBeVisible();
+
+    // Verify Advanced drawer controls hydrated exact URL params
+    await freshPage
+      .locator(".mitchy-accordion summary", { hasText: "Advanced / Pro Settings" })
+      .click();
     await expect(freshPage.getByLabel(/Inference Engine/)).toHaveValue("mlx");
     await expect(freshPage.getByLabel(/Context Length/)).toHaveValue("16384");
+    await expect(freshPage.getByLabel("KV Cache K Quant")).toHaveValue("q8_0");
     await freshCtx.close();
   });
 
@@ -77,8 +91,11 @@ test.describe("mitchy End-to-End Verification", () => {
     await expect(
       safariPage.getByText(/Safari\/WebGPU hides the exact Apple Silicon chip/),
     ).toBeVisible();
-    await safariPage.getByRole("button", { name: /Apple M4 Max.*128/i }).click();
-    await expect(safariPage.getByText(/Active rig:/)).toContainText("Apple M4 Max");
+    await safariPage
+      .getByRole("status")
+      .getByRole("button", { name: /Apple M4 Max.*128/i })
+      .click();
+    await expect(safariPage.getByText(/Your PC:/)).toContainText("Apple M4 Max");
     await safariCtx.close();
 
     // 2b. Mock NVIDIA RTX 3060 (8 GB vs 12 GB ambiguous family)
@@ -99,8 +116,11 @@ test.describe("mitchy End-to-End Verification", () => {
     await expect(
       nvPage.getByText(/Multiple VRAM variants share this renderer string/),
     ).toBeVisible();
-    await nvPage.getByRole("button", { name: /RTX 3060.*12 GB/i }).click();
-    await expect(nvPage.getByText(/Active rig:/)).toContainText("RTX 3060");
+    await nvPage
+      .getByRole("status")
+      .getByRole("button", { name: /RTX 3060.*12 GB/i })
+      .click();
+    await expect(nvPage.getByText(/Your PC:/)).toContainText("RTX 3060");
     await nvCtx.close();
   });
 
@@ -168,27 +188,32 @@ test.describe("mitchy End-to-End Verification", () => {
       .toBe(404);
   });
 
-  test("4. 0-JS Static SEO, Long-Tail Edge SSR, 404, Sitemaps & robots.txt", async ({
+  test("4. 0-JS 2026 Static SEO, Long-Tail Edge SSR, 404, Sitemaps & robots.txt", async ({
     browser,
   }) => {
     const noJsCtx = await browser.newContext({ javaScriptEnabled: false });
     const page = await noJsCtx.newPage();
 
-    // 4a. Prerendered flagship SEO static asset
-    const flagshipRes = await page.goto("/can-rtx-4090-run-deepseek-r1-70b");
+    // 4a. Prerendered 2026 flagship SEO static asset
+    const flagshipRes = await page.goto("/can-rtx-4090-run-qwen3.8-27b");
     expect(flagshipRes?.status()).toBe(200);
     await expect(page.getByRole("heading", { level: 1 })).toContainText(
-      "Can NVIDIA GeForce RTX 4090 Run DeepSeek-R1 Distill Llama 70B?",
+      "Can NVIDIA GeForce RTX 4090 Run Qwen3.8 27B?",
     );
-    await expect(page.getByText("Hybrid CPU+GPU").first()).toBeVisible();
+    await expect(page.getByText("Runs Great").first()).toBeVisible();
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       "href",
-      "https://mitchy.dev/can-rtx-4090-run-deepseek-r1-70b",
+      "https://mitchy.dev/can-rtx-4090-run-qwen3.8-27b",
     );
     const flagshipLd = await page.locator('script[type="application/ld+json"]').textContent();
     expect(flagshipLd).toContain("FAQPage");
 
-    // 4b. Long-tail valid pair NOT prerendered in dist/client -> must render cleanly via Edge SSR
+    // 4b. Hybrid CPU+GPU plain-English verdict check
+    const hybridRes = await page.goto("/can-rtx-4090-run-deepseek-r1-70b");
+    expect(hybridRes?.status()).toBe(200);
+    await expect(page.getByText("Runs Slower").first()).toBeVisible();
+
+    // 4c. Long-tail valid pair NOT prerendered in dist/client -> must render cleanly via Edge SSR
     const bootstrap = JSON.parse(fs.readFileSync(BOOTSTRAP_PATH, "utf8")) as CatalogBootstrap;
     const longTailPair = (() => {
       for (let i = bootstrap.gpus.length - 1; i >= 0; i--) {
@@ -211,7 +236,7 @@ test.describe("mitchy End-to-End Verification", () => {
       `https://mitchy.dev${longTailPath}`,
     );
 
-    // 4c. Sitemaps & robots.txt
+    // 4d. Sitemaps & robots.txt
     const smIdxRes = await page.request.get("/sitemap-index.xml");
     expect(smIdxRes.status()).toBe(200);
     expect(await smIdxRes.text()).toContain("/sitemaps/0.xml");
@@ -224,7 +249,7 @@ test.describe("mitchy End-to-End Verification", () => {
     expect(robotsRes.status()).toBe(200);
     expect(await robotsRes.text()).toContain("Disallow: /scan/");
 
-    // 4d. Custom 404 static asset handling
+    // 4e. Custom 404 static asset handling
     const nfRes = await page.goto("/this-route-definitely-does-not-exist-xyz");
     expect(nfRes?.status()).toBe(404);
     await expect(page.getByRole("heading", { name: "Page Not Found" })).toBeVisible();
