@@ -39,6 +39,7 @@ function runWrangler(args: string[], cwd: string): void {
 }
 
 function main() {
+  const generateOnly = process.argv.includes("--generate-only");
   const isRemote = process.argv.includes("--remote");
   const modeFlag = isRemote ? "--remote" : "--local";
   const root = path.resolve(import.meta.dirname, "..");
@@ -99,12 +100,14 @@ function main() {
     catalogModels.push({ ...m, variants: mappedVariants });
   }
 
-  const seedSqlPath = path.join(generatedDir, "seed.sql");
-  fs.writeFileSync(seedSqlPath, `${sqlStatements.join("\n")}\n`, "utf8");
+  if (!generateOnly) {
+    const seedSqlPath = path.join(generatedDir, "seed.sql");
+    fs.writeFileSync(seedSqlPath, `${sqlStatements.join("\n")}\n`, "utf8");
 
-  // Apply migrations and execute seed SQL
-  runWrangler(["d1", "migrations", "apply", "mitchy-db", modeFlag, "-y"], apiDir);
-  runWrangler(["d1", "execute", "mitchy-db", modeFlag, "-y", "--file", seedSqlPath], apiDir);
+    // Apply migrations and execute seed SQL
+    runWrangler(["d1", "migrations", "apply", "mitchy-db", modeFlag, "-y"], apiDir);
+    runWrangler(["d1", "execute", "mitchy-db", modeFlag, "-y", "--file", seedSqlPath], apiDir);
+  }
 
   // Build compact KV blobs
   const bootstrap: CatalogBootstrap = {
@@ -158,6 +161,13 @@ function main() {
   const seoIndexPath = path.join(generatedDir, "seo-index.json");
   fs.writeFileSync(bootstrapPath, bootstrapJson, "utf8");
   fs.writeFileSync(seoIndexPath, JSON.stringify(seoIndex), "utf8");
+
+  if (generateOnly) {
+    console.log(
+      `Generated data/.generated/{bootstrap.json,seo-index.json} (${seoIndex.pairs.length} SEO pairs indexed).`,
+    );
+    return;
+  }
 
   runWrangler(
     [

@@ -28,6 +28,7 @@ jobs:
         run: |
           pnpm sync:models || true
           pnpm validate-data
+          pnpm generate:catalog
           pnpm --filter @mitchy/web build
           pnpm --filter @mitchy/web prerender:seo
 

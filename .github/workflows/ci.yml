@@ -22,8 +22,10 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Validate data catalogs
-        run: pnpm validate-data
+      - name: Validate and generate catalog JSON
+        run: |
+          pnpm validate-data
+          pnpm generate:catalog
 
       - name: Lint
         run: pnpm lint

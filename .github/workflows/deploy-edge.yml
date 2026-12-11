@@ -24,9 +24,10 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Validate data & run tests
+      - name: Validate data, generate catalog & run tests
         run: |
           pnpm validate-data
+          pnpm generate:catalog
           pnpm lint
           pnpm typecheck
           pnpm test
@@ -43,14 +44,11 @@ jobs:
 
       - name: Apply D1 migrations & seed remote catalog
         if: steps.cf-auth.outputs.ready == 'true'
-        run: |
-          pnpm --filter @mitchy/api exec wrangler d1 migrations apply mitchy-db --remote
-          pnpm seed:remote
+        run: pnpm seed:remote
 
       - name: Build and deploy apps/api
         if: steps.cf-auth.outputs.ready == 'true'
-        run: |
-          pnpm --filter @mitchy/api exec wrangler deploy
+        run: pnpm --filter @mitchy/api exec wrangler deploy
 
       - name: Build and prerender top static SEO pages for apps/web
         if: steps.cf-auth.outputs.ready == 'true'
@@ -60,11 +58,12 @@ jobs:
 
       - name: Deploy apps/web
         if: steps.cf-auth.outputs.ready == 'true'
-        run: |
-          pnpm --filter @mitchy/web exec wrangler deploy
+        run: pnpm --filter @mitchy/web exec wrangler deploy
 
       - name: Post-deploy smoke check
         if: steps.cf-auth.outputs.ready == 'true'
         run: |
           curl -fsSL https://mitchy.qoderman.workers.dev/api/v1/health
-          curl -fsSL https://mitchy.qoderman.workers.dev/can-rtx-4090-run-qwen3.8-27b | grep -q "FAQPage"
+          echo ""
+          html="$(curl -fsSL https://mitchy.qoderman.workers.dev/can-rtx-4090-run-qwen3.8-27b)"
+          printf '%s' "$html" | grep -q "FAQPage"

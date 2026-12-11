@@ -7,14 +7,7 @@
   },
   "files": {
     "ignoreUnknown": true,
-    "includes": [
-      "**",
-      "!**/worker-configuration.d.ts",
-      "!**/dist",
-      "!**/.astro",
-      "!SPEC.md",
-      "!IMPLEMENTATION_PLAN.md"
-    ]
+    "includes": ["**", "!**/worker-configuration.d.ts", "!**/dist", "!**/.astro", "!docs"]
   },
   "formatter": {
     "enabled": true,
