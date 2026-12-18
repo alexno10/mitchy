@@ -7,15 +7,20 @@ const DIST_CLIENT_DIR = path.resolve(import.meta.dirname, "../dist/client");
 const BOOTSTRAP_PATH = path.resolve(import.meta.dirname, "../../../data/.generated/bootstrap.json");
 
 test.describe("mitchy End-to-End Verification", () => {
-  test("1. Everyday consumer flow, Advanced accordion drawer & stateless share URL reload", async ({
+  test("1. Everyday consumer flow, empty states, Advanced accordion & stateless share URL reload", async ({
     page,
     browser,
   }) => {
     const evaluateCalls: string[] = [];
+    const consoleErrors: string[] = [];
     page.on("request", (req) => {
       if (req.url().includes("/api/v1/evaluate")) {
         evaluateCalls.push(req.url());
       }
+    });
+    page.on("pageerror", (err) => consoleErrors.push(err.message));
+    page.on("console", (msg) => {
+      if (msg.type() === "error") consoleErrors.push(msg.text());
     });
 
     await page.goto("/");
@@ -23,14 +28,21 @@ test.describe("mitchy End-to-End Verification", () => {
       page.getByRole("heading", { name: /Find the best local AI models for your computer/i }),
     ).toBeVisible();
 
+    // Hardware search empty state & clear recovery
+    await page.getByLabel("Filter hardware list").fill("nonexistent-gpu-xyz");
+    await expect(page.getByText(/No graphics cards matched/i)).toBeVisible();
+    await page.getByRole("button", { name: "Clear search" }).click();
+    await expect(page.getByLabel("Filter hardware list")).toHaveValue("");
+
     // Switch to Mac (Apple Silicon) mode
     await page.getByRole("button", { name: "Mac (Apple Silicon)" }).click();
     await expect(page.getByText(/Your PC:/)).toContainText(/Apple/i);
 
-    // Toggle Card Grid -> Accessible Table view and back
+    // Click preset controls and verify Overview <-> Table toggle
+    await page.getByRole("button", { name: "Smaller", exact: true }).click();
     await page.getByRole("button", { name: "Table", exact: true }).click();
     await expect(page.locator("table.responsive-table")).toBeVisible();
-    await page.getByRole("button", { name: "Cards", exact: true }).click();
+    await page.getByRole("button", { name: "Overview", exact: true }).click();
 
     // Expand collapsed native <details> Advanced drawer & change KV K Quant
     const advSummary = page.locator(".mitchy-accordion summary", {
@@ -43,6 +55,7 @@ test.describe("mitchy End-to-End Verification", () => {
 
     // Client math runs locally (< 5 ms) with zero /api/v1/evaluate HTTP calls
     expect(evaluateCalls).toHaveLength(0);
+    expect(consoleErrors).toHaveLength(0);
 
     // LocalStorage persistence verified
     const storedRaw = await page.evaluate(() => window.localStorage.getItem("mitchy:rig:v1"));
@@ -73,7 +86,6 @@ test.describe("mitchy End-to-End Verification", () => {
   test("2. Browser Quick Detect handles Safari Apple GPU and RTX 3060 disambiguation", async ({
     browser,
   }) => {
-    // 2a. Mock Safari "Apple GPU"
     const safariCtx = await browser.newContext();
     await safariCtx.addInitScript(() => {
       Object.defineProperty(navigator, "gpu", {
@@ -98,7 +110,6 @@ test.describe("mitchy End-to-End Verification", () => {
     await expect(safariPage.getByText(/Your PC:/)).toContainText("Apple M4 Max");
     await safariCtx.close();
 
-    // 2b. Mock NVIDIA RTX 3060 (8 GB vs 12 GB ambiguous family)
     const nvCtx = await browser.newContext();
     await nvCtx.addInitScript(() => {
       Object.defineProperty(navigator, "gpu", {
@@ -173,14 +184,11 @@ test.describe("mitchy End-to-End Verification", () => {
     expect(headers["x-robots-tag"]).toBe("noindex, nofollow");
 
     await expect(page.getByText("Hardware Scan Imported to Browser")).toBeVisible();
-    // Token stripped from URL immediately
     await expect(page).toHaveURL(/\/$/);
 
-    // Stored in localStorage
     const saved = await page.evaluate(() => window.localStorage.getItem("mitchy:rig:v1"));
     expect(saved).toContain("RTX 4090");
 
-    // Confirm background DELETE removed token from D1
     await expect
       .poll(async () => (await request.get(`/api/v1/scan/${created.token}`)).status(), {
         timeout: 5000,
@@ -194,7 +202,6 @@ test.describe("mitchy End-to-End Verification", () => {
     const noJsCtx = await browser.newContext({ javaScriptEnabled: false });
     const page = await noJsCtx.newPage();
 
-    // 4a. Prerendered 2026 flagship SEO static asset
     const flagshipRes = await page.goto("/can-rtx-4090-run-qwen3.8-27b");
     expect(flagshipRes?.status()).toBe(200);
     await expect(page.getByRole("heading", { level: 1 })).toContainText(
@@ -208,12 +215,10 @@ test.describe("mitchy End-to-End Verification", () => {
     const flagshipLd = await page.locator('script[type="application/ld+json"]').textContent();
     expect(flagshipLd).toContain("FAQPage");
 
-    // 4b. Hybrid CPU+GPU plain-English verdict check
     const hybridRes = await page.goto("/can-rtx-4090-run-deepseek-r1-70b");
     expect(hybridRes?.status()).toBe(200);
     await expect(page.getByText("Runs Slower").first()).toBeVisible();
 
-    // 4c. Long-tail valid pair NOT prerendered in dist/client -> must render cleanly via Edge SSR
     const bootstrap = JSON.parse(fs.readFileSync(BOOTSTRAP_PATH, "utf8")) as CatalogBootstrap;
     const longTailPair = (() => {
       for (let i = bootstrap.gpus.length - 1; i >= 0; i--) {
@@ -236,7 +241,6 @@ test.describe("mitchy End-to-End Verification", () => {
       `https://mitchy.qoderman.workers.dev${longTailPath}`,
     );
 
-    // 4d. Sitemaps & robots.txt
     const smIdxRes = await page.request.get("/sitemap-index.xml");
     expect(smIdxRes.status()).toBe(200);
     expect(await smIdxRes.text()).toContain("/sitemaps/0.xml");
@@ -249,11 +253,65 @@ test.describe("mitchy End-to-End Verification", () => {
     expect(robotsRes.status()).toBe(200);
     expect(await robotsRes.text()).toContain("Disallow: /scan/");
 
-    // 4e. Custom 404 static asset handling
     const nfRes = await page.goto("/this-route-definitely-does-not-exist-xyz");
     expect(nfRes?.status()).toBe(404);
     await expect(page.getByRole("heading", { name: "Page Not Found" })).toBeVisible();
 
     await noJsCtx.close();
+  });
+
+  test("5. Theme toggle parity across pages & mobile 375px navigation drawer with Escape close", async ({
+    browser,
+  }) => {
+    const mobileCtx = await browser.newContext({
+      viewport: { width: 375, height: 812 },
+      colorScheme: "light",
+    });
+    const page = await mobileCtx.newPage();
+    const errors: string[] = [];
+    page.on("pageerror", (err) => errors.push(err.message));
+
+    await page.goto("/");
+
+    // Verify no horizontal overflow at 375px
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+    );
+    expect(overflow).toBe(false);
+
+    // Open mobile navigation drawer, verify all 4 links, close with Escape, confirm focus return
+    const menuBtn = page.locator("#mobile-menu-btn");
+    await expect(menuBtn).toBeVisible();
+    await menuBtn.click();
+    await expect(menuBtn).toHaveAttribute("aria-expanded", "true");
+    const drawer = page.locator("#mobile-nav-drawer");
+    await expect(drawer).toBeVisible();
+    await expect(drawer.getByRole("link", { name: "Hardware" })).toBeVisible();
+    await expect(drawer.getByRole("link", { name: "Auto-Scan App" })).toBeVisible();
+
+    await page.keyboard.press("Escape");
+    await expect(drawer).toBeHidden();
+    await expect(menuBtn).toBeFocused();
+
+    // Toggle theme Light -> Dark -> verify persistence on static SEO page
+    const themeBtn = page.locator("#theme-toggle-btn");
+    await themeBtn.click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    await expect(themeBtn).toHaveAttribute("aria-pressed", "true");
+
+    await page.goto("/can-rtx-4090-run-qwen3.8-27b");
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    await expect(page.locator("#theme-toggle-btn")).toHaveAttribute("aria-pressed", "true");
+    const seoOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+    );
+    expect(seoOverflow).toBe(false);
+
+    // Toggle back to Light on static SEO page
+    await page.locator("#theme-toggle-btn").click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+    expect(errors).toHaveLength(0);
+
+    await mobileCtx.close();
   });
 });

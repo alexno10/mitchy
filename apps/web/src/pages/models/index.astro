@@ -10,21 +10,16 @@ const models = [...catalog.models].sort((a, b) => a.popularity_rank - b.populari
 ---
 
 <BaseLayout
-  title="Latest 2026 Local AI Models — Memory & Hardware Directory | mitchy"
-  description={`Explore memory requirements, download sizes, and hardware compatibility for ${models.length} latest open-weight models including Qwen 4, Gemma 4, DeepSeek V4, GPT-OSS, GLM 5.3, and Llama 4.`}
+  title="Local AI Models: Memory & Hardware Directory | mitchy"
+  description={`Explore memory requirements, download sizes, and hardware compatibility for ${models.length} open-weight models including Qwen 4, Gemma 4, DeepSeek V4, GPT-OSS, GLM 5.3, and Llama 4.`}
   canonicalPath="/models"
 >
   <section class="space-y-6">
     <div class="space-y-2 max-w-3xl">
-      <div
-        class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-[var(--color-accent-soft)] text-[var(--color-accent)]"
-      >
-        <span>Auto-synced with Hugging Face</span>
-      </div>
-      <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight">Local AI Model Directory</h1>
+      <h1 class="text-2xl sm:text-4xl font-bold tracking-tight">Local AI Model Directory</h1>
       <p class="text-sm sm:text-base text-[var(--color-muted)]">
-        {models.length} verified open-weight models with live Hugging Face weights and download
-        counts. Click any model to test it on your PC or Mac.
+        {models.length} verified open-weight models auto-synced with Hugging Face weights and
+        download counts. Pick any model to test it on your PC or Mac.
       </p>
     </div>
 
@@ -52,25 +47,18 @@ const models = [...catalog.models].sort((a, b) => a.popularity_rank - b.populari
               return (
                 <tr class="hover:bg-[var(--color-surface-elevated)]/60">
                   <th scope="row">
-                    <div class="flex items-center gap-2">
-                      <a
-                        href={`/models/${m.slug}`}
-                        class="text-[var(--color-accent)] hover:underline font-semibold"
-                      >
-                        {m.name}
-                      </a>
-                      {info.isNew && (
-                        <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[var(--color-accent-soft)] text-[var(--color-accent)]">
-                          2026
-                        </span>
-                      )}
-                    </div>
+                    <a
+                      href={`/models/${m.slug}`}
+                      class="hover:text-[var(--color-accent)] underline decoration-[var(--color-border)] font-semibold"
+                    >
+                      {m.name}
+                    </a>
                     <div class="text-xs font-normal text-[var(--color-muted)]">
                       {m.organization} · {m.license}
                     </div>
                   </th>
                   <td>
-                    <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-[var(--color-surface-elevated)] text-[var(--color-muted)]">
+                    <span class="mitchy-tag px-2 py-0.5 text-xs font-medium bg-[var(--color-surface-elevated)] text-[var(--color-muted)]">
                       {info.category}
                     </span>
                   </td>
@@ -83,7 +71,7 @@ const models = [...catalog.models].sort((a, b) => a.popularity_rank - b.populari
                       </span>
                     )}
                   </td>
-                  <td class="tabular-nums">
+                  <td class="tabular-nums font-mono text-xs sm:text-sm">
                     {rec ? (
                       <>
                         <strong>{formatBytes(rec.file_size_bytes)}</strong>{" "}
@@ -93,8 +81,12 @@ const models = [...catalog.models].sort((a, b) => a.popularity_rank - b.populari
                       <span>~Q4_K_M</span>
                     )}
                   </td>
-                  <td class="tabular-nums">{m.max_context_length.toLocaleString()}</td>
-                  <td class="tabular-nums">{m.hf_downloads_30d.toLocaleString()}</td>
+                  <td class="tabular-nums font-mono text-xs sm:text-sm">
+                    {m.max_context_length.toLocaleString()}
+                  </td>
+                  <td class="tabular-nums font-mono text-xs sm:text-sm">
+                    {m.hf_downloads_30d.toLocaleString()}
+                  </td>
                 </tr>
               );
             })

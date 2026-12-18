@@ -30,8 +30,8 @@ const profile = gpu
 
 const hwTitle = gpu ? gpu.name : `${unified!.chip_name} (${unified!.tier_label})`;
 const specsLine = gpu
-  ? `${gpu.vram_gb} GiB VRAM · ${gpu.memory_bandwidth_gbps} GB/s bandwidth · ${gpu.fp16_tflops} FP16 TFLOPS · ${gpu.primary_backend.toUpperCase()} (assumed 64 GiB System RAM for hybrid spillover)`
-  : `${unified!.total_memory_gb} GiB Unified Memory · ${unified!.memory_bandwidth_gbps} GB/s bandwidth · ${unified!.gpu_cores} GPU cores`;
+  ? `${gpu.vram_gb} GB VRAM · ${gpu.memory_bandwidth_gbps} GB/s bandwidth · ${gpu.fp16_tflops} FP16 TFLOPS · ${gpu.primary_backend.toUpperCase()} (assumed 64 GB System RAM for hybrid spillover)`
+  : `${unified!.total_memory_gb} GB Unified Memory · ${unified!.memory_bandwidth_gbps} GB/s bandwidth · ${unified!.gpu_cores} GPU cores`;
 
 const models = [...catalog.models].sort((a, b) => a.popularity_rank - b.popularity_rank);
 const rows = models.map((model) => {
@@ -63,16 +63,16 @@ const featuredParams = normalizeRuntimeParams({
 ---
 
 <BaseLayout
-  title={`Best Local LLMs for ${hwTitle} — VRAM Fit & Speed | mitchy`}
-  description={`See which local LLMs run on ${hwTitle} (${specsLine}), with estimated tokens/sec and launch commands.`}
+  title={`Best Local AI Models for ${hwTitle}: Memory Fit & Speed | mitchy`}
+  description={`See which local AI models run on ${hwTitle} (${specsLine}), with estimated tokens/sec and launch commands.`}
   canonicalPath={`/hardware/${hwSlug}`}
 >
-  <article class="space-y-8">
+  <article class="space-y-10">
     <header class="space-y-2">
       <div class="text-xs text-[var(--color-muted)]">
         <a href="/hardware" class="hover:underline">Hardware</a> / {profile.mode.replace("_", " ")}
       </div>
-      <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight">Best Local AI Models for {hwTitle}</h1>
+      <h1 class="text-2xl sm:text-4xl font-bold tracking-tight">Best Local AI Models for {hwTitle}</h1>
       <p class="text-sm text-[var(--color-muted)]">{specsLine}</p>
     </header>
 
@@ -84,7 +84,7 @@ const featuredParams = normalizeRuntimeParams({
     />
 
     <section class="space-y-3">
-      <h2 class="text-lg font-semibold">All {rows.length} Models on {hwTitle}</h2>
+      <h2 class="text-lg font-bold tracking-tight">All {rows.length} Models on {hwTitle}</h2>
       <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="hw-models-heading">
         <h3 id="hw-models-heading" class="sr-only">Model Compatibility on {hwTitle}</h3>
         <table
@@ -114,22 +114,22 @@ const featuredParams = normalizeRuntimeParams({
                       >
                         {model.name}
                       </a>
-                      <div class="text-[11px] font-normal text-[var(--color-muted)]">
+                      <div class="text-xs font-normal text-[var(--color-muted)]">
                         {model.organization}
                       </div>
                     </th>
                     <td class="tabular-nums">
                       {model.total_params_b}B {model.architecture_type.toUpperCase()}
                     </td>
-                    <td class="tabular-nums">
+                    <td class="tabular-nums font-mono text-xs sm:text-sm">
                       <code>{quant}</code> · {formatBytes(evalResult.memory.total_required_bytes)}
                     </td>
                     <td>
-                      <span class={`px-2 py-0.5 rounded-full text-xs font-semibold ${vMeta.badgeClass}`}>
+                      <span class={`mitchy-tag inline-flex px-2 py-0.5 text-xs font-semibold ${vMeta.badgeClass}`}>
                         {vMeta.label}
                       </span>
                     </td>
-                    <td class="tabular-nums">
+                    <td class="tabular-nums font-mono">
                       <span class={`font-semibold ${speedTierClass(evalResult.speed_tier)}`}>
                         {evalResult.throughput.decode_short_ctx.tok_per_sec.toFixed(1)} tok/s
                       </span>
@@ -137,9 +137,9 @@ const featuredParams = normalizeRuntimeParams({
                     <td>
                       <a
                         href={`/can-${hwSlug}-run-${model.slug}`}
-                        class="text-xs text-[var(--color-accent)] hover:underline"
+                        class="text-xs font-medium text-[var(--color-text)] underline decoration-[var(--color-border)] hover:decoration-[var(--color-accent)]"
                       >
-                        Can {hwTitle} run {model.name}? →
+                        Full report
                       </a>
                     </td>
                   </tr>

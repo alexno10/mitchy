@@ -43,20 +43,19 @@ const defaultProfile = defaultGpu
   ? profileFromGpu(defaultGpu, { ramGb: 64, cpu: catalog.cpus[0] })
   : profileFromUnified(catalog.unified_systems[0]!);
 
-// Pick representative GPUs & Unified Memory machines for 0-JS SSR matrix
 const refGpus = catalog.gpus.slice(0, 8);
 const refUnified = catalog.unified_systems.slice(0, 6);
 const hwProfiles = [
   ...refGpus.map((gpu) => ({
     slug: gpu.slug,
     label: gpu.name,
-    vramLabel: `${gpu.vram_gb} GiB VRAM`,
+    vramLabel: `${gpu.vram_gb} GB VRAM`,
     profile: profileFromGpu(gpu, { ramGb: 64 }),
   })),
   ...refUnified.map((sys) => ({
     slug: sys.slug,
     label: `${sys.chip_name} (${sys.tier_label})`,
-    vramLabel: `${sys.total_memory_gb} GiB Unified`,
+    vramLabel: `${sys.total_memory_gb} GB Unified`,
     profile: profileFromUnified(sys),
   })),
 ];
@@ -72,22 +71,12 @@ const matrix = hwProfiles.map((hw) => ({
   description={`Memory footprint, quantization sizes, and GPU compatibility matrix for ${model.name} (${model.total_params_b}B ${model.architecture_type}). Check RTX 4090, RTX 5090, and Apple Silicon performance.`}
   canonicalPath={`/models/${model.slug}`}
 >
-  <article class="space-y-8">
+  <article class="space-y-10">
     <header class="space-y-2">
       <div class="text-xs text-[var(--color-muted)]">
-        <a href="/models" class="hover:underline">Models</a> / {model.organization}
+        <a href="/models" class="hover:underline">Models</a> / {model.organization} / {catInfo.category}
       </div>
-      <div class="flex flex-wrap items-center gap-2">
-        <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight">{model.name}</h1>
-        {catInfo.isNew && (
-          <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[var(--color-accent-soft)] text-[var(--color-accent)]">
-            2026
-          </span>
-        )}
-        <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-[var(--color-surface-elevated)] text-[var(--color-muted)]">
-          {catInfo.category}
-        </span>
-      </div>
+      <h1 class="text-2xl sm:text-4xl font-bold tracking-tight">{model.name}</h1>
       <p class="text-sm text-[var(--color-muted)]">
         {model.total_params_b}B {model.architecture_type === "moe" ? `MoE (${model.active_params_b}B active)` : "Dense"} ·{" "}
         {model.attention_type.toUpperCase()} attention · {model.num_layers} layers · Max context{" "}
@@ -99,7 +88,7 @@ const matrix = hwProfiles.map((hw) => ({
           href={`https://huggingface.co/${model.hf_base_repo}`}
           target="_blank"
           rel="noopener noreferrer"
-          class="text-[var(--color-accent)] hover:underline"
+          class="text-[var(--color-text)] underline decoration-[var(--color-border)] hover:decoration-[var(--color-accent)]"
         >
           {model.hf_base_repo}
         </a>{" "}
@@ -118,7 +107,9 @@ const matrix = hwProfiles.map((hw) => ({
     {
       model.variants.length > 0 && (
         <section class="space-y-3">
-          <h2 class="text-lg font-semibold">Known Quantization Variants ({model.variants.length})</h2>
+          <h2 class="text-lg font-bold tracking-tight">
+            Known Quantization Variants ({model.variants.length})
+          </h2>
           <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="variants-heading">
             <h3 id="variants-heading" class="sr-only">Quantization Variants</h3>
             <table
@@ -141,14 +132,18 @@ const matrix = hwProfiles.map((hw) => ({
                     <th scope="row">
                       <code>{v.quant_label}</code>
                       {v.is_recommended && (
-                        <span class="ml-2 text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400">
+                        <span class="ml-2 mitchy-tag verdict-great text-[11px] px-1.5 py-0.5 font-semibold">
                           Recommended
                         </span>
                       )}
                     </th>
                     <td>{v.format.toUpperCase()}</td>
-                    <td class="tabular-nums">{v.bits_per_weight.toFixed(2)}</td>
-                    <td class="tabular-nums">{formatBytes(v.file_size_bytes)}</td>
+                    <td class="tabular-nums font-mono text-xs sm:text-sm">
+                      {v.bits_per_weight.toFixed(2)}
+                    </td>
+                    <td class="tabular-nums font-mono text-xs sm:text-sm">
+                      {formatBytes(v.file_size_bytes)}
+                    </td>
                     <td>{v.quality_tier.replaceAll("_", " ")}</td>
                     <td class="text-xs text-[var(--color-muted)]">{v.hf_repo}</td>
                   </tr>
@@ -161,7 +156,7 @@ const matrix = hwProfiles.map((hw) => ({
     }
 
     <section class="space-y-3">
-      <h2 class="text-lg font-semibold">
+      <h2 class="text-lg font-bold tracking-tight">
         Hardware Compatibility Matrix ({defaultParams.quant_label} @{" "}
         {defaultParams.context_length.toLocaleString()} ctx)
       </h2>
@@ -193,14 +188,16 @@ const matrix = hwProfiles.map((hw) => ({
                       </a>
                     </th>
                     <td>{vramLabel}</td>
-                    <td class="tabular-nums">{formatBytes(evalResult.memory.total_required_bytes)}</td>
+                    <td class="tabular-nums font-mono text-xs sm:text-sm">
+                      {formatBytes(evalResult.memory.total_required_bytes)}
+                    </td>
                     <td>
-                      <span class={`px-2 py-0.5 rounded-full text-xs font-semibold ${vMeta.badgeClass}`}>
+                      <span class={`mitchy-tag inline-flex px-2 py-0.5 text-xs font-semibold ${vMeta.badgeClass}`}>
                         {vMeta.label}
                       </span>
                     </td>
                     <td class="tabular-nums">
-                      <span class={`font-semibold ${speedTierClass(evalResult.speed_tier)}`}>
+                      <span class={`font-semibold font-mono ${speedTierClass(evalResult.speed_tier)}`}>
                         {evalResult.throughput.decode_short_ctx.tok_per_sec.toFixed(1)} tok/s
                       </span>{" "}
                       <span class="text-xs text-[var(--color-muted)]">
@@ -210,9 +207,9 @@ const matrix = hwProfiles.map((hw) => ({
                     <td>
                       <a
                         href={`/can-${slug}-run-${model.slug}`}
-                        class="text-xs text-[var(--color-accent)] hover:underline"
+                        class="text-xs font-medium text-[var(--color-text)] underline decoration-[var(--color-border)] hover:decoration-[var(--color-accent)]"
                       >
-                        Full analysis →
+                        Full analysis
                       </a>
                     </td>
                   </tr>

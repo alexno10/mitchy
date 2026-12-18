@@ -32,7 +32,7 @@ export function verdictMeta(verdict: VerdictCode): {
   label: string;
   technicalLabel: string;
   badgeClass: string;
-  panelClass: string;
+  barClass: string;
   summary: string;
 } {
   switch (verdict) {
@@ -40,27 +40,26 @@ export function verdictMeta(verdict: VerdictCode): {
       return {
         label: "Runs Great",
         technicalLabel: "Full GPU Optimal",
-        badgeClass:
-          "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30",
-        panelClass: "border-emerald-500/35 bg-emerald-500/5",
-        summary: "Fits completely in fast graphics / unified memory for smooth, quick answers.",
+        badgeClass: "verdict-great",
+        barClass: "bg-[var(--verdict-great-fg)]",
+        summary: "Fits completely in fast graphics or unified memory for responsive answers.",
       };
     case "HYBRID_USABLE":
       return {
         label: "Runs Slower",
         technicalLabel: "Hybrid CPU+GPU",
-        badgeClass: "bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/30",
-        panelClass: "border-amber-500/35 bg-amber-500/5",
-        summary: "Too large for GPU memory alone — spills into system RAM so replies take longer.",
+        badgeClass: "verdict-slower",
+        barClass: "bg-[var(--verdict-slower-fg)]",
+        summary: "Too large for GPU memory alone. Spills into system RAM so replies take longer.",
       };
     case "INCOMPATIBLE_OOM":
       return {
         label: "Too Big",
         technicalLabel: "Incompatible / OOM",
-        badgeClass: "bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30",
-        panelClass: "border-rose-500/35 bg-rose-500/5",
+        badgeClass: "verdict-big",
+        barClass: "bg-[var(--verdict-big-fg)]",
         summary:
-          "Needs more memory than this computer has. Try a smaller model or smaller quality setting.",
+          "Needs more memory than this computer has. Try a smaller model or lower quality setting.",
       };
   }
 }
@@ -77,48 +76,23 @@ export function friendlySpeedLabel(tokPerSec: number, tier?: SpeedTier): string 
 export function speedTierClass(tier: SpeedTier): string {
   switch (tier) {
     case "Blazing":
-      return "text-emerald-600 dark:text-emerald-400";
     case "Fast":
-      return "text-indigo-600 dark:text-indigo-400";
+      return "speed-great";
     case "Smooth":
-      return "text-teal-600 dark:text-teal-400";
+      return "speed-neutral";
     case "Readable":
-      return "text-amber-600 dark:text-amber-400";
     case "Sluggish":
-      return "text-orange-600 dark:text-orange-400";
+      return "speed-slower";
     case "Impractical":
-      return "text-rose-600 dark:text-rose-400";
+      return "speed-big";
   }
 }
 
-const NEW_2026_PATTERNS = [
-  "qwen4",
-  "qwen3.8",
-  "qwen3.6",
-  "qwen3.5",
-  "qwen3-coder",
-  "gemma-4",
-  "deepseek-v4",
-  "deepseek-v3.2",
-  "gpt-oss",
-  "glm-5",
-  "glm-4.7",
-  "ministral-3",
-  "devstral-small-2",
-  "mistral-small-3.2",
-  "kimi",
-  "minimax",
-  "nemotron-3.5",
-  "minicpm5",
-];
-
 export function modelCategoryInfo(model: CatalogModelEntry): {
-  isNew: boolean;
   category: string;
   isCoding: boolean;
 } {
   const s = `${model.slug} ${model.name}`.toLowerCase();
-  const isNew = NEW_2026_PATTERNS.some((p) => s.includes(p));
   const isCoding = s.includes("coder") || s.includes("devstral");
 
   let category = "All-Rounder";
@@ -134,13 +108,13 @@ export function modelCategoryInfo(model: CatalogModelEntry): {
     category = "Frontier";
   }
 
-  return { isNew, category, isCoding };
+  return { category, isCoding };
 }
 
 export const SUB_BADGE_INFO: Record<SubBadge, { label: string; tip: string }> = {
   TIGHT_HEADROOM: {
     label: "Close to Memory Limit",
-    tip: "Uses over 92% of available GPU memory — close heavy apps like games or extra browser tabs.",
+    tip: "Uses over 92% of available GPU memory. Close heavy apps like games or extra browser tabs.",
   },
   SLOW_BANDWIDTH: {
     label: "Uses System RAM",

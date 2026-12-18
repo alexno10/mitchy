@@ -2,13 +2,13 @@
 
 # mitchy
 
-**Find the best local AI models for your PC or Mac — in seconds.**
+**Find the best local AI models for your PC or Mac in seconds.**
 
 [Open Website](https://mitchy.qoderman.workers.dev) · [Browse Models](https://mitchy.qoderman.workers.dev/models) · [Hardware List](https://mitchy.qoderman.workers.dev/hardware) · [Auto-Scan App](https://mitchy.qoderman.workers.dev/scanner)
 
 [![CI](https://github.com/alexno10/mitchy/actions/workflows/ci.yml/badge.svg)](https://github.com/alexno10/mitchy/actions/workflows/ci.yml)
 [![Deploy Cloudflare Edge](https://github.com/alexno10/mitchy/actions/workflows/deploy-edge.yml/badge.svg)](https://github.com/alexno10/mitchy/actions/workflows/deploy-edge.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-4f46e5.svg)](./LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-c84624.svg)](./LICENSE)
 
 </div>
 
@@ -19,10 +19,10 @@ Open **mitchy**, pick your graphics card or Mac (or let the site detect it for y
 
 ## What It Does
 
-- **Instant Fit & Speed Check** — Pick your PC or Mac and see right away which models run fast, which ones run slower, and which ones are too large for your memory.
-- **Always Up to Date** — Tracks 50 of the latest open-weight AI models (`Qwen 4`, `Gemma 4`, `DeepSeek V4`, `GPT-OSS`, `GLM 5.3`, `Llama 4`, `Ministral 3`, and more) and automatically discovers new releases from Hugging Face every 6 hours.
-- **Simple by Default, Detailed When Needed** — Choose easy options like quality (`Smaller`, `Balanced`, `Higher Quality`), chat length, and app (`Ollama`, `llama.cpp`, `MLX`, `vLLM`), with full advanced settings tucked cleanly out of the way.
-- **Private & Lightweight** — No sign-up, no tracking, and no personal data collected. Everything calculates right in your browser.
+- **Instant Fit & Speed Check:** Pick your PC or Mac and see right away which models run fast, which ones run slower, and which ones are too large for your memory.
+- **Always Up to Date:** Tracks 50 of the latest open-weight AI models (`Qwen 4`, `Gemma 4`, `DeepSeek V4`, `GPT-OSS`, `GLM 5.3`, `Llama 4`, `Ministral 3`, and more) and automatically discovers new releases from Hugging Face every 6 hours.
+- **Simple by Default, Detailed When Needed:** Choose easy options like quality (`Smaller`, `Balanced`, `Higher Quality`), chat length, and app (`Ollama`, `llama.cpp`, `MLX`, `vLLM`), with full advanced settings tucked cleanly out of the way.
+- **Private & Lightweight:** No sign-up, no tracking, and no personal data collected. Everything calculates right in your browser.
 
 ---
 

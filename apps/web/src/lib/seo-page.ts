@@ -120,7 +120,6 @@ export function buildSeoPageData(
     };
   });
 
-  // Next-tier hardware upgrade options with strictly more memory
   const currentMemGb = gpu ? gpu.vram_gb : unified!.total_memory_gb;
   const candidateUpgrades = [
     ...catalog.gpus
@@ -244,6 +243,7 @@ export function renderStaticSeoHtml(data: SeoPageData, stylesheetHrefs: string[]
   const chatMemBytes =
     memory.kv_cache_bytes + memory.ssm_state_bytes + memory.compute_overhead_bytes;
   const chatPct = ((chatMemBytes / denom) * 100).toFixed(2);
+  const vramMarkerPct = Math.min(100, (memory.usable_vram_bytes / denom) * 100).toFixed(2);
   const shortSpeed = throughput.decode_short_ctx.tok_per_sec;
   const speedText = friendlySpeedLabel(shortSpeed, data.result.speed_tier);
 
@@ -257,7 +257,7 @@ export function renderStaticSeoHtml(data: SeoPageData, stylesheetHrefs: string[]
 <th scope="row"><code>${escapeHtml(q.quantLabel)}</code> <span class="text-xs font-normal text-[var(--color-muted)]">(${escapeHtml(q.formatLabel)})</span></th>
 <td class="tabular-nums">${q.effectiveBpw.toFixed(2)} bpw${q.weightsExact ? " (exact)" : ""}</td>
 <td class="tabular-nums">${escapeHtml(formatBytes(q.totalRequiredBytes))}</td>
-<td><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${escapeHtml(q.verdictBadgeClass)}">${escapeHtml(q.verdictLabel)}</span></td>
+<td><span class="mitchy-tag inline-flex px-2 py-0.5 text-xs font-semibold ${escapeHtml(q.verdictBadgeClass)}">${escapeHtml(q.verdictLabel)}</span></td>
 <td class="tabular-nums"><span class="font-semibold ${escapeHtml(q.speedClass)}">${q.tokPerSecShort.toFixed(1)} tok/s</span> <span class="text-xs text-[var(--color-muted)]">(${escapeHtml(friendlySpeedLabel(q.tokPerSecShort))})</span></td>
 <td class="tabular-nums">${q.tokPerSecFull.toFixed(1)} tok/s</td>
 </tr>`,
@@ -269,15 +269,15 @@ export function renderStaticSeoHtml(data: SeoPageData, stylesheetHrefs: string[]
       ? `<section class="space-y-3"><h2 class="text-lg font-bold tracking-tight">Compare Higher-Memory Hardware</h2><div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-sm">${data.upgradeLinks
           .map(
             (u) =>
-              `<a href="/can-${escapeHtml(u.slug)}-run-${escapeHtml(data.model.slug)}" class="mitchy-card block p-4 hover:border-[var(--color-accent)] transition-colors"><div class="font-semibold">${escapeHtml(u.label)}</div><div class="text-xs text-[var(--color-muted)] mt-1">${escapeHtml(u.vramLabel)} · ${escapeHtml(u.verdictLabel)} · <span class="tabular-nums">${u.tokPerSec.toFixed(1)} tok/s</span></div></a>`,
+              `<a href="/can-${escapeHtml(u.slug)}-run-${escapeHtml(data.model.slug)}" class="mitchy-panel block p-4 hover:border-[var(--color-accent)] transition-colors"><div class="font-semibold">${escapeHtml(u.label)}</div><div class="text-xs text-[var(--color-muted)] mt-1">${escapeHtml(u.vramLabel)} · ${escapeHtml(u.verdictLabel)} · <span class="tabular-nums">${u.tokPerSec.toFixed(1)} tok/s</span></div></a>`,
           )
           .join("")}</div></section>`
       : "";
 
-  const faqHtml = `<section class="space-y-3"><h2 class="text-lg font-bold tracking-tight">Frequently Asked Questions</h2><div class="mitchy-accordion space-y-2.5">${data.faqItems
+  const faqHtml = `<section class="space-y-3"><h2 class="text-lg font-bold tracking-tight">Frequently Asked Questions</h2><div class="mitchy-accordion">${data.faqItems
     .map(
       (f, idx) =>
-        `<details${idx === 0 ? " open" : ""}><summary class="text-sm">${escapeHtml(f.question)}</summary><div class="px-4 pb-4 pt-3 border-t border-[var(--color-border)] text-sm text-[var(--color-muted)]">${escapeHtml(f.answer)}</div></details>`,
+        `<details${idx === 0 ? " open" : ""}><summary class="text-sm">${escapeHtml(f.question)}</summary><div class="pb-4 pt-1 text-sm text-[var(--color-muted)]">${escapeHtml(f.answer)}</div></details>`,
     )
     .join("")}</div></section>`;
 
@@ -286,7 +286,7 @@ export function renderStaticSeoHtml(data: SeoPageData, stylesheetHrefs: string[]
       ? `<section class="space-y-3"><h2 class="text-lg font-bold tracking-tight">Ways to Run Faster or Fit Better</h2><ul class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">${data.result.remediations
           .map(
             (r) =>
-              `<li class="mitchy-card p-4"><div class="font-semibold">${escapeHtml(r.title)}</div><div class="text-xs text-[var(--color-muted)] mt-1">${escapeHtml(r.description)} → ${r.resulting_tok_per_sec.toFixed(1)} tok/s</div></li>`,
+              `<li class="mitchy-panel p-4"><div class="font-semibold">${escapeHtml(r.title)}</div><div class="text-xs text-[var(--color-muted)] mt-1">${escapeHtml(r.description)} (${r.resulting_tok_per_sec.toFixed(1)} tok/s)</div></li>`,
           )
           .join("")}</ul></section>`
       : "";
@@ -298,27 +298,30 @@ export function renderStaticSeoHtml(data: SeoPageData, stylesheetHrefs: string[]
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="dark light">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <title>${escapeHtml(data.title)}</title>
 <meta name="description" content="${escapeHtml(data.description)}">
 <link rel="canonical" href="https://mitchy.qoderman.workers.dev${escapeHtml(data.canonicalPath)}">
+<script>(()=>{try{const s=localStorage.getItem("mitchy:theme");if(s==="light"||s==="dark")document.documentElement.dataset.theme=s;}catch{}})();</script>
 <script type="application/ld+json">${JSON.stringify([data.faqJsonLd, data.appJsonLd])}</script>
 ${cssLinks}
 </head>
 <body class="min-h-dvh flex flex-col">
-<header class="border-b border-[var(--color-border)] bg-[var(--color-surface)]/90 backdrop-blur-md sticky top-0 z-30"><div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4"><a href="/" class="flex items-center gap-2.5 font-bold text-lg tracking-tight"><span class="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-[var(--color-accent)] text-[var(--color-accent-contrast)] shadow-sm" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"></rect><rect x="9" y="9" width="6" height="6" rx="1"></rect><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"></path></svg></span><span>mitchy</span></a><nav aria-label="Primary navigation" class="flex items-center gap-2 text-sm font-medium"><a href="/" class="px-3 py-2 rounded-lg text-[var(--color-muted)] hover:text-[var(--color-text)] transition-colors">Check My PC</a><a href="/models" class="px-3 py-2 rounded-lg text-[var(--color-muted)] hover:text-[var(--color-text)] transition-colors">Models</a><a href="/hardware" class="px-3 py-2 rounded-lg text-[var(--color-muted)] hover:text-[var(--color-text)] transition-colors hidden sm:inline-flex">Hardware</a><a href="/scanner" class="px-3 py-2 rounded-lg border border-[var(--color-border)] hover:border-[var(--color-accent)] transition-colors hidden md:inline-flex">Auto-Scan App</a></nav></div></header>
-<main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12">
-<article class="space-y-8">
+<a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:min-h-[44px] focus:inline-flex focus:items-center focus:px-4 focus:py-2 focus:rounded-[var(--radius-control)] focus:bg-[var(--color-accent)] focus:text-[var(--color-accent-contrast)] focus:text-sm focus:font-semibold">Skip to main content</a>
+<header class="border-b border-[var(--color-border)] bg-[var(--color-surface)] sticky top-0 z-30"><div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4"><a href="/" class="inline-flex items-center min-h-[44px] font-bold text-xl tracking-tight text-[var(--color-text)] hover:text-[var(--color-accent)] transition-colors">mitchy</a><div class="flex items-center gap-1 sm:gap-2"><nav aria-label="Primary navigation" class="hidden md:flex items-center gap-1 text-sm"><a href="/" class="inline-flex items-center min-h-[44px] px-3.5 text-[var(--color-muted)] hover:text-[var(--color-text)] font-medium transition-colors">Check My PC</a><a href="/models" class="inline-flex items-center min-h-[44px] px-3.5 text-[var(--color-muted)] hover:text-[var(--color-text)] font-medium transition-colors">Models</a><a href="/hardware" class="inline-flex items-center min-h-[44px] px-3.5 text-[var(--color-muted)] hover:text-[var(--color-text)] font-medium transition-colors">Hardware</a><a href="/scanner" class="inline-flex items-center min-h-[44px] px-3.5 text-[var(--color-muted)] hover:text-[var(--color-text)] font-medium transition-colors">Auto-Scan App</a></nav><button id="theme-toggle-btn" type="button" aria-label="Toggle light or dark appearance" aria-pressed="false" class="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-[var(--radius-control)] border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)] hover:border-[var(--color-accent)] transition-colors"><svg id="theme-icon-sun" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true" class="hidden"><circle cx="10" cy="10" r="3.5"></circle><path d="M10 2v2M10 16v2M2 10h2M16 10h2M4.3 4.3l1.4 1.4M14.3 14.3l1.4 1.4M15.7 4.3l-1.4 1.4M5.7 14.3l-1.4 1.4"></path></svg><svg id="theme-icon-moon" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true"><path d="M15.5 12.2A6 6 0 0 1 7.8 4.5a6.2 6.2 0 1 0 7.7 7.7Z"></path></svg></button><button id="mobile-menu-btn" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-nav-drawer" class="md:hidden min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-[var(--radius-control)] border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)] hover:border-[var(--color-accent)] transition-colors"><svg id="mobile-icon-open" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="square" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14"></path></svg><svg id="mobile-icon-close" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="square" aria-hidden="true" class="hidden"><path d="M4.5 4.5 15.5 15.5M15.5 4.5 4.5 15.5"></path></svg></button></div></div><nav id="mobile-nav-drawer" aria-label="Mobile navigation" hidden class="md:hidden border-t border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3"><div class="flex flex-col gap-1"><a href="/" class="flex items-center min-h-[44px] px-3 rounded-[var(--radius-control)] text-sm font-medium text-[var(--color-muted)] hover:bg-[var(--color-surface-elevated)] hover:text-[var(--color-text)]">Check My PC</a><a href="/models" class="flex items-center min-h-[44px] px-3 rounded-[var(--radius-control)] text-sm font-medium text-[var(--color-muted)] hover:bg-[var(--color-surface-elevated)] hover:text-[var(--color-text)]">Models</a><a href="/hardware" class="flex items-center min-h-[44px] px-3 rounded-[var(--radius-control)] text-sm font-medium text-[var(--color-muted)] hover:bg-[var(--color-surface-elevated)] hover:text-[var(--color-text)]">Hardware</a><a href="/scanner" class="flex items-center min-h-[44px] px-3 rounded-[var(--radius-control)] text-sm font-medium text-[var(--color-muted)] hover:bg-[var(--color-surface-elevated)] hover:text-[var(--color-text)]">Auto-Scan App</a></div></nav></header>
+<main id="main-content" class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10">
+<article class="space-y-10">
 <header class="space-y-3">
 <div class="text-sm text-[var(--color-muted)]"><a href="/hardware/${escapeHtml(data.hwSlug)}" class="hover:underline">${escapeHtml(data.hwLabel)}</a> × <a href="/models/${escapeHtml(data.model.slug)}" class="hover:underline">${escapeHtml(data.model.name)}</a></div>
-<h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight">Can ${escapeHtml(data.hwLabel)} Run ${escapeHtml(data.model.name)}?</h1>
+<h1 class="text-2xl sm:text-4xl font-bold tracking-tight">Can ${escapeHtml(data.hwLabel)} Run ${escapeHtml(data.model.name)}?</h1>
 <p class="text-sm sm:text-base text-[var(--color-muted)]">${escapeHtml(data.hwSpecs)}</p>
-<div class="pt-1 flex flex-wrap gap-2"><a href="${escapeHtml(interactiveHref)}" class="inline-flex items-center min-h-[44px] px-4 py-2.5 rounded-xl bg-[var(--color-accent)] text-[var(--color-accent-contrast)] text-sm font-semibold hover:bg-[var(--color-accent-hover)] transition-colors">Customize Settings &amp; Test Your PC →</a></div>
+<div class="pt-1 flex flex-wrap gap-2"><a href="${escapeHtml(interactiveHref)}" class="inline-flex items-center min-h-[44px] px-4 py-2.5 rounded-[var(--radius-control)] bg-[var(--color-accent)] text-[var(--color-accent-contrast)] text-sm font-semibold hover:bg-[var(--color-accent-hover)] transition-colors">Customize Settings &amp; Test Your PC</a></div>
 </header>
-<section class="rounded-2xl border p-6 space-y-5 ${escapeHtml(vMeta.panelClass)}">
+<section class="mitchy-focal p-6 space-y-6">
 <div class="flex flex-col md:flex-row md:items-start justify-between gap-5">
 <div class="space-y-2">
-<div class="flex flex-wrap items-center gap-2"><span class="px-3 py-1 rounded-full text-xs font-bold ${escapeHtml(vMeta.badgeClass)}">${escapeHtml(vMeta.label)}</span><span class="text-xs font-medium text-[var(--color-muted)]">${escapeHtml(vMeta.technicalLabel)}</span></div>
+<div class="flex flex-wrap items-center gap-2"><span class="mitchy-tag px-2.5 py-1 text-xs font-bold ${escapeHtml(vMeta.badgeClass)}">${escapeHtml(vMeta.label)}</span><span class="text-xs font-medium text-[var(--color-muted)]">${escapeHtml(vMeta.technicalLabel)}</span></div>
 <p class="text-sm sm:text-base">${escapeHtml(vMeta.summary)}</p>
 </div>
 <div class="grid grid-cols-2 gap-6 shrink-0 tabular-nums">
@@ -327,10 +330,10 @@ ${cssLinks}
 </div>
 </div>
 <div class="space-y-2">
-<div class="h-3 w-full rounded-full overflow-hidden border border-[var(--color-border)] bg-[var(--color-surface)] flex"><div style="width:${wPct}%" class="h-full bg-[var(--color-accent)]"></div><div style="width:${chatPct}%" class="h-full bg-sky-500"></div></div>
+<div class="mitchy-gauge-track h-3.5 w-full flex"><div style="width:${wPct}%" class="h-full bg-[var(--color-accent)]"></div><div style="width:${chatPct}%" class="h-full bg-[var(--color-muted)]"></div>${memory.total_required_bytes > memory.usable_vram_bytes ? `<div style="left:${vramMarkerPct}%" class="absolute inset-y-0 w-0.5 bg-[var(--color-text)]"></div>` : ""}</div>
 <div class="flex flex-wrap justify-between gap-2 text-xs text-[var(--color-muted)] tabular-nums"><span>Model: <strong class="text-[var(--color-text)]">${escapeHtml(formatBytes(memory.weights_bytes))}</strong> · Chat Memory: <strong class="text-[var(--color-text)]">${escapeHtml(formatBytes(chatMemBytes))}</strong></span><span>GPU Layers: <strong class="text-[var(--color-text)]">${offload.gpu_layers}/${offload.total_layers}</strong></span></div>
 </div>
-<div class="space-y-1.5"><div class="text-xs font-semibold text-[var(--color-muted)]">Ready-to-Run Command (${escapeHtml(data.defaultParams.engine)})</div><pre class="p-4 rounded-xl bg-[#0b1020] text-slate-100 text-xs sm:text-sm overflow-x-auto border border-[var(--color-border)]"><code>${escapeHtml(data.result.cli_command)}</code></pre></div>
+<div class="space-y-1.5"><div class="text-xs font-semibold text-[var(--color-muted)]">Ready-to-Run Command (${escapeHtml(data.defaultParams.engine)})</div><pre class="mitchy-code-block p-4 text-xs sm:text-sm overflow-x-auto"><code>${escapeHtml(data.result.cli_command)}</code></pre></div>
 </section>
 ${remHtml}
 <section class="space-y-3"><h2 id="quant-table-heading" class="text-lg font-bold tracking-tight">Quality &amp; Memory Options on ${escapeHtml(data.hwLabel)}</h2><section class="table-wrapper" tabindex="0" aria-labelledby="quant-table-heading"><table class="responsive-table" style="--label-2: 'Bitrate'; --label-3: 'Total Memory'; --label-4: 'Verdict'; --label-5: 'Short Ctx Speed'; --label-6: 'Full Ctx Speed';"><thead><tr><th scope="col">Quant</th><th scope="col">Bitrate</th><th scope="col">Total Memory</th><th scope="col">Verdict</th><th scope="col">Short Ctx Speed</th><th scope="col">Full Ctx Speed</th></tr></thead><tbody>${quantRowsHtml}</tbody></table></section></section>
@@ -338,7 +341,8 @@ ${upgradeHtml}
 ${faqHtml}
 </article>
 </main>
-<footer class="border-t border-[var(--color-border)] bg-[var(--color-surface)] mt-16"><div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-sm text-[var(--color-muted)]"><p><strong class="text-[var(--color-text)]">mitchy</strong> — Simple local AI compatibility checker. Auto-synced with Hugging Face. Zero accounts, zero tracking.</p><div class="flex flex-wrap items-center gap-5"><a href="/models" class="hover:text-[var(--color-text)]">All Models</a><a href="/hardware" class="hover:text-[var(--color-text)]">GPUs &amp; Macs</a><a href="/scanner" class="hover:text-[var(--color-text)]">CLI Scanner</a></div></div></footer>
+<footer class="border-t border-[var(--color-border)] bg-[var(--color-surface)] mt-16"><div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-sm text-[var(--color-muted)]"><p><strong class="text-[var(--color-text)]">mitchy</strong>: local AI compatibility checker, auto-synced with Hugging Face. Zero accounts, zero tracking.</p><div class="flex flex-wrap items-center gap-5"><a href="/models" class="min-h-[44px] inline-flex items-center hover:text-[var(--color-text)]">All Models</a><a href="/hardware" class="min-h-[44px] inline-flex items-center hover:text-[var(--color-text)]">GPUs &amp; Macs</a><a href="/scanner" class="min-h-[44px] inline-flex items-center hover:text-[var(--color-text)]">Auto-Scan App</a></div></div></footer>
+<script>(()=>{const r=document.documentElement,tb=document.getElementById("theme-toggle-btn"),su=document.getElementById("theme-icon-sun"),mo=document.getElementById("theme-icon-moon");const rt=()=>r.dataset.theme==="dark"||r.dataset.theme==="light"?r.dataset.theme:window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";const sy=()=>{if(!tb)return;const d=rt()==="dark";tb.setAttribute("aria-pressed",String(d));tb.setAttribute("aria-label",d?"Switch to light appearance":"Switch to dark appearance");if(su)su.classList.toggle("hidden",!d);if(mo)mo.classList.toggle("hidden",d);};sy();if(tb)tb.addEventListener("click",()=>{const n=rt()==="dark"?"light":"dark";r.dataset.theme=n;try{localStorage.setItem("mitchy:theme",n);}catch{}sy();});const mb=document.getElementById("mobile-menu-btn"),dr=document.getElementById("mobile-nav-drawer"),io=document.getElementById("mobile-icon-open"),ic=document.getElementById("mobile-icon-close");if(mb&&dr){const sm=(o)=>{dr.hidden=!o;mb.setAttribute("aria-expanded",String(o));mb.setAttribute("aria-label",o?"Close navigation menu":"Open navigation menu");if(io)io.classList.toggle("hidden",o);if(ic)ic.classList.toggle("hidden",!o);};mb.addEventListener("click",()=>sm(dr.hidden));document.addEventListener("keydown",(e)=>{if(e.key==="Escape"&&!dr.hidden){sm(false);mb.focus();}});}})();</script>
 </body>
 </html>`;
 }

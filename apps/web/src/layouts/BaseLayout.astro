@@ -1,5 +1,10 @@
 ---
-import "@fontsource-variable/inter";
+import "@fontsource/ibm-plex-mono/400.css";
+import "@fontsource/ibm-plex-mono/500.css";
+import "@fontsource/ibm-plex-sans/400.css";
+import "@fontsource/ibm-plex-sans/500.css";
+import "@fontsource/ibm-plex-sans/600.css";
+import "@fontsource/ibm-plex-sans/700.css";
 import "../styles/global.css";
 
 interface Props {
@@ -12,7 +17,7 @@ interface Props {
 
 const {
   title,
-  description = "Find out which local AI models run smoothly on your PC or Mac. Instant memory fit, speed estimates, and 1-click setup commands for the latest 2026 open-weight models.",
+  description = "Find out which local AI models run smoothly on your PC or Mac. Instant memory fit, speed estimates, and ready-to-run setup commands.",
   canonicalPath,
   noindex = false,
   jsonLd,
@@ -21,6 +26,13 @@ const {
 const siteUrl = "https://mitchy.qoderman.workers.dev";
 const canonicalUrl = canonicalPath ? `${siteUrl}${canonicalPath}` : undefined;
 const currentPath = Astro.url.pathname;
+
+const navLinks = [
+  { href: "/", label: "Check My PC", active: currentPath === "/" },
+  { href: "/models", label: "Models", active: currentPath.startsWith("/models") },
+  { href: "/hardware", label: "Hardware", active: currentPath.startsWith("/hardware") },
+  { href: "/scanner", label: "Auto-Scan App", active: currentPath.startsWith("/scanner") },
+];
 ---
 
 <!doctype html>
@@ -28,7 +40,8 @@ const currentPath = Astro.url.pathname;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="dark light" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>{title}</title>
     <meta name="description" content={description} />
     {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
@@ -56,121 +69,233 @@ const currentPath = Astro.url.pathname;
   <body class="min-h-dvh flex flex-col">
     <a
       href="#main-content"
-      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:rounded-lg focus:bg-[var(--color-accent)] focus:text-[var(--color-accent-contrast)] focus:text-sm focus:font-semibold"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:min-h-[44px] focus:inline-flex focus:items-center focus:px-4 focus:py-2 focus:rounded-[var(--radius-control)] focus:bg-[var(--color-accent)] focus:text-[var(--color-accent-contrast)] focus:text-sm focus:font-semibold"
     >
       Skip to main content
     </a>
 
-    <header
-      class="border-b border-[var(--color-border)] bg-[var(--color-surface)]/90 backdrop-blur-md sticky top-0 z-30"
-    >
+    <header class="border-b border-[var(--color-border)] bg-[var(--color-surface)] sticky top-0 z-30">
       <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-        <a href="/" class="flex items-center gap-2.5 font-bold text-lg tracking-tight">
-          <span
-            class="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-[var(--color-accent)] text-[var(--color-accent-contrast)] shadow-sm"
-            aria-hidden="true"
-          >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="4" y="4" width="16" height="16" rx="3"></rect>
-              <rect x="9" y="9" width="6" height="6" rx="1"></rect>
-              <path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"></path>
-            </svg>
-          </span>
-          <span>mitchy</span>
+        <a
+          href="/"
+          class="inline-flex items-center min-h-[44px] font-bold text-xl tracking-tight text-[var(--color-text)] hover:text-[var(--color-accent)] transition-colors"
+        >
+          mitchy
         </a>
 
-        <nav aria-label="Primary navigation" class="flex items-center gap-1 sm:gap-2 text-sm font-medium">
-          <a
-            href="/"
-            class:list={[
-              "px-3 py-2 rounded-lg transition-colors",
-              currentPath === "/"
-                ? "bg-[var(--color-accent-soft)] text-[var(--color-accent)] font-semibold"
-                : "text-[var(--color-muted)] hover:text-[var(--color-text)]",
-            ]}
-          >
-            Check My PC
-          </a>
-          <a
-            href="/models"
-            class:list={[
-              "px-3 py-2 rounded-lg transition-colors",
-              currentPath.startsWith("/models")
-                ? "bg-[var(--color-accent-soft)] text-[var(--color-accent)] font-semibold"
-                : "text-[var(--color-muted)] hover:text-[var(--color-text)]",
-            ]}
-          >
-            Models
-          </a>
-          <a
-            href="/hardware"
-            class:list={[
-              "px-3 py-2 rounded-lg transition-colors hidden sm:inline-flex",
-              currentPath.startsWith("/hardware")
-                ? "bg-[var(--color-accent-soft)] text-[var(--color-accent)] font-semibold"
-                : "text-[var(--color-muted)] hover:text-[var(--color-text)]",
-            ]}
-          >
-            Hardware
-          </a>
-          <a
-            href="/scanner"
-            class:list={[
-              "px-3 py-2 rounded-lg border border-[var(--color-border)] hover:border-[var(--color-accent)] transition-colors hidden md:inline-flex items-center gap-1.5",
-              currentPath.startsWith("/scanner")
-                ? "border-[var(--color-accent)] text-[var(--color-accent)]"
-                : "text-[var(--color-text)]",
-            ]}
-          >
-            Auto-Scan App
-          </a>
+        <div class="flex items-center gap-1 sm:gap-2">
+          <nav aria-label="Primary navigation" class="hidden md:flex items-center gap-1 text-sm">
+            {
+              navLinks.map((item) => (
+                <a
+                  href={item.href}
+                  aria-current={item.active ? "page" : undefined}
+                  class:list={[
+                    "inline-flex items-center min-h-[44px] px-3.5 transition-colors border-b-2",
+                    item.active
+                      ? "border-[var(--color-accent)] text-[var(--color-text)] font-semibold"
+                      : "border-transparent text-[var(--color-muted)] hover:text-[var(--color-text)] font-medium",
+                  ]}
+                >
+                  {item.label}
+                </a>
+              ))
+            }
+          </nav>
+
           <button
             id="theme-toggle-btn"
             type="button"
             aria-label="Toggle light or dark appearance"
-            class="h-10 w-10 inline-flex items-center justify-center rounded-lg border border-[var(--color-border)] text-[var(--color-muted)] hover:text-[var(--color-text)] hover:border-[var(--color-accent)] transition-colors cursor-pointer"
+            aria-pressed="false"
+            class="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-[var(--radius-control)] border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)] hover:border-[var(--color-accent)] active:bg-[var(--color-surface-elevated)] transition-colors"
           >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="12" cy="12" r="4"></circle>
-              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+            <svg
+              id="theme-icon-sun"
+              width="18"
+              height="18"
+              viewBox="0 0 20 20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="square"
+              stroke-linejoin="miter"
+              aria-hidden="true"
+              class="hidden"
+            >
+              <circle cx="10" cy="10" r="3.5"></circle>
+              <path d="M10 2v2M10 16v2M2 10h2M16 10h2M4.3 4.3l1.4 1.4M14.3 14.3l1.4 1.4M15.7 4.3l-1.4 1.4M5.7 14.3l-1.4 1.4"></path>
+            </svg>
+            <svg
+              id="theme-icon-moon"
+              width="18"
+              height="18"
+              viewBox="0 0 20 20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="square"
+              stroke-linejoin="miter"
+              aria-hidden="true"
+            >
+              <path d="M15.5 12.2A6 6 0 0 1 7.8 4.5a6.2 6.2 0 1 0 7.7 7.7Z"></path>
             </svg>
           </button>
-        </nav>
+
+          <button
+            id="mobile-menu-btn"
+            type="button"
+            aria-label="Open navigation menu"
+            aria-expanded="false"
+            aria-controls="mobile-nav-drawer"
+            class="md:hidden min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-[var(--radius-control)] border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)] hover:border-[var(--color-accent)] active:bg-[var(--color-surface-elevated)] transition-colors"
+          >
+            <svg
+              id="mobile-icon-open"
+              width="18"
+              height="18"
+              viewBox="0 0 20 20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.9"
+              stroke-linecap="square"
+              aria-hidden="true"
+            >
+              <path d="M3 5h14M3 10h14M3 15h14"></path>
+            </svg>
+            <svg
+              id="mobile-icon-close"
+              width="18"
+              height="18"
+              viewBox="0 0 20 20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.9"
+              stroke-linecap="square"
+              aria-hidden="true"
+              class="hidden"
+            >
+              <path d="M4.5 4.5 15.5 15.5M15.5 4.5 4.5 15.5"></path>
+            </svg>
+          </button>
+        </div>
       </div>
+
+      <nav
+        id="mobile-nav-drawer"
+        aria-label="Mobile navigation"
+        hidden
+        class="md:hidden border-t border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3"
+      >
+        <div class="flex flex-col gap-1">
+          {
+            navLinks.map((item) => (
+              <a
+                href={item.href}
+                aria-current={item.active ? "page" : undefined}
+                class:list={[
+                  "flex items-center min-h-[44px] px-3 rounded-[var(--radius-control)] text-sm transition-colors",
+                  item.active
+                    ? "bg-[var(--color-surface-elevated)] text-[var(--color-text)] font-semibold border-l-2 border-[var(--color-accent)]"
+                    : "text-[var(--color-muted)] hover:bg-[var(--color-surface-elevated)] hover:text-[var(--color-text)] font-medium",
+                ]}
+              >
+                {item.label}
+              </a>
+            ))
+          }
+        </div>
+      </nav>
     </header>
 
-    <main id="main-content" class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12">
+    <main id="main-content" class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10">
       <slot />
     </main>
 
     <footer class="border-t border-[var(--color-border)] bg-[var(--color-surface)] mt-16">
       <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-sm text-[var(--color-muted)]">
         <p>
-          <strong class="text-[var(--color-text)]">mitchy</strong> — Simple local AI compatibility
-          checker. Auto-synced with Hugging Face. Zero accounts, zero tracking.
+          <strong class="text-[var(--color-text)]">mitchy</strong>: local AI compatibility checker,
+          auto-synced with Hugging Face. Zero accounts, zero tracking.
         </p>
         <div class="flex flex-wrap items-center gap-5">
-          <a href="/models" class="hover:text-[var(--color-text)] transition-colors">All Models</a>
-          <a href="/hardware" class="hover:text-[var(--color-text)] transition-colors">GPUs &amp; Macs</a>
-          <a href="/scanner" class="hover:text-[var(--color-text)] transition-colors">CLI Scanner</a>
+          <a href="/models" class="min-h-[44px] inline-flex items-center hover:text-[var(--color-text)] transition-colors">
+            All Models
+          </a>
+          <a href="/hardware" class="min-h-[44px] inline-flex items-center hover:text-[var(--color-text)] transition-colors">
+            GPUs &amp; Macs
+          </a>
+          <a href="/scanner" class="min-h-[44px] inline-flex items-center hover:text-[var(--color-text)] transition-colors">
+            Auto-Scan App
+          </a>
         </div>
       </div>
     </footer>
 
     <script is:inline>
       (() => {
-        const btn = document.getElementById("theme-toggle-btn");
-        if (!btn) return;
-        btn.addEventListener("click", () => {
-          const root = document.documentElement;
-          const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-          const current = root.dataset.theme || (prefersDark ? "dark" : "light");
-          const next = current === "dark" ? "light" : "dark";
-          root.dataset.theme = next;
-          try {
-            localStorage.setItem("mitchy:theme", next);
-          } catch {}
-        });
+        const root = document.documentElement;
+        const themeBtn = document.getElementById("theme-toggle-btn");
+        const sunIcon = document.getElementById("theme-icon-sun");
+        const moonIcon = document.getElementById("theme-icon-moon");
+
+        const resolveTheme = () => {
+          if (root.dataset.theme === "dark" || root.dataset.theme === "light") {
+            return root.dataset.theme;
+          }
+          return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        };
+
+        const syncThemeUi = () => {
+          if (!themeBtn) return;
+          const isDark = resolveTheme() === "dark";
+          themeBtn.setAttribute("aria-pressed", String(isDark));
+          themeBtn.setAttribute(
+            "aria-label",
+            isDark ? "Switch to light appearance" : "Switch to dark appearance",
+          );
+          if (sunIcon) sunIcon.classList.toggle("hidden", !isDark);
+          if (moonIcon) moonIcon.classList.toggle("hidden", isDark);
+        };
+
+        syncThemeUi();
+
+        if (themeBtn) {
+          themeBtn.addEventListener("click", () => {
+            const next = resolveTheme() === "dark" ? "light" : "dark";
+            root.dataset.theme = next;
+            try {
+              localStorage.setItem("mitchy:theme", next);
+            } catch {}
+            syncThemeUi();
+          });
+        }
+
+        const menuBtn = document.getElementById("mobile-menu-btn");
+        const drawer = document.getElementById("mobile-nav-drawer");
+        const openIcon = document.getElementById("mobile-icon-open");
+        const closeIcon = document.getElementById("mobile-icon-close");
+
+        if (menuBtn && drawer) {
+          const setMenuOpen = (open) => {
+            drawer.hidden = !open;
+            menuBtn.setAttribute("aria-expanded", String(open));
+            menuBtn.setAttribute("aria-label", open ? "Close navigation menu" : "Open navigation menu");
+            if (openIcon) openIcon.classList.toggle("hidden", open);
+            if (closeIcon) closeIcon.classList.toggle("hidden", !open);
+          };
+
+          menuBtn.addEventListener("click", () => {
+            setMenuOpen(drawer.hidden);
+          });
+
+          document.addEventListener("keydown", (event) => {
+            if (event.key === "Escape" && !drawer.hidden) {
+              setMenuOpen(false);
+              menuBtn.focus();
+            }
+          });
+        }
       })();
     </script>
   </body>

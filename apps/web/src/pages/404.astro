@@ -10,35 +10,34 @@ import BaseLayout from "../layouts/BaseLayout.astro";
   noindex={true}
 >
   <section class="max-w-xl py-10 space-y-4">
-    <p class="text-xs font-mono uppercase tracking-wider text-[var(--color-muted)]">HTTP 404</p>
     <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">Page Not Found</h1>
-    <p class="text-sm text-[var(--color-muted)]">
+    <p class="text-sm sm:text-base text-[var(--color-muted)]">
       That model, hardware profile, or single-use scan link does not exist or has expired.
     </p>
-    <div class="flex flex-wrap gap-2.5 pt-2 text-xs font-medium">
+    <div class="flex flex-wrap gap-2.5 pt-2 text-sm font-medium">
       <a
         href="/"
-        class="px-3.5 py-2 rounded-lg bg-[var(--color-accent)] text-[var(--color-accent-contrast)] hover:opacity-90 transition-opacity"
+        class="inline-flex items-center min-h-[44px] px-4 py-2 rounded-[var(--radius-control)] bg-[var(--color-accent)] text-[var(--color-accent-contrast)] hover:bg-[var(--color-accent-hover)] transition-colors font-semibold"
       >
-        Open Workbench
+        Check My PC
       </a>
       <a
         href="/models"
-        class="px-3.5 py-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] hover:border-[var(--color-accent)] transition-colors"
+        class="inline-flex items-center min-h-[44px] px-4 py-2 rounded-[var(--radius-control)] border border-[var(--color-border)] bg-[var(--color-surface)] hover:border-[var(--color-text)] transition-colors"
       >
         Browse Models
       </a>
       <a
         href="/hardware"
-        class="px-3.5 py-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] hover:border-[var(--color-accent)] transition-colors"
+        class="inline-flex items-center min-h-[44px] px-4 py-2 rounded-[var(--radius-control)] border border-[var(--color-border)] bg-[var(--color-surface)] hover:border-[var(--color-text)] transition-colors"
       >
         Browse Hardware
       </a>
       <a
         href="/scanner"
-        class="px-3.5 py-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] hover:border-[var(--color-accent)] transition-colors"
+        class="inline-flex items-center min-h-[44px] px-4 py-2 rounded-[var(--radius-control)] border border-[var(--color-border)] bg-[var(--color-surface)] hover:border-[var(--color-text)] transition-colors"
       >
-        CLI Scanner
+        Auto-Scan App
       </a>
     </div>
   </section>

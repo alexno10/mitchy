@@ -7,7 +7,7 @@ const targets = [
   {
     os: "Windows (x64)",
     file: "mitchy-scan-windows-x86_64.exe",
-    notes: "NVML + DXGI 64-bit VRAM (no WMI 4 GiB cap)",
+    notes: "NVML + DXGI 64-bit VRAM (no WMI 4 GB cap)",
   },
   {
     os: "macOS Apple Silicon (arm64)",
@@ -44,13 +44,13 @@ const samplePayload = `{
 ---
 
 <BaseLayout
-  title="Hardware CLI Scanner (mitchy-scan) — Zero-PII Detection | mitchy"
-  description="Download the open-source single-binary Rust scanner or auditable PowerShell/POSIX shell scripts to detect exact VRAM, PCIe link speed, Apple Silicon GPU cores, and System RAM."
+  title="Auto-Scan App (mitchy-scan): Zero-PII Hardware Detection | mitchy"
+  description="Download the open-source single-binary Rust scanner or auditable PowerShell and POSIX shell scripts to detect exact VRAM, PCIe link speed, Apple Silicon GPU cores, and System RAM."
   canonicalPath="/scanner"
 >
-  <article class="space-y-8 max-w-4xl">
+  <article class="space-y-10 max-w-4xl">
     <header class="space-y-2">
-      <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight">
+      <h1 class="text-2xl sm:text-4xl font-bold tracking-tight">
         Auto-Scan Your Computer (<code>mitchy-scan</code>)
       </h1>
       <p class="text-sm sm:text-base text-[var(--color-muted)]">
@@ -60,32 +60,34 @@ const samplePayload = `{
       </p>
     </header>
 
-    <section class="mitchy-card p-6 space-y-4">
-      <h2 class="text-lg font-semibold">Option A: Auditable Scripts (Download &amp; Inspect First)</h2>
-      <p class="text-xs text-[var(--color-muted)]">
-        Preview everything locally with <code>-DryRun</code> / <code>--dry-run</code> or{" "}
-        <code>--confirm</code> before sending anything. Token links self-destruct after 15 minutes
-        or immediately upon browser import.
-      </p>
+    <section class="mitchy-panel p-6 space-y-5">
+      <div class="space-y-1">
+        <h2 class="text-lg font-bold tracking-tight">Option A: Auditable Scripts (Download &amp; Inspect First)</h2>
+        <p class="text-sm text-[var(--color-muted)]">
+          Preview everything locally with <code>-DryRun</code> / <code>--dry-run</code> or{" "}
+          <code>--confirm</code> before sending anything. Token links self-destruct after 15
+          minutes or immediately upon browser import.
+        </p>
+      </div>
 
-      <div class="space-y-3">
-        <div>
-          <div class="text-xs font-semibold mb-1">macOS / Linux (POSIX sh — download &amp; inspect)</div>
-          <pre class="p-3 rounded-lg bg-[#050811] text-slate-100 text-xs overflow-x-auto border border-[var(--color-border)]"><code>curl -fsSLO https://mitchy.qoderman.workers.dev/scripts/scan.sh &amp;&amp; less scan.sh
+      <div class="space-y-4">
+        <div class="space-y-1.5">
+          <div class="text-xs font-semibold">macOS / Linux (POSIX sh, download &amp; inspect)</div>
+          <pre class="mitchy-code-block p-4 text-xs overflow-x-auto"><code>curl -fsSLO https://mitchy.qoderman.workers.dev/scripts/scan.sh &amp;&amp; less scan.sh
 sh scan.sh --dry-run
 sh scan.sh --confirm</code></pre>
         </div>
 
-        <div>
-          <div class="text-xs font-semibold mb-1">Windows PowerShell (64-bit Registry VRAM + nvidia-smi)</div>
-          <pre class="p-3 rounded-lg bg-[#050811] text-slate-100 text-xs overflow-x-auto border border-[var(--color-border)]"><code>Invoke-WebRequest https://mitchy.qoderman.workers.dev/scripts/scan.ps1 -OutFile scan.ps1
+        <div class="space-y-1.5">
+          <div class="text-xs font-semibold">Windows PowerShell (64-bit Registry VRAM + nvidia-smi)</div>
+          <pre class="mitchy-code-block p-4 text-xs overflow-x-auto"><code>Invoke-WebRequest https://mitchy.qoderman.workers.dev/scripts/scan.ps1 -OutFile scan.ps1
 Get-Content .\scan.ps1
 powershell -ExecutionPolicy Bypass -File .\scan.ps1 -DryRun</code></pre>
         </div>
 
-        <div>
-          <div class="text-xs font-semibold mb-1">Direct One-Liners (when ready)</div>
-          <pre class="p-3 rounded-lg bg-[#050811] text-slate-100 text-xs overflow-x-auto border border-[var(--color-border)]"><code># macOS / Linux:
+        <div class="space-y-1.5">
+          <div class="text-xs font-semibold">Direct One-Liners (when ready)</div>
+          <pre class="mitchy-code-block p-4 text-xs overflow-x-auto"><code># macOS / Linux:
 curl -fsSL https://mitchy.qoderman.workers.dev/scripts/scan.sh | sh
 
 # Windows PowerShell:
@@ -94,15 +96,17 @@ irm https://mitchy.qoderman.workers.dev/scripts/scan.ps1 | iex</code></pre>
       </div>
     </section>
 
-    <section class="space-y-3">
-      <h2 class="text-lg font-semibold">
-        Option B: Portable Rust Binaries (&lt; 5 MiB Static Executables)
-      </h2>
-      <p class="text-xs text-[var(--color-muted)]">
-        Zero installation, zero admin privileges, zero background daemon, zero listening sockets.
-        Flags: <code>--dry-run</code>, <code>--no-open</code> (headless/SSH),{" "}
-        <code>--confirm</code>.
-      </p>
+    <section class="space-y-4">
+      <div class="space-y-1">
+        <h2 class="text-lg font-bold tracking-tight">
+          Option B: Portable Rust Binaries (&lt; 5 MiB Static Executables)
+        </h2>
+        <p class="text-sm text-[var(--color-muted)]">
+          Zero installation, zero admin privileges, zero background daemon, zero listening sockets.
+          Flags: <code>--dry-run</code>, <code>--no-open</code> (headless/SSH),{" "}
+          <code>--confirm</code>.
+        </p>
+      </div>
 
       <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="scanner-bins-heading">
         <h3 id="scanner-bins-heading" class="sr-only">mitchy-scan Binary Releases</h3>
@@ -124,15 +128,15 @@ irm https://mitchy.qoderman.workers.dev/scripts/scan.ps1 | iex</code></pre>
                 <tr>
                   <th scope="row">{t.os}</th>
                   <td>
-                    <code>{t.file}</code>
+                    <code class="text-xs">{t.file}</code>
                   </td>
                   <td class="text-xs text-[var(--color-muted)]">{t.notes}</td>
                   <td>
                     <a
                       href={`https://github.com/alexno10/mitchy/releases/latest/download/${t.file}`}
-                      class="text-xs text-[var(--color-accent)] hover:underline"
+                      class="text-xs font-medium text-[var(--color-text)] underline decoration-[var(--color-border)] hover:decoration-[var(--color-accent)]"
                     >
-                      GitHub Release →
+                      GitHub Release
                     </a>
                   </td>
                 </tr>
@@ -142,21 +146,21 @@ irm https://mitchy.qoderman.workers.dev/scripts/scan.ps1 | iex</code></pre>
         </table>
       </div>
 
-      <div class="rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-elevated)] p-3 text-xs space-y-1.5">
-        <div class="font-semibold">Supply-Chain Verification (SHA-256 + GitHub SLSA Provenance)</div>
-        <pre class="p-2.5 rounded bg-[#050811] text-slate-100 overflow-x-auto"><code>sha256sum -c SHA256SUMS.txt --ignore-missing
+      <div class="space-y-2 pt-2">
+        <div class="text-xs font-semibold">Supply-Chain Verification (SHA-256 + GitHub SLSA Provenance)</div>
+        <pre class="mitchy-code-block p-4 text-xs overflow-x-auto"><code>sha256sum -c SHA256SUMS.txt --ignore-missing
 gh attestation verify ./mitchy-scan-* -R alexno10/mitchy</code></pre>
       </div>
     </section>
 
-    <section class="mitchy-card p-6 space-y-3">
-      <h2 class="text-lg font-semibold">Zero-PII Schema Guarantee (Strictly Enforced)</h2>
-      <p class="text-xs text-[var(--color-muted)]">
+    <section class="mitchy-panel p-6 space-y-3">
+      <h2 class="text-lg font-bold tracking-tight">Zero-PII Schema Guarantee (Strictly Enforced)</h2>
+      <p class="text-sm text-[var(--color-muted)]">
         Our API validates every scan against a strict Zod schema (<code>ScanPayloadSchema</code>)
         that rejects any extra fields. No hostname, username, MAC address, serial number, disk UUID,
         or raw IP address is ever collected or stored.
       </p>
-      <pre class="p-3 rounded-lg bg-[#050811] text-slate-100 text-xs overflow-x-auto border border-[var(--color-border)]"><code>{samplePayload}</code></pre>
+      <pre class="mitchy-code-block p-4 text-xs overflow-x-auto"><code>{samplePayload}</code></pre>
     </section>
   </article>
 </BaseLayout>

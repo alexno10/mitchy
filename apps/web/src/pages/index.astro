@@ -22,46 +22,43 @@ const popularPairs = catalog.models.slice(0, 6).flatMap((m) => {
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "WebApplication",
-  name: "mitchy — Local AI Model Compatibility Checker",
+  name: "mitchy: Local AI Model Compatibility Checker",
   url: "https://mitchy.qoderman.workers.dev/",
   applicationCategory: "UtilitiesApplication",
   operatingSystem: "Windows, macOS, Linux",
   description:
-    "Find out which latest open-weight AI models run smoothly on your PC or Mac, with estimated reply speed and one-click setup commands.",
+    "Find out which latest open-weight AI models run smoothly on your PC or Mac, with estimated reply speed and ready-to-run setup commands.",
 };
 ---
 
 <BaseLayout
-  title="mitchy — Find the Best Local AI Models for Your PC or Mac"
-  description="Simple, instant compatibility checker for the latest 2026 local AI models (Qwen 4, Gemma 4, DeepSeek V4, GPT-OSS, GLM 5.3, Llama 4). See what runs smoothly on your GPU or Apple Silicon Mac."
+  title="mitchy: Find the Best Local AI Models for Your PC or Mac"
+  description="Compatibility checker for 50 open-weight local AI models including Qwen 4, Gemma 4, DeepSeek V4, GPT-OSS, GLM 5.3, and Llama 4. Check memory fit and speed on your GPU or Apple Silicon Mac."
   canonicalPath="/"
   jsonLd={jsonLd}
 >
-  <section class="mb-8 sm:mb-10 space-y-4 max-w-3xl">
-    <div
-      class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-[var(--color-accent-soft)] text-[var(--color-accent)] border border-[var(--color-accent)]/20"
-    >
-      <span class="h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true"></span>
-      <span>{catalog.models.length} latest 2026 open models · Auto-synced with Hugging Face</span>
-    </div>
-
-    <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight leading-tight">
+  <section class="mb-8 sm:mb-10 space-y-3 max-w-3xl">
+    <h1 class="text-3xl sm:text-4xl font-bold tracking-tight leading-tight">
       Find the best local AI models for your computer
     </h1>
 
     <p class="text-base sm:text-lg text-[var(--color-muted)] leading-relaxed">
-      Pick your graphics card or Mac below to see which models run smoothly offline, how fast
-      they reply, and the exact command to start chatting privately.
+      Pick your graphics card or Mac to see which open models run smoothly offline, how fast they
+      reply, and the exact command to launch them.
+    </p>
+
+    <p class="text-xs sm:text-sm text-[var(--color-muted)] tabular-nums">
+      {catalog.models.length} open models tracked · {catalog.gpus.length + catalog.unified_systems.length} GPUs &amp; Macs · Auto-synced with Hugging Face
     </p>
   </section>
 
   <WorkbenchApp client:load initialCatalog={catalog} />
 
-  <section class="mt-14 space-y-4">
+  <section class="mt-16 pt-10 border-t border-[var(--color-border)] space-y-4">
     <div class="space-y-1">
-      <h2 class="text-lg font-bold tracking-tight">Popular 2026 Model Checks</h2>
+      <h2 class="text-lg font-bold tracking-tight">Popular Model &amp; Hardware Checks</h2>
       <p class="text-sm text-[var(--color-muted)]">
-        Quick compatibility reports for today&apos;s most downloaded open-weight models.
+        Direct compatibility reports for widely downloaded open-weight models.
       </p>
     </div>
 
@@ -71,7 +68,7 @@ const jsonLd = {
           <li>
             <a
               href={pair.href}
-              class="mitchy-card block px-4 py-3.5 font-medium hover:border-[var(--color-accent)] hover:text-[var(--color-accent)] transition-colors"
+              class="mitchy-panel flex items-center min-h-[44px] px-4 py-3 font-medium hover:border-[var(--color-accent)] transition-colors"
             >
               {pair.label}
             </a>
