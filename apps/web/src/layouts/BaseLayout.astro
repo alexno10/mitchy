@@ -1,10 +1,7 @@
 ---
+import "@fontsource-variable/instrument-sans";
 import "@fontsource/ibm-plex-mono/400.css";
 import "@fontsource/ibm-plex-mono/500.css";
-import "@fontsource/ibm-plex-sans/400.css";
-import "@fontsource/ibm-plex-sans/500.css";
-import "@fontsource/ibm-plex-sans/600.css";
-import "@fontsource/ibm-plex-sans/700.css";
 import "../styles/global.css";
 
 interface Props {
@@ -12,14 +9,16 @@ interface Props {
   description?: string;
   canonicalPath?: string;
   noindex?: boolean;
+  fullBleedTop?: boolean;
   jsonLd?: Record<string, unknown> | Array<Record<string, unknown>>;
 }
 
 const {
   title,
-  description = "Find out which local AI models run smoothly on your PC or Mac. Instant memory fit, speed estimates, and ready-to-run setup commands.",
+  description = "See which local AI models run smoothly on your PC or Mac. Check memory fit, reply speed, and copy the command to run offline.",
   canonicalPath,
   noindex = false,
+  fullBleedTop = false,
   jsonLd,
 } = Astro.props;
 
@@ -28,10 +27,10 @@ const canonicalUrl = canonicalPath ? `${siteUrl}${canonicalPath}` : undefined;
 const currentPath = Astro.url.pathname;
 
 const navLinks = [
-  { href: "/", label: "Check My PC", active: currentPath === "/" },
+  { href: "/", label: "Check my PC", active: currentPath === "/" },
   { href: "/models", label: "Models", active: currentPath.startsWith("/models") },
   { href: "/hardware", label: "Hardware", active: currentPath.startsWith("/hardware") },
-  { href: "/scanner", label: "Auto-Scan App", active: currentPath.startsWith("/scanner") },
+  { href: "/scanner", label: "Auto-scan app", active: currentPath.startsWith("/scanner") },
 ];
 ---
 
@@ -69,29 +68,29 @@ const navLinks = [
   <body class="min-h-dvh flex flex-col">
     <a
       href="#main-content"
-      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:min-h-[44px] focus:inline-flex focus:items-center focus:px-4 focus:py-2 focus:rounded-[var(--radius-control)] focus:bg-[var(--color-accent)] focus:text-[var(--color-accent-contrast)] focus:text-sm focus:font-semibold"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:min-h-[44px] focus:inline-flex focus:items-center focus:px-4 focus:py-2 focus:rounded-[var(--radius-control)] focus:bg-[var(--color-accent)] focus:text-[var(--color-accent-contrast)] focus:type-sm focus:font-semibold"
     >
       Skip to main content
     </a>
 
-    <header class="border-b border-[var(--color-border)] bg-[var(--color-surface)] sticky top-0 z-30">
-      <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+    <header id="site-header" class="site-header">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 h-[68px] flex items-center justify-between gap-6">
         <a
           href="/"
-          class="inline-flex items-center min-h-[44px] font-bold text-xl tracking-tight text-[var(--color-text)] hover:text-[var(--color-accent)] transition-colors"
+          class="inline-flex items-center min-h-[44px] text-[1.5rem] font-bold tracking-[-0.04em] text-[var(--color-text)] hover:text-[var(--color-accent)] transition-[color] duration-150"
         >
           mitchy
         </a>
 
-        <div class="flex items-center gap-1 sm:gap-2">
-          <nav aria-label="Primary navigation" class="hidden md:flex items-center gap-1 text-sm">
+        <div class="flex items-center gap-2 sm:gap-3">
+          <nav aria-label="Primary navigation" class="hidden md:flex items-center gap-1">
             {
               navLinks.map((item) => (
                 <a
                   href={item.href}
                   aria-current={item.active ? "page" : undefined}
                   class:list={[
-                    "inline-flex items-center min-h-[44px] px-3.5 transition-colors border-b-2",
+                    "inline-flex items-center min-h-[44px] px-3.5 type-sm transition-[color,border-color] duration-150 border-b-2",
                     item.active
                       ? "border-[var(--color-accent)] text-[var(--color-text)] font-semibold"
                       : "border-transparent text-[var(--color-muted)] hover:text-[var(--color-text)] font-medium",
@@ -108,7 +107,7 @@ const navLinks = [
             type="button"
             aria-label="Toggle light or dark appearance"
             aria-pressed="false"
-            class="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-[var(--radius-control)] border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)] hover:border-[var(--color-accent)] active:bg-[var(--color-surface-elevated)] transition-colors"
+            class="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-[var(--radius-control)] border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)] hover:border-[var(--color-accent)] active:bg-[var(--color-surface-subtle)] transition-[border-color,background-color] duration-150"
           >
             <svg
               id="theme-icon-sun"
@@ -148,7 +147,7 @@ const navLinks = [
             aria-label="Open navigation menu"
             aria-expanded="false"
             aria-controls="mobile-nav-drawer"
-            class="md:hidden min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-[var(--radius-control)] border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)] hover:border-[var(--color-accent)] active:bg-[var(--color-surface-elevated)] transition-colors"
+            class="md:hidden min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-[var(--radius-control)] border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)] hover:border-[var(--color-accent)] active:bg-[var(--color-surface-subtle)] transition-[border-color,background-color] duration-150"
           >
             <svg
               id="mobile-icon-open"
@@ -185,7 +184,7 @@ const navLinks = [
         id="mobile-nav-drawer"
         aria-label="Mobile navigation"
         hidden
-        class="md:hidden border-t border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3"
+        class="md:hidden border-t border-b border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3"
       >
         <div class="flex flex-col gap-1">
           {
@@ -194,10 +193,10 @@ const navLinks = [
                 href={item.href}
                 aria-current={item.active ? "page" : undefined}
                 class:list={[
-                  "flex items-center min-h-[44px] px-3 rounded-[var(--radius-control)] text-sm transition-colors",
+                  "flex items-center min-h-[44px] px-3 type-sm transition-[background-color,color] duration-150",
                   item.active
-                    ? "bg-[var(--color-surface-elevated)] text-[var(--color-text)] font-semibold border-l-2 border-[var(--color-accent)]"
-                    : "text-[var(--color-muted)] hover:bg-[var(--color-surface-elevated)] hover:text-[var(--color-text)] font-medium",
+                    ? "rounded-r-[var(--radius-control)] bg-[var(--color-accent-tint)] text-[var(--color-text)] font-semibold border-l-2 border-[var(--color-accent)]"
+                    : "rounded-[var(--radius-control)] text-[var(--color-muted)] hover:bg-[var(--color-surface-subtle)] hover:text-[var(--color-text)] font-medium",
                 ]}
               >
                 {item.label}
@@ -208,25 +207,31 @@ const navLinks = [
       </nav>
     </header>
 
-    <main id="main-content" class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10">
+    <main
+      id="main-content"
+      class:list={[
+        "flex-1 w-full",
+        fullBleedTop ? "" : "max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10",
+      ]}
+    >
       <slot />
     </main>
 
     <footer class="border-t border-[var(--color-border)] bg-[var(--color-surface)] mt-16">
-      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-sm text-[var(--color-muted)]">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 type-sm text-[var(--color-muted)]">
         <p>
           <strong class="text-[var(--color-text)]">mitchy</strong>: local AI compatibility checker,
           auto-synced with Hugging Face. Zero accounts, zero tracking.
         </p>
-        <div class="flex flex-wrap items-center gap-5">
-          <a href="/models" class="min-h-[44px] inline-flex items-center hover:text-[var(--color-text)] transition-colors">
-            All Models
+        <div class="flex flex-wrap items-center gap-6">
+          <a href="/models" class="min-h-[44px] inline-flex items-center hover:text-[var(--color-text)] transition-[color] duration-150">
+            All models
           </a>
-          <a href="/hardware" class="min-h-[44px] inline-flex items-center hover:text-[var(--color-text)] transition-colors">
+          <a href="/hardware" class="min-h-[44px] inline-flex items-center hover:text-[var(--color-text)] transition-[color] duration-150">
             GPUs &amp; Macs
           </a>
-          <a href="/scanner" class="min-h-[44px] inline-flex items-center hover:text-[var(--color-text)] transition-colors">
-            Auto-Scan App
+          <a href="/scanner" class="min-h-[44px] inline-flex items-center hover:text-[var(--color-text)] transition-[color] duration-150">
+            Auto-scan app
           </a>
         </div>
       </div>
@@ -235,6 +240,14 @@ const navLinks = [
     <script is:inline>
       (() => {
         const root = document.documentElement;
+        const header = document.getElementById("site-header");
+        const syncHeaderScroll = () => {
+          if (!header) return;
+          header.classList.toggle("is-scrolled", window.scrollY > 12);
+        };
+        syncHeaderScroll();
+        window.addEventListener("scroll", syncHeaderScroll, { passive: true });
+
         const themeBtn = document.getElementById("theme-toggle-btn");
         const sunIcon = document.getElementById("theme-icon-sun");
         const moonIcon = document.getElementById("theme-icon-moon");
@@ -279,6 +292,7 @@ const navLinks = [
         if (menuBtn && drawer) {
           const setMenuOpen = (open) => {
             drawer.hidden = !open;
+            if (header) header.classList.toggle("is-scrolled", open || window.scrollY > 12);
             menuBtn.setAttribute("aria-expanded", String(open));
             menuBtn.setAttribute("aria-label", open ? "Close navigation menu" : "Open navigation menu");
             if (openIcon) openIcon.classList.toggle("hidden", open);

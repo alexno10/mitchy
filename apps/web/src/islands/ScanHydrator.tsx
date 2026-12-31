@@ -42,15 +42,15 @@ export default function ScanHydrator({
   }, [token, matchedHardware, defaultModelSlug]);
 
   return (
-    <div className="mitchy-tag verdict-great p-5 space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="workbench-sheet p-6 space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="space-y-1">
-          <h2 className="text-base font-bold">
-            {status === "done" ? "Hardware Scan Imported to Browser" : "Importing Hardware Scan..."}
+          <h2 className="type-heading status-text-great">
+            {status === "done" ? "Hardware Scan Imported to Browser" : "Importing hardware scan..."}
           </h2>
-          <p className="text-xs opacity-90">
-            Saved <strong>{matchedHardware.label}</strong> into your browser&apos;s{" "}
-            <code>localStorage</code> and stripped the single-use URL token.
+          <p className="type-sm text-[var(--color-muted)]">
+            Saved <strong className="text-[var(--color-text)]">{matchedHardware.label}</strong> into
+            your browser&apos;s <code>localStorage</code> and stripped the single-use URL token.
             {deletedRemote
               ? " Temporary server scan record purged."
               : " Server record auto-expires within 15 minutes."}
@@ -59,9 +59,9 @@ export default function ScanHydrator({
 
         <a
           href="/"
-          className="inline-flex items-center min-h-[44px] px-4 py-2 rounded-[var(--radius-control)] bg-[var(--color-accent)] text-[var(--color-accent-contrast)] text-xs font-semibold hover:bg-[var(--color-accent-hover)] transition-colors"
+          className="inline-flex items-center min-h-[44px] px-4 py-2 rounded-[var(--radius-control)] bg-[var(--color-accent)] text-[var(--color-accent-contrast)] type-sm font-semibold hover:bg-[var(--color-accent-hover)] transition-[background-color] duration-150"
         >
-          Open Compatibility Checker
+          Open compatibility checker
         </a>
       </div>
     </div>

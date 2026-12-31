@@ -14,29 +14,29 @@ const models = [...catalog.models].sort((a, b) => a.popularity_rank - b.populari
   description={`Explore memory requirements, download sizes, and hardware compatibility for ${models.length} open-weight models including Qwen 4, Gemma 4, DeepSeek V4, GPT-OSS, GLM 5.3, and Llama 4.`}
   canonicalPath="/models"
 >
-  <section class="space-y-6">
-    <div class="space-y-2 max-w-3xl">
-      <h1 class="text-2xl sm:text-4xl font-bold tracking-tight">Local AI Model Directory</h1>
-      <p class="text-sm sm:text-base text-[var(--color-muted)]">
+  <section class="space-y-8">
+    <header class="space-y-2.5 max-w-3xl">
+      <h1 class="type-display">Local AI model directory</h1>
+      <p class="type-body text-[var(--color-muted)] max-w-[65ch]">
         {models.length} verified open-weight models auto-synced with Hugging Face weights and
         download counts. Pick any model to test it on your PC or Mac.
       </p>
-    </div>
+    </header>
 
-    <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="models-dir-heading">
-      <h2 id="models-dir-heading" class="sr-only">Tracked Open-Weight AI Models</h2>
+    <section class="table-wrapper" tabindex="0" aria-labelledby="models-dir-heading">
+      <h2 id="models-dir-heading" class="sr-only">Tracked open-weight AI models</h2>
       <table
         class="responsive-table"
-        style="--label-2: 'Category'; --label-3: 'Size'; --label-4: 'Recommended Size'; --label-5: 'Max Chat Length'; --label-6: '30d Downloads';"
+        style="--label-2: 'Category'; --label-3: 'Size'; --label-4: 'Recommended size'; --label-5: 'Max chat length'; --label-6: '30d downloads';"
       >
         <thead>
           <tr>
             <th scope="col">Model</th>
             <th scope="col">Category</th>
             <th scope="col">Size</th>
-            <th scope="col">Recommended Size</th>
-            <th scope="col">Max Chat Length</th>
-            <th scope="col">30d Downloads</th>
+            <th scope="col">Recommended size</th>
+            <th scope="col">Max chat length</th>
+            <th scope="col">30d downloads</th>
           </tr>
         </thead>
         <tbody>
@@ -45,54 +45,46 @@ const models = [...catalog.models].sort((a, b) => a.popularity_rank - b.populari
               const rec = m.variants.find((v) => v.is_recommended) ?? m.variants[0];
               const info = modelCategoryInfo(m);
               return (
-                <tr class="hover:bg-[var(--color-surface-elevated)]/60">
+                <tr class="hover:bg-[var(--color-surface-subtle)]/50 transition-[background-color] duration-150">
                   <th scope="row">
                     <a
                       href={`/models/${m.slug}`}
-                      class="hover:text-[var(--color-accent)] underline decoration-[var(--color-border)] font-semibold"
+                      class="hover:text-[var(--color-accent)] underline decoration-[var(--color-border)] font-semibold transition-[color] duration-150"
                     >
                       {m.name}
                     </a>
-                    <div class="text-xs font-normal text-[var(--color-muted)]">
+                    <div class="type-sm font-normal text-[var(--color-muted)]">
                       {m.organization} · {m.license}
                     </div>
                   </th>
-                  <td>
-                    <span class="mitchy-tag px-2 py-0.5 text-xs font-medium bg-[var(--color-surface-elevated)] text-[var(--color-muted)]">
-                      {info.category}
-                    </span>
-                  </td>
+                  <td class="type-sm text-[var(--color-muted)]">{info.category}</td>
                   <td class="tabular-nums">
                     {m.total_params_b}B
                     {m.architecture_type === "moe" && (
-                      <span class="text-xs text-[var(--color-muted)]">
+                      <span class="type-sm text-[var(--color-muted)]">
                         {" "}
                         ({m.active_params_b}B active)
                       </span>
                     )}
                   </td>
-                  <td class="tabular-nums font-mono text-xs sm:text-sm">
+                  <td class="tabular-nums">
                     {rec ? (
                       <>
                         <strong>{formatBytes(rec.file_size_bytes)}</strong>{" "}
-                        <span class="text-xs text-[var(--color-muted)]">({rec.quant_label})</span>
+                        <span class="type-sm text-[var(--color-muted)]">({rec.quant_label})</span>
                       </>
                     ) : (
                       <span>~Q4_K_M</span>
                     )}
                   </td>
-                  <td class="tabular-nums font-mono text-xs sm:text-sm">
-                    {m.max_context_length.toLocaleString()}
-                  </td>
-                  <td class="tabular-nums font-mono text-xs sm:text-sm">
-                    {m.hf_downloads_30d.toLocaleString()}
-                  </td>
+                  <td class="tabular-nums">{m.max_context_length.toLocaleString()}</td>
+                  <td class="tabular-nums">{m.hf_downloads_30d.toLocaleString()}</td>
                 </tr>
               );
             })
           }
         </tbody>
       </table>
-    </div>
+    </section>
   </section>
 </BaseLayout>

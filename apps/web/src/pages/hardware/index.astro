@@ -15,19 +15,18 @@ const cpus = [...catalog.cpus].sort((a, b) => a.popularity_rank - b.popularity_r
   description={`Compare VRAM, memory bandwidth, and FP16 compute across ${gpus.length} GPUs, ${unified.length} Apple Silicon and Unified Memory systems, and ${cpus.length} host CPUs.`}
   canonicalPath="/hardware"
 >
-  <div class="space-y-10">
-    <header class="space-y-2 max-w-3xl">
-      <h1 class="text-2xl sm:text-4xl font-bold tracking-tight">Local AI Hardware Directory</h1>
-      <p class="text-sm sm:text-base text-[var(--color-muted)]">
-        Pick any GPU or Unified Memory system to inspect compatible models, reply speeds, and
+  <div class="space-y-12">
+    <header class="space-y-2.5 max-w-3xl">
+      <h1 class="type-display">Local AI hardware directory</h1>
+      <p class="type-body text-[var(--color-muted)] max-w-[65ch]">
+        Pick any GPU or unified memory system to inspect compatible models, reply speeds, and
         memory budgets.
       </p>
     </header>
 
-    <section class="space-y-3">
-      <h2 class="text-lg font-bold tracking-tight">Discrete GPUs ({gpus.length})</h2>
-      <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="gpu-dir-heading">
-        <h3 id="gpu-dir-heading" class="sr-only">Discrete GPUs</h3>
+    <section class="space-y-4">
+      <h2 id="gpu-dir-heading" class="type-heading">Discrete GPUs ({gpus.length})</h2>
+      <section class="table-wrapper" tabindex="0" aria-labelledby="gpu-dir-heading">
         <table
           class="responsive-table"
           style="--label-2: 'Vendor'; --label-3: 'VRAM'; --label-4: 'Bandwidth'; --label-5: 'FP16 TFLOPS'; --label-6: 'Backend';"
@@ -45,94 +44,88 @@ const cpus = [...catalog.cpus].sort((a, b) => a.popularity_rank - b.popularity_r
           <tbody>
             {
               gpus.map((g) => (
-                <tr class="hover:bg-[var(--color-surface-elevated)]/60">
+                <tr class="hover:bg-[var(--color-surface-subtle)]/50 transition-[background-color] duration-150">
                   <th scope="row">
                     <a
                       href={`/hardware/${g.slug}`}
-                      class="hover:text-[var(--color-accent)] underline decoration-[var(--color-border)]"
+                      class="hover:text-[var(--color-accent)] underline decoration-[var(--color-border)] transition-[color] duration-150"
                     >
                       {g.name}
                     </a>
-                    <div class="text-xs font-normal text-[var(--color-muted)]">
+                    <div class="type-sm font-normal text-[var(--color-muted)]">
                       {g.architecture}
                     </div>
                   </th>
                   <td>{g.vendor.toUpperCase()}</td>
-                  <td class="tabular-nums font-mono text-xs sm:text-sm">{g.vram_gb} GB</td>
-                  <td class="tabular-nums font-mono text-xs sm:text-sm">
-                    {g.memory_bandwidth_gbps} GB/s
-                  </td>
-                  <td class="tabular-nums font-mono text-xs sm:text-sm">{g.fp16_tflops}</td>
+                  <td class="tabular-nums">{g.vram_gb} GB</td>
+                  <td class="tabular-nums">{g.memory_bandwidth_gbps} GB/s</td>
+                  <td class="tabular-nums">{g.fp16_tflops}</td>
                   <td>{g.primary_backend.toUpperCase()}</td>
                 </tr>
               ))
             }
           </tbody>
         </table>
-      </div>
+      </section>
     </section>
 
-    <section class="space-y-3">
-      <h2 class="text-lg font-bold tracking-tight">
-        Unified Memory Systems: Apple Silicon, AMD Strix Halo, NVIDIA DGX Spark ({unified.length})
+    <section class="space-y-4">
+      <h2 id="unified-dir-heading" class="type-heading">
+        Unified memory systems: Apple Silicon, AMD Strix Halo, NVIDIA DGX Spark ({unified.length})
       </h2>
-      <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="unified-dir-heading">
-        <h3 id="unified-dir-heading" class="sr-only">Unified Memory Systems</h3>
+      <section class="table-wrapper" tabindex="0" aria-labelledby="unified-dir-heading">
         <table
           class="responsive-table"
-          style="--label-2: 'Vendor'; --label-3: 'Total Memory'; --label-4: 'Bandwidth'; --label-5: 'GPU Cores'; --label-6: 'FP16 TFLOPS';"
+          style="--label-2: 'Vendor'; --label-3: 'Total memory'; --label-4: 'Bandwidth'; --label-5: 'GPU cores'; --label-6: 'FP16 TFLOPS';"
         >
           <thead>
             <tr>
               <th scope="col">System</th>
               <th scope="col">Vendor</th>
-              <th scope="col">Total Memory</th>
+              <th scope="col">Total memory</th>
               <th scope="col">Bandwidth</th>
-              <th scope="col">GPU Cores</th>
+              <th scope="col">GPU cores</th>
               <th scope="col">FP16 TFLOPS</th>
             </tr>
           </thead>
           <tbody>
             {
               unified.map((u) => (
-                <tr class="hover:bg-[var(--color-surface-elevated)]/60">
+                <tr class="hover:bg-[var(--color-surface-subtle)]/50 transition-[background-color] duration-150">
                   <th scope="row">
                     <a
                       href={`/hardware/${u.slug}`}
-                      class="hover:text-[var(--color-accent)] underline decoration-[var(--color-border)]"
+                      class="hover:text-[var(--color-accent)] underline decoration-[var(--color-border)] transition-[color] duration-150"
                     >
                       {u.chip_name} ({u.tier_label})
                     </a>
                   </th>
                   <td>{u.vendor.toUpperCase()}</td>
-                  <td class="tabular-nums font-mono text-xs sm:text-sm">{u.total_memory_gb} GB</td>
-                  <td class="tabular-nums font-mono text-xs sm:text-sm">
-                    {u.memory_bandwidth_gbps} GB/s
-                  </td>
-                  <td class="tabular-nums font-mono text-xs sm:text-sm">{u.gpu_cores}</td>
-                  <td class="tabular-nums font-mono text-xs sm:text-sm">{u.fp16_tflops}</td>
+                  <td class="tabular-nums">{u.total_memory_gb} GB</td>
+                  <td class="tabular-nums">{u.memory_bandwidth_gbps} GB/s</td>
+                  <td class="tabular-nums">{u.gpu_cores}</td>
+                  <td class="tabular-nums">{u.fp16_tflops}</td>
                 </tr>
               ))
             }
           </tbody>
         </table>
-      </div>
+      </section>
     </section>
 
-    <section class="space-y-3">
-      <h2 class="text-lg font-bold tracking-tight">Host &amp; Server CPUs ({cpus.length})</h2>
-      <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="cpu-dir-heading">
-        <h3 id="cpu-dir-heading" class="sr-only">CPUs</h3>
+    <section class="space-y-4">
+      <h2 id="cpu-dir-heading" class="type-heading">Host and server CPUs ({cpus.length})</h2>
+      <section class="table-wrapper" tabindex="0" aria-labelledby="cpu-dir-heading">
         <table
           class="responsive-table"
-          style="--label-2: 'Vendor'; --label-3: 'Cores / Threads'; --label-4: 'RAM Bandwidth'; --label-5: 'SIMD'; --label-6: 'RAM Type';"
+          style="--label-2: 'Vendor'; --label-3: 'Cores / threads'; --label-4: 'RAM bandwidth'; --label-5: 'SIMD'; --label-6: 'RAM type';"
         >
           <thead>
             <tr>
               <th scope="col">CPU</th>
               <th scope="col">Vendor</th>
-              <th scope="col">Cores / Threads</th>
-              <th scope="col">Est. RAM Bandwidth</th>
+              <th scope="col">Cores / threads</th>
+              <th scope="col">Est. RAM bandwidth</th>
               <th scope="col">SIMD ISA</th>
               <th scope="col">Memory</th>
             </tr>
@@ -143,12 +136,10 @@ const cpus = [...catalog.cpus].sort((a, b) => a.popularity_rank - b.popularity_r
                 <tr>
                   <th scope="row">{c.name}</th>
                   <td>{c.vendor.toUpperCase()}</td>
-                  <td class="tabular-nums font-mono text-xs sm:text-sm">
+                  <td class="tabular-nums">
                     {c.physical_cores}C / {c.logical_threads}T
                   </td>
-                  <td class="tabular-nums font-mono text-xs sm:text-sm">
-                    {c.default_ram_bandwidth_gbps} GB/s
-                  </td>
+                  <td class="tabular-nums">{c.default_ram_bandwidth_gbps} GB/s</td>
                   <td>{c.simd_level.toUpperCase()}</td>
                   <td>
                     {c.memory_channels}-ch {c.ram_type}
@@ -158,7 +149,7 @@ const cpus = [...catalog.cpus].sort((a, b) => a.popularity_rank - b.popularity_r
             }
           </tbody>
         </table>
-      </div>
+      </section>
     </section>
   </div>
 </BaseLayout>

@@ -30,7 +30,7 @@ const profile = gpu
 
 const hwTitle = gpu ? gpu.name : `${unified!.chip_name} (${unified!.tier_label})`;
 const specsLine = gpu
-  ? `${gpu.vram_gb} GB VRAM · ${gpu.memory_bandwidth_gbps} GB/s bandwidth · ${gpu.fp16_tflops} FP16 TFLOPS · ${gpu.primary_backend.toUpperCase()} (assumed 64 GB System RAM for hybrid spillover)`
+  ? `${gpu.vram_gb} GB VRAM · ${gpu.memory_bandwidth_gbps} GB/s bandwidth · ${gpu.fp16_tflops} FP16 TFLOPS · ${gpu.primary_backend.toUpperCase()} (assumed 64 GB system RAM for hybrid spillover)`
   : `${unified!.total_memory_gb} GB Unified Memory · ${unified!.memory_bandwidth_gbps} GB/s bandwidth · ${unified!.gpu_cores} GPU cores`;
 
 const models = [...catalog.models].sort((a, b) => a.popularity_rank - b.popularity_rank);
@@ -67,13 +67,19 @@ const featuredParams = normalizeRuntimeParams({
   description={`See which local AI models run on ${hwTitle} (${specsLine}), with estimated tokens/sec and launch commands.`}
   canonicalPath={`/hardware/${hwSlug}`}
 >
-  <article class="space-y-10">
-    <header class="space-y-2">
-      <div class="text-xs text-[var(--color-muted)]">
-        <a href="/hardware" class="hover:underline">Hardware</a> / {profile.mode.replace("_", " ")}
+  <article class="space-y-12">
+    <header class="space-y-3">
+      <h1 class="type-display">Best local AI models for {hwTitle}</h1>
+      <p class="type-body text-[var(--color-muted)] max-w-[65ch]">{specsLine}</p>
+      <div class="type-sm text-[var(--color-muted)]">
+        <a
+          href="/hardware"
+          class="hover:text-[var(--color-text)] underline decoration-[var(--color-border)]"
+        >
+          All hardware
+        </a>{" "}
+        · {profile.mode.replace("_", " ")}
       </div>
-      <h1 class="text-2xl sm:text-4xl font-bold tracking-tight">Best Local AI Models for {hwTitle}</h1>
-      <p class="text-sm text-[var(--color-muted)]">{specsLine}</p>
     </header>
 
     <InteractiveTuner
@@ -83,22 +89,21 @@ const featuredParams = normalizeRuntimeParams({
       initialParams={featuredParams}
     />
 
-    <section class="space-y-3">
-      <h2 class="text-lg font-bold tracking-tight">All {rows.length} Models on {hwTitle}</h2>
-      <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="hw-models-heading">
-        <h3 id="hw-models-heading" class="sr-only">Model Compatibility on {hwTitle}</h3>
+    <section class="space-y-4">
+      <h2 id="hw-models-heading" class="type-heading">All {rows.length} models on {hwTitle}</h2>
+      <section class="table-wrapper" tabindex="0" aria-labelledby="hw-models-heading">
         <table
           class="responsive-table"
-          style="--label-2: 'Params / Arch'; --label-3: 'Quant & Memory'; --label-4: 'Verdict'; --label-5: 'Est. Speed'; --label-6: 'Detailed Page';"
+          style="--label-2: 'Params / arch'; --label-3: 'Quant and memory'; --label-4: 'Verdict'; --label-5: 'Estimated speed'; --label-6: 'Detailed page';"
         >
           <thead>
             <tr>
               <th scope="col">Model</th>
-              <th scope="col">Params / Arch</th>
-              <th scope="col">Quant &amp; Memory</th>
+              <th scope="col">Params / arch</th>
+              <th scope="col">Quant and memory</th>
               <th scope="col">Verdict</th>
-              <th scope="col">Est. Speed</th>
-              <th scope="col">Full Analysis</th>
+              <th scope="col">Estimated speed</th>
+              <th scope="col">Full analysis</th>
             </tr>
           </thead>
           <tbody>
@@ -106,30 +111,32 @@ const featuredParams = normalizeRuntimeParams({
               rows.map(({ model, quant, evalResult }) => {
                 const vMeta = verdictMeta(evalResult.verdict);
                 return (
-                  <tr class="hover:bg-[var(--color-surface-elevated)]/60">
+                  <tr class="hover:bg-[var(--color-surface-subtle)]/50 transition-[background-color] duration-150">
                     <th scope="row">
                       <a
                         href={`/models/${model.slug}`}
-                        class="hover:text-[var(--color-accent)] font-semibold"
+                        class="hover:text-[var(--color-accent)] font-semibold transition-[color] duration-150"
                       >
                         {model.name}
                       </a>
-                      <div class="text-xs font-normal text-[var(--color-muted)]">
+                      <div class="type-sm font-normal text-[var(--color-muted)]">
                         {model.organization}
                       </div>
                     </th>
                     <td class="tabular-nums">
                       {model.total_params_b}B {model.architecture_type.toUpperCase()}
                     </td>
-                    <td class="tabular-nums font-mono text-xs sm:text-sm">
+                    <td class="tabular-nums">
                       <code>{quant}</code> · {formatBytes(evalResult.memory.total_required_bytes)}
                     </td>
                     <td>
-                      <span class={`mitchy-tag inline-flex px-2 py-0.5 text-xs font-semibold ${vMeta.badgeClass}`}>
+                      <span
+                        class={`inline-flex px-2 py-0.5 rounded-[4px] type-sm font-semibold ${vMeta.tableCellClass}`}
+                      >
                         {vMeta.label}
                       </span>
                     </td>
-                    <td class="tabular-nums font-mono">
+                    <td class="tabular-nums">
                       <span class={`font-semibold ${speedTierClass(evalResult.speed_tier)}`}>
                         {evalResult.throughput.decode_short_ctx.tok_per_sec.toFixed(1)} tok/s
                       </span>
@@ -137,7 +144,7 @@ const featuredParams = normalizeRuntimeParams({
                     <td>
                       <a
                         href={`/can-${hwSlug}-run-${model.slug}`}
-                        class="text-xs font-medium text-[var(--color-text)] underline decoration-[var(--color-border)] hover:decoration-[var(--color-accent)]"
+                        class="type-sm font-medium text-[var(--color-text)] underline decoration-[var(--color-border)] hover:decoration-[var(--color-accent)]"
                       >
                         Full report
                       </a>
@@ -148,7 +155,7 @@ const featuredParams = normalizeRuntimeParams({
             }
           </tbody>
         </table>
-      </div>
+      </section>
     </section>
   </article>
 </BaseLayout>

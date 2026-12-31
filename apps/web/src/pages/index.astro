@@ -35,40 +35,38 @@ const jsonLd = {
   title="mitchy: Find the Best Local AI Models for Your PC or Mac"
   description="Compatibility checker for 50 open-weight local AI models including Qwen 4, Gemma 4, DeepSeek V4, GPT-OSS, GLM 5.3, and Llama 4. Check memory fit and speed on your GPU or Apple Silicon Mac."
   canonicalPath="/"
+  fullBleedTop={true}
   jsonLd={jsonLd}
 >
-  <section class="mb-8 sm:mb-10 space-y-3 max-w-3xl">
-    <h1 class="text-3xl sm:text-4xl font-bold tracking-tight leading-tight">
-      Find the best local AI models for your computer
-    </h1>
+  <div class="opening-band">
+    <section class="max-w-6xl mx-auto px-4 sm:px-6 pb-5 space-y-2">
+      <h1 class="type-display max-w-4xl">Find the best local AI models for your computer</h1>
+      <p class="type-body text-[var(--color-muted)] max-w-[60ch]">
+        Pick your graphics card or Mac to check memory fit, reply speed, and the launch command
+        offline.
+      </p>
+    </section>
 
-    <p class="text-base sm:text-lg text-[var(--color-muted)] leading-relaxed">
-      Pick your graphics card or Mac to see which open models run smoothly offline, how fast they
-      reply, and the exact command to launch them.
-    </p>
+    <WorkbenchApp client:load initialCatalog={catalog} />
+  </div>
 
-    <p class="text-xs sm:text-sm text-[var(--color-muted)] tabular-nums">
-      {catalog.models.length} open models tracked · {catalog.gpus.length + catalog.unified_systems.length} GPUs &amp; Macs · Auto-synced with Hugging Face
-    </p>
-  </section>
-
-  <WorkbenchApp client:load initialCatalog={catalog} />
-
-  <section class="mt-16 pt-10 border-t border-[var(--color-border)] space-y-4">
+  <section class="max-w-6xl mx-auto px-4 sm:px-6 pb-12 pt-4 space-y-4">
     <div class="space-y-1">
-      <h2 class="text-lg font-bold tracking-tight">Popular Model &amp; Hardware Checks</h2>
-      <p class="text-sm text-[var(--color-muted)]">
+      <h2 class="type-heading">Popular model and hardware checks</h2>
+      <p class="type-body text-[var(--color-muted)] max-w-[65ch]">
         Direct compatibility reports for widely downloaded open-weight models.
       </p>
     </div>
 
-    <ul class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-sm">
+    <ul
+      class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 border-y border-[var(--color-border)] divide-y sm:divide-y-0"
+    >
       {
         popularPairs.slice(0, 9).map((pair) => (
-          <li>
+          <li class="sm:border-b sm:border-[var(--color-border)] sm:[&:nth-last-child(-n+2)]:border-b-0 lg:[&:nth-last-child(-n+3)]:border-b-0">
             <a
               href={pair.href}
-              class="mitchy-panel flex items-center min-h-[44px] px-4 py-3 font-medium hover:border-[var(--color-accent)] transition-colors"
+              class="flex items-center min-h-[44px] py-3 type-body font-medium text-[var(--color-text)] hover:text-[var(--color-accent)] transition-[color] duration-150"
             >
               {pair.label}
             </a>

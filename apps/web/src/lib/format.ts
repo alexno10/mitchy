@@ -31,7 +31,8 @@ export function formatBytes(bytes: number): string {
 export function verdictMeta(verdict: VerdictCode): {
   label: string;
   technicalLabel: string;
-  badgeClass: string;
+  textClass: string;
+  tableCellClass: string;
   barClass: string;
   summary: string;
 } {
@@ -39,25 +40,28 @@ export function verdictMeta(verdict: VerdictCode): {
     case "FULL_GPU_OPTIMAL":
       return {
         label: "Runs Great",
-        technicalLabel: "Full GPU Optimal",
-        badgeClass: "verdict-great",
-        barClass: "bg-[var(--verdict-great-fg)]",
+        technicalLabel: "Full GPU optimal",
+        textClass: "status-text-great",
+        tableCellClass: "status-cell-great",
+        barClass: "bg-[var(--status-great-fg)]",
         summary: "Fits completely in fast graphics or unified memory for responsive answers.",
       };
     case "HYBRID_USABLE":
       return {
         label: "Runs Slower",
-        technicalLabel: "Hybrid CPU+GPU",
-        badgeClass: "verdict-slower",
-        barClass: "bg-[var(--verdict-slower-fg)]",
+        technicalLabel: "Hybrid CPU + GPU",
+        textClass: "status-text-slower",
+        tableCellClass: "status-cell-slower",
+        barClass: "bg-[var(--status-slower-fg)]",
         summary: "Too large for GPU memory alone. Spills into system RAM so replies take longer.",
       };
     case "INCOMPATIBLE_OOM":
       return {
         label: "Too Big",
-        technicalLabel: "Incompatible / OOM",
-        badgeClass: "verdict-big",
-        barClass: "bg-[var(--verdict-big-fg)]",
+        technicalLabel: "Exceeds memory",
+        textClass: "status-text-big",
+        tableCellClass: "status-cell-big",
+        barClass: "bg-[var(--status-big-fg)]",
         summary:
           "Needs more memory than this computer has. Try a smaller model or lower quality setting.",
       };
@@ -77,14 +81,14 @@ export function speedTierClass(tier: SpeedTier): string {
   switch (tier) {
     case "Blazing":
     case "Fast":
-      return "speed-great";
+      return "status-text-great";
     case "Smooth":
-      return "speed-neutral";
+      return "text-[var(--color-text)]";
     case "Readable":
     case "Sluggish":
-      return "speed-slower";
+      return "status-text-slower";
     case "Impractical":
-      return "speed-big";
+      return "status-text-big";
   }
 }
 
@@ -95,15 +99,15 @@ export function modelCategoryInfo(model: CatalogModelEntry): {
   const s = `${model.slug} ${model.name}`.toLowerCase();
   const isCoding = s.includes("coder") || s.includes("devstral");
 
-  let category = "All-Rounder";
+  let category = "All-rounder";
   if (isCoding) {
     category = "Coding";
   } else if (s.includes("r1") || s.includes("v4") || s.includes("gpt-oss") || s.includes("glm-5")) {
     category = "Reasoning";
   } else if (model.total_params_b <= 5.5) {
-    category = "Ultra-Light";
+    category = "Ultra-light";
   } else if (model.total_params_b <= 15.5) {
-    category = "Everyday Chat";
+    category = "Everyday chat";
   } else if (model.total_params_b >= 100) {
     category = "Frontier";
   }
@@ -113,27 +117,27 @@ export function modelCategoryInfo(model: CatalogModelEntry): {
 
 export const SUB_BADGE_INFO: Record<SubBadge, { label: string; tip: string }> = {
   TIGHT_HEADROOM: {
-    label: "Close to Memory Limit",
+    label: "Close to memory limit",
     tip: "Uses over 92% of available GPU memory. Close heavy apps like games or extra browser tabs.",
   },
   SLOW_BANDWIDTH: {
-    label: "Uses System RAM",
+    label: "Uses system RAM",
     tip: "Running parts of the model on regular RAM reduces reply speed compared to pure GPU memory.",
   },
   MACOS_SYSCTL_NEEDED: {
-    label: "Mac Memory Unlock Needed",
-    tip: "Exceeds macOS's default GPU memory cap (~75%); one Terminal command raises the limit.",
+    label: "Mac memory unlock needed",
+    tip: "Exceeds macOS default GPU memory cap (~75%); one Terminal command raises the limit.",
   },
   IMPRACTICALLY_SLOW: {
-    label: "Very Slow (<1.5 tok/s)",
+    label: "Very slow (<1.5 tok/s)",
     tip: "Replies will generate slower than normal reading speed.",
   },
   LOW_AVAILABLE_RAM: {
-    label: "Tight System RAM",
+    label: "Tight system RAM",
     tip: "Close background apps to leave enough free RAM.",
   },
   KV_REPLICATION_WARN: {
-    label: "High Chat Memory",
+    label: "High chat memory",
     tip: "Very long chats use significantly more memory; shorten context length if needed.",
   },
 };
@@ -234,10 +238,10 @@ export function pickDefaultGpu(gpus: Gpu[]): Gpu | undefined {
 
 export function pickDefaultModel(models: CatalogModelEntry[]): CatalogModelEntry | undefined {
   return (
+    models.find((m) => m.slug === "qwen3-14b") ??
+    models.find((m) => m.slug === "gpt-oss-20b") ??
     models.find((m) => m.slug === "qwen3.8-27b") ??
     models.find((m) => m.slug === "gemma-4-26b-a4b") ??
-    models.find((m) => m.slug === "qwen4-35b-a3b") ??
-    models.find((m) => m.slug === "gpt-oss-20b") ??
     models[0]
   );
 }

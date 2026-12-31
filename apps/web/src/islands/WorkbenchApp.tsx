@@ -96,18 +96,20 @@ export default function WorkbenchApp({ initialCatalog }: WorkbenchAppProps) {
 
   if (!activeModel) {
     return (
-      <div className="mitchy-panel p-8 text-center space-y-3">
-        <p className="text-base font-semibold">No models loaded yet</p>
-        <p className="text-sm text-[var(--color-muted)]">
-          Retry loading the model catalog from the server.
-        </p>
-        <button
-          type="button"
-          onClick={() => void refreshLiveCatalog()}
-          className="min-h-[44px] px-4 py-2 rounded-[var(--radius-control)] bg-[var(--color-accent)] text-[var(--color-accent-contrast)] text-sm font-semibold"
-        >
-          Retry
-        </button>
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 pb-10">
+        <div className="workbench-sheet p-8 text-center space-y-3">
+          <p className="type-body font-semibold">No models loaded yet</p>
+          <p className="type-body text-[var(--color-muted)]">
+            Retry loading the model catalog from the server.
+          </p>
+          <button
+            type="button"
+            onClick={() => void refreshLiveCatalog()}
+            className="min-h-[44px] px-4 py-2 rounded-[var(--radius-control)] bg-[var(--color-accent)] text-[var(--color-accent-contrast)] type-sm font-semibold"
+          >
+            Retry
+          </button>
+        </div>
       </div>
     );
   }
@@ -124,68 +126,56 @@ export default function WorkbenchApp({ initialCatalog }: WorkbenchAppProps) {
 
   return (
     <div>
-      {syncState === "error" && (
-        <div
-          role="status"
-          className="mb-5 px-4 py-3 mitchy-tag verdict-slower text-xs sm:text-sm flex flex-wrap items-center justify-between gap-2"
-        >
-          <span>Showing bundled catalog snapshot. Live refresh could not reach the server.</span>
-          <button
-            type="button"
-            onClick={() => void refreshLiveCatalog()}
-            className="min-h-[44px] px-3 font-semibold underline"
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 pb-12">
+        {syncState === "error" && (
+          <div
+            role="status"
+            className="mb-4 px-4 py-3 rounded-[var(--radius-control)] status-cell-slower type-sm flex flex-wrap items-center justify-between gap-2"
           >
-            Retry refresh
-          </button>
-        </div>
-      )}
-
-      <div className="space-y-6">
-        <HardwareSelector
-          catalog={catalog}
-          profile={profile}
-          onSelectProfile={setProfile}
-          shareUrl={shareUrl}
-        />
-
-        <div id="tuner-anchor" className="space-y-3 scroll-mt-20">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <h2 className="text-lg sm:text-xl font-bold tracking-tight">Compatibility Result</h2>
-
-            <label className="flex items-center gap-2.5 text-sm min-w-0 w-full sm:w-auto">
-              <span className="text-[var(--color-muted)] font-medium shrink-0">Model:</span>
-              <select
-                aria-label="Choose AI model"
-                value={activeModel.slug}
-                onChange={(e) => setModelSlug(e.target.value)}
-                className="min-h-[44px] min-w-0 flex-1 sm:flex-initial px-3.5 py-2 text-sm rounded-[var(--radius-control)] border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)] max-w-full"
-              >
-                {catalog.models.map((m) => (
-                  <option key={m.id} value={m.slug}>
-                    {m.name} ({m.total_params_b}B)
-                  </option>
-                ))}
-              </select>
-            </label>
+            <span>Showing bundled catalog snapshot. Live refresh could not reach the server.</span>
+            <button
+              type="button"
+              onClick={() => void refreshLiveCatalog()}
+              className="min-h-[44px] px-3 font-semibold underline"
+            >
+              Retry refresh
+            </button>
           </div>
+        )}
 
-          <InteractiveTuner
+        <div className="workbench-sheet overflow-hidden">
+          <HardwareSelector
+            catalog={catalog}
             profile={profile}
-            model={activeModel}
-            params={params}
-            onParamsChange={setParams}
+            onSelectProfile={setProfile}
+            shareUrl={shareUrl}
+            embedded={true}
           />
+
+          <div id="tuner-anchor" className="scroll-mt-20">
+            <InteractiveTuner
+              profile={profile}
+              model={activeModel}
+              params={params}
+              onParamsChange={setParams}
+              embedded={true}
+              models={catalog.models}
+              onSelectModel={setModelSlug}
+            />
+          </div>
         </div>
       </div>
 
-      <div className="mt-14 pt-10 border-t border-[var(--color-border)]">
-        <ModelExplorer
-          models={catalog.models}
-          profile={profile}
-          params={params}
-          selectedModelSlug={activeModel.slug}
-          onSelectModel={handlePickModel}
-        />
+      <div className="border-t border-[var(--color-border)] bg-[var(--color-bg)]">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12">
+          <ModelExplorer
+            models={catalog.models}
+            profile={profile}
+            params={params}
+            selectedModelSlug={activeModel.slug}
+            onSelectModel={handlePickModel}
+          />
+        </div>
       </div>
     </div>
   );

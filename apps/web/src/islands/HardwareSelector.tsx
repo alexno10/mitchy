@@ -10,26 +10,27 @@ interface HardwareSelectorProps {
   profile: HardwareProfile;
   onSelectProfile: (profile: HardwareProfile) => void;
   shareUrl?: string;
+  embedded?: boolean;
 }
 
 const RAM_PRESETS = [16, 32, 64, 96, 128, 192, 256, 512];
 
 const POPULAR_GPU_SLUGS: Array<{ slug: string; shortLabel: string }> = [
-  { slug: "rtx-5090", shortLabel: "RTX 5090 (32 GB)" },
-  { slug: "rtx-4090", shortLabel: "RTX 4090 (24 GB)" },
-  { slug: "rtx-4070-super", shortLabel: "RTX 4070 Super (12 GB)" },
-  { slug: "rtx-4060", shortLabel: "RTX 4060 (8 GB)" },
-  { slug: "rtx-3060-12gb", shortLabel: "RTX 3060 (12 GB)" },
-  { slug: "rx-7900-xtx", shortLabel: "RX 7900 XTX (24 GB)" },
+  { slug: "rtx-5090", shortLabel: "RTX 5090" },
+  { slug: "rtx-4090", shortLabel: "RTX 4090" },
+  { slug: "rtx-4070-super", shortLabel: "RTX 4070 Super" },
+  { slug: "rtx-4060", shortLabel: "RTX 4060" },
+  { slug: "rtx-3060-12gb", shortLabel: "RTX 3060 12GB" },
+  { slug: "rx-7900-xtx", shortLabel: "RX 7900 XTX" },
 ];
 
 const POPULAR_UNIFIED_SLUGS: Array<{ slug: string; shortLabel: string }> = [
-  { slug: "m4-16gb", shortLabel: "Mac M4 (16 GB)" },
-  { slug: "m4-pro-48gb", shortLabel: "Mac M4 Pro (48 GB)" },
-  { slug: "m4-max-64gb", shortLabel: "Mac M4 Max (64 GB)" },
-  { slug: "m4-max-128gb", shortLabel: "Mac M4 Max (128 GB)" },
-  { slug: "m3-max-64gb", shortLabel: "Mac M3 Max (64 GB)" },
-  { slug: "strix-halo-128gb", shortLabel: "Strix Halo (128 GB)" },
+  { slug: "m4-16gb", shortLabel: "Mac M4 16GB" },
+  { slug: "m4-pro-48gb", shortLabel: "M4 Pro 48GB" },
+  { slug: "m4-max-64gb", shortLabel: "M4 Max 64GB" },
+  { slug: "m4-max-128gb", shortLabel: "M4 Max 128GB" },
+  { slug: "m3-max-64gb", shortLabel: "M3 Max 64GB" },
+  { slug: "strix-halo-128gb", shortLabel: "Strix Halo 128GB" },
 ];
 
 export default function HardwareSelector({
@@ -37,6 +38,7 @@ export default function HardwareSelector({
   profile,
   onSelectProfile,
   shareUrl,
+  embedded = false,
 }: HardwareSelectorProps) {
   const [filter, setFilter] = useState("");
   const [copied, setCopied] = useState(false);
@@ -128,112 +130,105 @@ export default function HardwareSelector({
       setCopied(true);
       setTimeout(() => setCopied(false), 1800);
     } catch {
-      // Clipboard access denied in insecure context
+      // Clipboard blocked in insecure context
     }
   }
 
   return (
     <section
       aria-label="Choose your computer hardware"
-      className="mitchy-panel p-5 sm:p-6 space-y-5"
+      className={
+        embedded
+          ? "bg-[var(--color-surface-subtle)]/55 border-b border-[var(--color-border)] p-5 sm:px-6 sm:py-5 space-y-4"
+          : "workbench-sheet p-5 sm:p-6 space-y-5"
+      }
     >
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="space-y-1">
-          <h2 className="text-lg font-bold tracking-tight">Your Computer</h2>
-          <p
-            data-testid="active-rig-summary"
-            className="text-sm text-[var(--color-muted)] flex flex-wrap items-center gap-1.5"
-          >
-            Your PC: <strong className="text-[var(--color-text)]">{profile.label}</strong>
-            <span aria-hidden="true">·</span>
-            <span className="tabular-nums">{activeRamGb} GB RAM</span>
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2.5">
-          {shareUrl && (
-            <button
-              type="button"
-              onClick={handleCopyShare}
-              className="inline-flex items-center gap-2 min-h-[44px] px-3.5 py-2 text-sm font-medium rounded-[var(--radius-control)] border border-[var(--color-border)] bg-[var(--color-surface)] hover:border-[var(--color-text)] active:bg-[var(--color-surface-elevated)] transition-colors"
-            >
-              {copied ? (
-                <>
-                  <TickGlyph className="w-4 h-4 text-[var(--verdict-great-fg)]" />
-                  <span>Link Copied</span>
-                </>
-              ) : (
-                <>
-                  <ShareGlyph className="w-4 h-4 text-[var(--color-muted)]" />
-                  <span>Share Setup</span>
-                </>
-              )}
-            </button>
-          )}
-        </div>
-      </div>
-
       <BrowserDetector
         catalog={catalog}
         profile={profile}
         onSelectProfile={onSelectProfile}
         compact={true}
+        headerLeft={
+          <div className="space-y-0.5">
+            <h2 className="type-heading">Your computer</h2>
+            <p
+              data-testid="active-rig-summary"
+              className="type-sm text-[var(--color-muted)] flex flex-wrap items-center gap-1.5"
+            >
+              Your PC: <strong className="text-[var(--color-text)]">{profile.label}</strong>
+              <span aria-hidden="true">·</span>
+              <span className="tabular-nums">{activeRamGb} GB RAM</span>
+            </p>
+          </div>
+        }
+        secondaryAction={
+          shareUrl ? (
+            <button
+              type="button"
+              onClick={handleCopyShare}
+              className="inline-flex items-center gap-1.5 min-h-[44px] px-2 type-sm font-medium text-[var(--color-muted)] hover:text-[var(--color-text)] transition-[color] duration-150"
+            >
+              {copied ? (
+                <>
+                  <TickGlyph className="w-4 h-4 status-text-great" />
+                  <span className="status-text-great font-semibold">Link copied</span>
+                </>
+              ) : (
+                <>
+                  <ShareGlyph className="w-4 h-4" />
+                  <span>Share setup</span>
+                </>
+              )}
+            </button>
+          ) : null
+        }
       />
 
-      <div className="border-t border-[var(--color-border)] pt-5 space-y-4">
-        <fieldset
-          aria-label="Computer type"
-          className="inline-flex flex-wrap rounded-[var(--radius-control)] border border-[var(--color-border)] bg-[var(--color-surface-elevated)] p-1 gap-1"
-        >
-          <button
-            type="button"
-            onClick={() => {
-              setFilter("");
-              if (initialGpu)
-                applyDiscrete(initialGpu, gpuCount, heterogeneous, secondGpuId, ramGb);
-            }}
-            className={`min-h-[44px] px-4 py-2 rounded-[6px] text-sm font-semibold transition-colors ${
-              profile.mode === "discrete"
-                ? "bg-[var(--color-surface)] text-[var(--color-text)] border border-[var(--color-border)]"
-                : "text-[var(--color-muted)] hover:text-[var(--color-text)] border border-transparent"
-            }`}
+      <div className="space-y-3.5">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <fieldset
+            aria-label="Computer type"
+            className="segmented-track grid grid-cols-3 sm:inline-flex w-full sm:w-auto"
           >
-            PC with GPU
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setFilter("");
-              if (initialUnified) onSelectProfile(profileFromUnified(initialUnified));
-            }}
-            className={`min-h-[44px] px-4 py-2 rounded-[6px] text-sm font-semibold transition-colors ${
-              profile.mode === "unified"
-                ? "bg-[var(--color-surface)] text-[var(--color-text)] border border-[var(--color-border)]"
-                : "text-[var(--color-muted)] hover:text-[var(--color-text)] border border-transparent"
-            }`}
-          >
-            Mac (Apple Silicon)
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setFilter("");
-              if (activeCpu) onSelectProfile(profileFromCpuOnly(activeCpu, ramGb));
-            }}
-            className={`min-h-[44px] px-4 py-2 rounded-[6px] text-sm font-semibold transition-colors ${
-              profile.mode === "cpu_only"
-                ? "bg-[var(--color-surface)] text-[var(--color-text)] border border-[var(--color-border)]"
-                : "text-[var(--color-muted)] hover:text-[var(--color-text)] border border-transparent"
-            }`}
-          >
-            CPU Only
-          </button>
-        </fieldset>
+            <button
+              type="button"
+              aria-pressed={profile.mode === "discrete"}
+              onClick={() => {
+                setFilter("");
+                if (initialGpu)
+                  applyDiscrete(initialGpu, gpuCount, heterogeneous, secondGpuId, ramGb);
+              }}
+              className="segmented-option min-h-[44px] px-2 sm:px-3.5 text-center leading-tight"
+            >
+              PC with GPU
+            </button>
+            <button
+              type="button"
+              aria-pressed={profile.mode === "unified"}
+              onClick={() => {
+                setFilter("");
+                if (initialUnified) onSelectProfile(profileFromUnified(initialUnified));
+              }}
+              className="segmented-option min-h-[44px] px-2 sm:px-3.5 text-center leading-tight"
+            >
+              Mac (Apple Silicon)
+            </button>
+            <button
+              type="button"
+              aria-pressed={profile.mode === "cpu_only"}
+              onClick={() => {
+                setFilter("");
+                if (activeCpu) onSelectProfile(profileFromCpuOnly(activeCpu, ramGb));
+              }}
+              className="segmented-option min-h-[44px] px-2 sm:px-3.5 text-center leading-tight"
+            >
+              CPU only
+            </button>
+          </fieldset>
 
-        {profile.mode === "discrete" && popularGpus.length > 0 && (
-          <div className="space-y-2">
-            <div className="text-xs font-medium text-[var(--color-muted)]">Popular GPUs</div>
-            <div className="flex flex-wrap gap-2">
+          {profile.mode === "discrete" && popularGpus.length > 0 && (
+            <div className="flex flex-nowrap sm:flex-wrap items-center gap-x-4 gap-y-1 overflow-x-auto type-sm">
+              <span className="text-[var(--color-muted)] shrink-0">Popular:</span>
               {popularGpus.map(({ gpu, shortLabel }) => {
                 const isSelected = profile.gpus.length === 1 && profile.gpus[0]?.id === gpu.id;
                 return (
@@ -245,10 +240,10 @@ export default function HardwareSelector({
                       setHeterogeneous(false);
                       applyDiscrete(gpu, 1, false, secondGpuId, ramGb);
                     }}
-                    className={`min-h-[44px] px-3.5 py-2 rounded-[var(--radius-control)] border text-xs sm:text-sm transition-colors ${
+                    className={`min-h-[44px] py-2 border-b-2 whitespace-nowrap shrink-0 transition-[color,border-color] duration-150 ${
                       isSelected
-                        ? "border-[var(--color-text)] bg-[var(--color-surface-elevated)] text-[var(--color-text)] font-semibold"
-                        : "border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)] hover:border-[var(--color-text)] font-medium"
+                        ? "border-[var(--color-accent)] text-[var(--color-text)] font-semibold"
+                        : "border-transparent text-[var(--color-muted)] hover:text-[var(--color-text)]"
                     }`}
                   >
                     {shortLabel}
@@ -256,15 +251,11 @@ export default function HardwareSelector({
                 );
               })}
             </div>
-          </div>
-        )}
+          )}
 
-        {profile.mode === "unified" && popularUnified.length > 0 && (
-          <div className="space-y-2">
-            <div className="text-xs font-medium text-[var(--color-muted)]">
-              Popular Macs &amp; Unified PCs
-            </div>
-            <div className="flex flex-wrap gap-2">
+          {profile.mode === "unified" && popularUnified.length > 0 && (
+            <div className="flex flex-nowrap sm:flex-wrap items-center gap-x-4 gap-y-1 overflow-x-auto type-sm">
+              <span className="text-[var(--color-muted)] shrink-0">Popular:</span>
               {popularUnified.map(({ sys, shortLabel }) => {
                 const isSelected = profile.unified?.id === sys.id;
                 return (
@@ -272,10 +263,10 @@ export default function HardwareSelector({
                     key={sys.id}
                     type="button"
                     onClick={() => onSelectProfile(profileFromUnified(sys))}
-                    className={`min-h-[44px] px-3.5 py-2 rounded-[var(--radius-control)] border text-xs sm:text-sm transition-colors ${
+                    className={`min-h-[44px] py-2 border-b-2 whitespace-nowrap shrink-0 transition-[color,border-color] duration-150 ${
                       isSelected
-                        ? "border-[var(--color-text)] bg-[var(--color-surface-elevated)] text-[var(--color-text)] font-semibold"
-                        : "border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)] hover:border-[var(--color-text)] font-medium"
+                        ? "border-[var(--color-accent)] text-[var(--color-text)] font-semibold"
+                        : "border-transparent text-[var(--color-muted)] hover:text-[var(--color-text)]"
                     }`}
                   >
                     {shortLabel}
@@ -283,13 +274,13 @@ export default function HardwareSelector({
                 );
               })}
             </div>
-          </div>
-        )}
+          )}
+        </div>
 
         {profile.mode === "discrete" && initialGpu && (
           <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
             <label className="md:col-span-5 min-w-0 block">
-              <span className="block text-xs font-medium text-[var(--color-muted)] mb-1.5">
+              <span className="block type-sm font-medium text-[var(--color-muted)] mb-1">
                 Search GPU
               </span>
               <div className="relative">
@@ -300,18 +291,18 @@ export default function HardwareSelector({
                   onChange={(e) => setFilter(e.target.value)}
                   placeholder="Type e.g. 4060, 5090, 7900..."
                   aria-label="Filter hardware list"
-                  className="w-full min-h-[44px] pl-9 pr-3 py-2 text-sm rounded-[var(--radius-control)] border border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-text)]"
+                  className="w-full min-h-[44px] pl-9 pr-3 py-2 type-body rounded-[var(--radius-control)] border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)]"
                 />
               </div>
             </label>
 
             <div className="md:col-span-7 min-w-0">
               {filteredGpus.length === 0 ? (
-                <div className="space-y-1.5">
-                  <span className="block text-xs font-medium text-[var(--color-muted)]">
-                    Graphics Card (0 matches)
+                <div className="space-y-1">
+                  <span className="block type-sm font-medium text-[var(--color-muted)]">
+                    Graphics card (0 matches)
                   </span>
-                  <div className="min-h-[44px] px-3.5 py-2 rounded-[var(--radius-control)] border border-[var(--color-border)] bg-[var(--color-surface-elevated)] flex flex-wrap items-center justify-between gap-2 text-sm">
+                  <div className="min-h-[44px] px-3.5 py-2 rounded-[var(--radius-control)] border border-[var(--color-border)] bg-[var(--color-surface)] flex flex-wrap items-center justify-between gap-2 type-sm">
                     <span className="text-[var(--color-muted)]">
                       No graphics cards matched &ldquo;{filter}&rdquo;.
                     </span>
@@ -326,8 +317,8 @@ export default function HardwareSelector({
                 </div>
               ) : (
                 <label className="block">
-                  <span className="block text-xs font-medium text-[var(--color-muted)] mb-1.5">
-                    Graphics Card ({filteredGpus.length} available)
+                  <span className="block type-sm font-medium text-[var(--color-muted)] mb-1">
+                    Graphics card ({filteredGpus.length} available)
                   </span>
                   <select
                     value={
@@ -340,7 +331,7 @@ export default function HardwareSelector({
                       if (picked)
                         applyDiscrete(picked, gpuCount, heterogeneous, secondGpuId, ramGb);
                     }}
-                    className="w-full min-h-[44px] px-3 py-2 text-sm rounded-[var(--radius-control)] border border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-text)]"
+                    className="w-full min-h-[44px] px-3 py-2 type-body rounded-[var(--radius-control)] border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)]"
                   >
                     {filteredGpus.map((g) => (
                       <option key={g.id} value={g.id}>
@@ -357,8 +348,8 @@ export default function HardwareSelector({
         {profile.mode === "unified" && initialUnified && (
           <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
             <label className="md:col-span-5 min-w-0 block">
-              <span className="block text-xs font-medium text-[var(--color-muted)] mb-1.5">
-                Search Mac or Unified Chip
+              <span className="block type-sm font-medium text-[var(--color-muted)] mb-1">
+                Search Mac or unified chip
               </span>
               <div className="relative">
                 <SearchGlyph className="w-4 h-4 text-[var(--color-muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -368,18 +359,18 @@ export default function HardwareSelector({
                   onChange={(e) => setFilter(e.target.value)}
                   placeholder="Type e.g. M4 Max, M3, Strix Halo..."
                   aria-label="Filter hardware list"
-                  className="w-full min-h-[44px] pl-9 pr-3 py-2 text-sm rounded-[var(--radius-control)] border border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-text)]"
+                  className="w-full min-h-[44px] pl-9 pr-3 py-2 type-body rounded-[var(--radius-control)] border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)]"
                 />
               </div>
             </label>
 
             <div className="md:col-span-7 min-w-0">
               {filteredUnified.length === 0 ? (
-                <div className="space-y-1.5">
-                  <span className="block text-xs font-medium text-[var(--color-muted)]">
-                    Mac / Unified Memory System (0 matches)
+                <div className="space-y-1">
+                  <span className="block type-sm font-medium text-[var(--color-muted)]">
+                    Mac / unified system (0 matches)
                   </span>
-                  <div className="min-h-[44px] px-3.5 py-2 rounded-[var(--radius-control)] border border-[var(--color-border)] bg-[var(--color-surface-elevated)] flex flex-wrap items-center justify-between gap-2 text-sm">
+                  <div className="min-h-[44px] px-3.5 py-2 rounded-[var(--radius-control)] border border-[var(--color-border)] bg-[var(--color-surface)] flex flex-wrap items-center justify-between gap-2 type-sm">
                     <span className="text-[var(--color-muted)]">
                       No Macs or unified systems matched &ldquo;{filter}&rdquo;.
                     </span>
@@ -394,8 +385,8 @@ export default function HardwareSelector({
                 </div>
               ) : (
                 <label className="block">
-                  <span className="block text-xs font-medium text-[var(--color-muted)] mb-1.5">
-                    Mac / Unified Memory System ({filteredUnified.length} available)
+                  <span className="block type-sm font-medium text-[var(--color-muted)] mb-1">
+                    Mac / unified system ({filteredUnified.length} available)
                   </span>
                   <select
                     value={
@@ -409,11 +400,11 @@ export default function HardwareSelector({
                       );
                       if (picked) onSelectProfile(profileFromUnified(picked));
                     }}
-                    className="w-full min-h-[44px] px-3 py-2 text-sm rounded-[var(--radius-control)] border border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-text)]"
+                    className="w-full min-h-[44px] px-3 py-2 type-body rounded-[var(--radius-control)] border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)]"
                   >
                     {filteredUnified.map((u) => (
                       <option key={u.id} value={u.id}>
-                        {u.chip_name} ({u.tier_label}, {u.total_memory_gb} GB Memory)
+                        {u.chip_name} ({u.tier_label}, {u.total_memory_gb} GB memory)
                       </option>
                     ))}
                   </select>
@@ -426,7 +417,7 @@ export default function HardwareSelector({
         {profile.mode === "cpu_only" && activeCpu && (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <label className="block">
-              <span className="block text-xs font-medium text-[var(--color-muted)] mb-1.5">
+              <span className="block type-sm font-medium text-[var(--color-muted)] mb-1">
                 Processor (CPU)
               </span>
               <select
@@ -436,7 +427,7 @@ export default function HardwareSelector({
                   const picked = catalog.cpus.find((c) => c.id === e.target.value);
                   if (picked) onSelectProfile(profileFromCpuOnly(picked, ramGb));
                 }}
-                className="w-full min-h-[44px] px-3 py-2 text-sm rounded-[var(--radius-control)] border border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-text)]"
+                className="w-full min-h-[44px] px-3 py-2 type-body rounded-[var(--radius-control)] border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)]"
               >
                 {catalog.cpus.map((c) => (
                   <option key={c.id} value={c.id}>
@@ -446,7 +437,7 @@ export default function HardwareSelector({
               </select>
             </label>
             <label className="block">
-              <span className="block text-xs font-medium text-[var(--color-muted)] mb-1.5">
+              <span className="block type-sm font-medium text-[var(--color-muted)] mb-1">
                 System RAM (GB)
               </span>
               <input
@@ -460,19 +451,19 @@ export default function HardwareSelector({
                   setRamGb(nextRam);
                   onSelectProfile(profileFromCpuOnly(activeCpu, nextRam));
                 }}
-                className="w-full min-h-[44px] px-3 py-2 text-sm rounded-[var(--radius-control)] border border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-text)] tabular-nums"
+                className="w-full min-h-[44px] px-3 py-2 type-body rounded-[var(--radius-control)] border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)] tabular-nums"
               />
             </label>
           </div>
         )}
 
         {profile.mode === "discrete" && initialGpu && (
-          <div className="mitchy-accordion pt-1">
+          <div className="mitchy-accordion">
             <details>
-              <summary className="text-sm text-[var(--color-muted)] hover:text-[var(--color-text)]">
+              <summary className="text-[var(--color-muted)] hover:text-[var(--color-text)]">
                 More hardware options (System RAM, Multi-GPU, Processor)
               </summary>
-              <div className="pb-4 pt-2 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-xs">
+              <div className="pb-4 pt-2 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 type-sm">
                 <label className="block space-y-1.5">
                   <span className="text-[var(--color-muted)] font-medium">System RAM (GB)</span>
                   <div className="flex gap-2">
@@ -487,7 +478,7 @@ export default function HardwareSelector({
                         setRamGb(nextRam);
                         applyDiscrete(initialGpu, gpuCount, heterogeneous, secondGpuId, nextRam);
                       }}
-                      className="w-24 min-h-[44px] px-3 py-2 text-sm rounded-[var(--radius-control)] border border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-text)] tabular-nums"
+                      className="w-24 min-h-[44px] px-3 py-2 type-body rounded-[var(--radius-control)] border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)] tabular-nums"
                     />
                     <select
                       aria-label="RAM preset"
@@ -499,7 +490,7 @@ export default function HardwareSelector({
                           applyDiscrete(initialGpu, gpuCount, heterogeneous, secondGpuId, nextRam);
                         }
                       }}
-                      className="flex-1 min-h-[44px] px-2.5 py-2 text-xs rounded-[var(--radius-control)] border border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-text)]"
+                      className="flex-1 min-h-[44px] px-2.5 py-2 type-sm rounded-[var(--radius-control)] border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)]"
                     >
                       <option value="">Presets...</option>
                       {RAM_PRESETS.map((preset) => (
@@ -527,14 +518,14 @@ export default function HardwareSelector({
                         applyDiscrete(initialGpu, nextCount, false, secondGpuId, ramGb);
                       }
                     }}
-                    className="w-full min-h-[44px] px-3 py-2 text-sm rounded-[var(--radius-control)] border border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-text)]"
+                    className="w-full min-h-[44px] px-3 py-2 type-body rounded-[var(--radius-control)] border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)]"
                   >
-                    <option value="1">1x Single GPU</option>
-                    <option value="2">2x Identical GPUs</option>
-                    <option value="3">3x Identical GPUs</option>
-                    <option value="4">4x Identical GPUs</option>
-                    <option value="8">8x Server GPUs</option>
-                    <option value="hetero">2x Different GPUs</option>
+                    <option value="1">1x single GPU</option>
+                    <option value="2">2x identical GPUs</option>
+                    <option value="3">3x identical GPUs</option>
+                    <option value="4">4x identical GPUs</option>
+                    <option value="8">8x server GPUs</option>
+                    <option value="hetero">2x different GPUs</option>
                   </select>
                 </label>
 
@@ -559,7 +550,7 @@ export default function HardwareSelector({
                         }),
                       );
                     }}
-                    className="w-full min-h-[44px] px-3 py-2 text-sm rounded-[var(--radius-control)] border border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-text)]"
+                    className="w-full min-h-[44px] px-3 py-2 type-body rounded-[var(--radius-control)] border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)]"
                   >
                     {catalog.cpus.map((c) => (
                       <option key={c.id} value={c.id}>
@@ -578,7 +569,7 @@ export default function HardwareSelector({
                         setSecondGpuId(e.target.value);
                         applyDiscrete(initialGpu, 2, true, e.target.value, ramGb);
                       }}
-                      className="w-full min-h-[44px] px-3 py-2 text-sm rounded-[var(--radius-control)] border border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-text)]"
+                      className="w-full min-h-[44px] px-3 py-2 type-body rounded-[var(--radius-control)] border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)]"
                     >
                       {catalog.gpus.map((g) => (
                         <option key={g.id} value={g.id}>

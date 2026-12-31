@@ -36,86 +36,101 @@ const speedText = friendlySpeedLabel(shortSpeed, data.result.speed_tier);
   title={data.title}
   description={data.description}
   canonicalPath={data.canonicalPath}
+  fullBleedTop={true}
   jsonLd={[data.faqJsonLd, data.appJsonLd]}
 >
-  <article class="space-y-10">
-    <header class="space-y-3">
-      <div class="text-sm text-[var(--color-muted)]">
-        <a href={`/hardware/${data.hwSlug}`} class="hover:underline">{data.hwLabel}</a> ×{" "}
-        <a href={`/models/${data.model.slug}`} class="hover:underline">{data.model.name}</a>
-      </div>
-      <h1 class="text-2xl sm:text-4xl font-bold tracking-tight">
-        Can {data.hwLabel} Run {data.model.name}?
-      </h1>
-      <p class="text-sm sm:text-base text-[var(--color-muted)]">{data.hwSpecs}</p>
-    </header>
+  <div class="opening-band pb-10 border-b border-[var(--color-border)]">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 space-y-6">
+      <header class="space-y-3">
+        <h1 class="type-display">Can {data.hwLabel} Run {data.model.name}?</h1>
+        <p class="type-body text-[var(--color-muted)] max-w-[65ch]">{data.hwSpecs}</p>
+        <div class="type-sm text-[var(--color-muted)]">
+          <a
+            href={`/hardware/${data.hwSlug}`}
+            class="hover:text-[var(--color-text)] underline decoration-[var(--color-border)]"
+          >
+            {data.hwLabel}
+          </a>{" "}
+          ·{" "}
+          <a
+            href={`/models/${data.model.slug}`}
+            class="hover:text-[var(--color-text)] underline decoration-[var(--color-border)]"
+          >
+            {data.model.name}
+          </a>
+        </div>
+      </header>
 
-    <section class="mitchy-focal p-6 space-y-6">
-      <div class="flex flex-col md:flex-row md:items-start justify-between gap-5">
-        <div class="space-y-2">
-          <div class="flex flex-wrap items-center gap-2">
-            <span class={`mitchy-tag px-2.5 py-1 text-xs font-bold ${vMeta.badgeClass}`}>
+      <section class="workbench-sheet p-6 space-y-6">
+        <div class="flex flex-col md:flex-row md:items-start justify-between gap-6">
+          <div class="space-y-2 max-w-[60ch]">
+            <div class={`type-heading ${vMeta.textClass}`}>
               {vMeta.label}
+              <span class="type-sm font-medium text-[var(--color-muted)] ml-1.5">
+                {vMeta.technicalLabel}
+              </span>
+            </div>
+            <p class="type-body text-[var(--color-muted)]">{vMeta.summary}</p>
+          </div>
+
+          <div class="grid grid-cols-2 gap-8 shrink-0 tabular-nums">
+            <div>
+              <div class="type-sm text-[var(--color-muted)]">Estimated speed</div>
+              <div class={`type-heading ${speedTierClass(data.result.speed_tier)}`}>
+                {speedText}
+              </div>
+              <div class="type-sm text-[var(--color-muted)]">~{shortSpeed.toFixed(1)} tok/s</div>
+            </div>
+            <div>
+              <div class="type-sm text-[var(--color-muted)]">Memory needed</div>
+              <div class="type-heading">{formatBytes(memory.total_required_bytes)}</div>
+              <div class="type-sm text-[var(--color-muted)]">
+                of {formatBytes(memory.usable_vram_bytes)} usable
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <div class="meter-track h-3 w-full flex">
+            <div style={`width:${weightsPct}%`} class="h-full bg-[var(--color-accent)]"></div>
+            <div style={`width:${chatPct}%`} class="h-full bg-[var(--color-muted)]"></div>
+            {
+              memory.total_required_bytes > memory.usable_vram_bytes && (
+                <div
+                  style={`left:${vramMarkerPct}%`}
+                  class="absolute inset-y-0 w-0.5 bg-[var(--color-text)]"
+                />
+              )
+            }
+          </div>
+          <div class="flex flex-wrap justify-between gap-2 type-sm text-[var(--color-muted)] tabular-nums">
+            <span>
+              Model:{" "}
+              <strong class="text-[var(--color-text)]">{formatBytes(memory.weights_bytes)}</strong>{" "}
+              · Chat memory:{" "}
+              <strong class="text-[var(--color-text)]">{formatBytes(chatMemBytes)}</strong>
             </span>
-            <span class="text-xs font-medium text-[var(--color-muted)]">
-              {vMeta.technicalLabel}
+            <span>
+              GPU layers:{" "}
+              <strong class="text-[var(--color-text)]">
+                {offload.gpu_layers}/{offload.total_layers}
+              </strong>
             </span>
           </div>
-          <p class="text-sm sm:text-base">{vMeta.summary}</p>
         </div>
 
-        <div class="grid grid-cols-2 gap-6 shrink-0 tabular-nums">
-          <div>
-            <div class="text-xs text-[var(--color-muted)]">Estimated Speed</div>
-            <div class={`text-2xl font-bold ${speedTierClass(data.result.speed_tier)}`}>
-              {speedText}
-            </div>
-            <div class="text-xs font-mono text-[var(--color-muted)]">
-              ~{shortSpeed.toFixed(1)} tok/s
-            </div>
+        <div class="space-y-1.5">
+          <div class="type-sm font-semibold text-[var(--color-muted)]">
+            Ready-to-run command ({data.defaultParams.engine})
           </div>
-          <div>
-            <div class="text-xs text-[var(--color-muted)]">Memory Needed</div>
-            <div class="text-2xl font-bold">{formatBytes(memory.total_required_bytes)}</div>
-            <div class="text-xs font-mono text-[var(--color-muted)]">
-              of {formatBytes(memory.usable_vram_bytes)} usable
-            </div>
-          </div>
+          <pre class="command-sheet p-4 type-sm overflow-x-auto max-w-full"><code>{data.result.cli_command}</code></pre>
         </div>
-      </div>
+      </section>
+    </div>
+  </div>
 
-      <div class="space-y-2">
-        <div class="mitchy-gauge-track h-3.5 w-full flex">
-          <div style={`width:${weightsPct}%`} class="h-full bg-[var(--color-accent)]"></div>
-          <div style={`width:${chatPct}%`} class="h-full bg-[var(--color-muted)]"></div>
-          {
-            memory.total_required_bytes > memory.usable_vram_bytes && (
-              <div
-                style={`left:${vramMarkerPct}%`}
-                class="absolute inset-y-0 w-0.5 bg-[var(--color-text)]"
-              />
-            )
-          }
-        </div>
-        <div class="flex flex-wrap justify-between gap-2 text-xs text-[var(--color-muted)] tabular-nums">
-          <span>
-            Model: <strong class="text-[var(--color-text)]">{formatBytes(memory.weights_bytes)}</strong> · Chat
-            Memory: <strong class="text-[var(--color-text)]">{formatBytes(chatMemBytes)}</strong>
-          </span>
-          <span>
-            GPU Layers: <strong class="text-[var(--color-text)]">{offload.gpu_layers}/{offload.total_layers}</strong>
-          </span>
-        </div>
-      </div>
-
-      <div class="space-y-1.5">
-        <div class="text-xs font-semibold text-[var(--color-muted)]">
-          Ready-to-Run Command ({data.defaultParams.engine})
-        </div>
-        <pre class="mitchy-code-block p-4 text-xs sm:text-sm overflow-x-auto"><code>{data.result.cli_command}</code></pre>
-      </div>
-    </section>
-
+  <article class="max-w-6xl mx-auto px-4 sm:px-6 py-10 space-y-12">
     <InteractiveTuner
       client:idle
       profile={data.profile}
@@ -127,14 +142,14 @@ const speedText = friendlySpeedLabel(shortSpeed, data.result.speed_tier);
     {
       data.result.remediations.length > 0 && (
         <section class="space-y-3">
-          <h2 class="text-lg font-bold tracking-tight">Ways to Run Faster or Fit Better</h2>
-          <ul class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+          <h2 class="type-heading">Ways to improve fit or speed</h2>
+          <ul class="divide-y divide-[var(--color-border)] border-y border-[var(--color-border)]">
             {data.result.remediations.map((r) => (
-              <li class="mitchy-panel p-4">
-                <div class="font-semibold">{r.title}</div>
-                <div class="text-xs text-[var(--color-muted)] mt-1">
+              <li class="py-3.5 flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
+                <span class="type-body font-semibold">{r.title}</span>
+                <span class="type-sm text-[var(--color-muted)] tabular-nums">
                   {r.description} ({r.resulting_tok_per_sec.toFixed(1)} tok/s)
-                </div>
+                </span>
               </li>
             ))}
           </ul>
@@ -142,23 +157,23 @@ const speedText = friendlySpeedLabel(shortSpeed, data.result.speed_tier);
       )
     }
 
-    <section class="space-y-3">
-      <h2 id="quant-table-heading" class="text-lg font-bold tracking-tight">
-        Quality &amp; Memory Options on {data.hwLabel}
+    <section class="space-y-4">
+      <h2 id="quant-table-heading" class="type-heading">
+        Quality and memory options on {data.hwLabel}
       </h2>
-      <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="quant-table-heading">
+      <section class="table-wrapper" tabindex="0" aria-labelledby="quant-table-heading">
         <table
           class="responsive-table"
-          style="--label-2: 'Bitrate'; --label-3: 'Total Memory'; --label-4: 'Verdict'; --label-5: 'Short Ctx Speed'; --label-6: 'Full Ctx Speed';"
+          style="--label-2: 'Bitrate'; --label-3: 'Total memory'; --label-4: 'Verdict'; --label-5: 'Short context speed'; --label-6: 'Full context speed';"
         >
           <thead>
             <tr>
               <th scope="col">Quant</th>
               <th scope="col">Bitrate</th>
-              <th scope="col">Total Memory</th>
+              <th scope="col">Total memory</th>
               <th scope="col">Verdict</th>
-              <th scope="col">Short Ctx Speed</th>
-              <th scope="col">Full Ctx Speed</th>
+              <th scope="col">Short context speed</th>
+              <th scope="col">Full context speed</th>
             </tr>
           </thead>
           <tbody>
@@ -167,54 +182,51 @@ const speedText = friendlySpeedLabel(shortSpeed, data.result.speed_tier);
                 <tr>
                   <th scope="row">
                     <code>{q.quantLabel}</code>{" "}
-                    <span class="text-xs font-normal text-[var(--color-muted)]">
+                    <span class="type-sm font-normal text-[var(--color-muted)]">
                       ({q.formatLabel})
                     </span>
                   </th>
                   <td class="tabular-nums">
                     {q.effectiveBpw.toFixed(2)} bpw{q.weightsExact ? " (exact)" : ""}
                   </td>
-                  <td class="tabular-nums font-mono text-xs sm:text-sm">
-                    {formatBytes(q.totalRequiredBytes)}
-                  </td>
+                  <td class="tabular-nums">{formatBytes(q.totalRequiredBytes)}</td>
                   <td>
-                    <span class={`mitchy-tag inline-flex px-2 py-0.5 text-xs font-semibold ${q.verdictBadgeClass}`}>
+                    <span
+                      class={`inline-flex px-2 py-0.5 rounded-[4px] type-sm font-semibold ${q.verdictCellClass}`}
+                    >
                       {q.verdictLabel}
                     </span>
                   </td>
                   <td class="tabular-nums">
-                    <span class={`font-semibold font-mono ${q.speedClass}`}>
+                    <span class={`font-semibold ${q.speedClass}`}>
                       {q.tokPerSecShort.toFixed(1)} tok/s
                     </span>{" "}
-                    <span class="text-xs text-[var(--color-muted)]">
+                    <span class="type-sm text-[var(--color-muted)]">
                       ({friendlySpeedLabel(q.tokPerSecShort)})
                     </span>
                   </td>
-                  <td class="tabular-nums font-mono text-xs sm:text-sm">
-                    {q.tokPerSecFull.toFixed(1)} tok/s
-                  </td>
+                  <td class="tabular-nums">{q.tokPerSecFull.toFixed(1)} tok/s</td>
                 </tr>
               ))
             }
           </tbody>
         </table>
-      </div>
+      </section>
     </section>
 
     {
       data.upgradeLinks.length > 0 && (
-        <section class="space-y-3">
-          <h2 class="text-lg font-bold tracking-tight">Compare Higher-Memory Hardware</h2>
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-sm">
+        <section class="space-y-4">
+          <h2 class="type-heading">Compare higher-memory hardware</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-4 border-t border-[var(--color-border)] pt-4">
             {data.upgradeLinks.map((u) => (
               <a
                 href={`/can-${u.slug}-run-${data.model.slug}`}
-                class="mitchy-panel block p-4 hover:border-[var(--color-accent)] transition-colors"
+                class="block py-2 hover:text-[var(--color-accent)] transition-[color] duration-150"
               >
-                <div class="font-semibold">{u.label}</div>
-                <div class="text-xs text-[var(--color-muted)] mt-1">
-                  {u.vramLabel} · {u.verdictLabel} ·{" "}
-                  <span class="tabular-nums font-mono">{u.tokPerSec.toFixed(1)} tok/s</span>
+                <div class="type-body font-semibold">{u.label}</div>
+                <div class="type-sm text-[var(--color-muted)] mt-0.5 tabular-nums">
+                  {u.vramLabel} · {u.verdictLabel} · {u.tokPerSec.toFixed(1)} tok/s
                 </div>
               </a>
             ))}
@@ -223,14 +235,16 @@ const speedText = friendlySpeedLabel(shortSpeed, data.result.speed_tier);
       )
     }
 
-    <section class="space-y-3">
-      <h2 class="text-lg font-bold tracking-tight">Frequently Asked Questions</h2>
+    <section class="space-y-4">
+      <h2 class="type-heading">Frequently asked questions</h2>
       <div class="mitchy-accordion">
         {
           data.faqItems.map((f, idx) => (
             <details open={idx === 0}>
-              <summary class="text-sm">{f.question}</summary>
-              <div class="pb-4 pt-1 text-sm text-[var(--color-muted)]">{f.answer}</div>
+              <summary>{f.question}</summary>
+              <div class="pb-4 pt-1 type-body text-[var(--color-muted)] max-w-[65ch]">
+                {f.answer}
+              </div>
             </details>
           ))
         }

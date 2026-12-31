@@ -1,6 +1,6 @@
 import { GIB } from "@mitchy/engine";
 import type { CatalogBootstrap, HardwareProfile } from "@mitchy/schema";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { CheckGlyph, ProbeGlyph } from "../components/Icons";
 import { type BrowserDetectOutcome, detectBrowserHardware } from "../lib/detect";
 import { findCandidateById } from "../lib/format";
@@ -11,6 +11,8 @@ interface BrowserDetectorProps {
   profile: HardwareProfile;
   onSelectProfile: (profile: HardwareProfile) => void;
   compact?: boolean;
+  headerLeft?: ReactNode;
+  secondaryAction?: ReactNode;
 }
 
 const RAM_QUICK_CHOICES = [16, 32, 64, 128, 256];
@@ -20,6 +22,8 @@ export default function BrowserDetector({
   profile,
   onSelectProfile,
   compact = false,
+  headerLeft,
+  secondaryAction,
 }: BrowserDetectorProps) {
   const [detecting, setDetecting] = useState(false);
   const [outcome, setOutcome] = useState<BrowserDetectOutcome | null>(null);
@@ -43,7 +47,7 @@ export default function BrowserDetector({
     } catch {
       setOutcome(null);
       setDetectError(
-        "Could not read graphics card info from this browser. Pick your computer manually below or try the Auto-Scan App.",
+        "Could not read graphics card info from this browser. Pick your computer manually below or try the auto-scan app.",
       );
     } finally {
       setDetecting(false);
@@ -59,29 +63,37 @@ export default function BrowserDetector({
   }
 
   return (
-    <div className={compact ? "space-y-3" : "mitchy-panel p-5 space-y-3"}>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        {!compact && (
+    <div className={compact ? "space-y-3" : "workbench-sheet p-5 space-y-3"}>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        {headerLeft ? (
+          headerLeft
+        ) : !compact ? (
           <div className="space-y-0.5">
-            <h2 className="text-base font-semibold">Auto-Detect Your Graphics Card</h2>
-            <p className="text-sm text-[var(--color-muted)]">
+            <h2 className="type-heading">Auto-detect your graphics card</h2>
+            <p className="type-body text-[var(--color-muted)]">
               Checks your GPU locally in your browser. Nothing leaves your device.
             </p>
           </div>
-        )}
-        <button
-          type="button"
-          onClick={handleDetect}
-          disabled={detecting}
-          className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 text-sm font-semibold rounded-[var(--radius-control)] bg-[var(--color-accent)] text-[var(--color-accent-contrast)] hover:bg-[var(--color-accent-hover)] active:opacity-90 disabled:opacity-50 transition-colors"
-        >
-          <ProbeGlyph className="w-4 h-4 shrink-0" />
-          <span>{detecting ? "Checking GPU..." : "Auto-Detect My GPU"}</span>
-        </button>
+        ) : null}
+        <div className="flex flex-wrap items-center gap-3 shrink-0">
+          {secondaryAction}
+          <button
+            type="button"
+            onClick={handleDetect}
+            disabled={detecting}
+            className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 type-sm font-semibold rounded-[var(--radius-control)] bg-[var(--color-accent)] text-[var(--color-accent-contrast)] hover:bg-[var(--color-accent-hover)] active:opacity-90 disabled:opacity-50 transition-[background-color,opacity] duration-150"
+          >
+            <ProbeGlyph className="w-4 h-4 shrink-0" />
+            <span>{detecting ? "Checking GPU..." : "Auto-Detect My GPU"}</span>
+          </button>
+        </div>
       </div>
 
       {detectError && (
-        <div role="alert" className="mitchy-tag verdict-big px-4 py-3 text-sm space-y-1">
+        <div
+          role="alert"
+          className="border-t border-[var(--color-border)] pt-3 type-sm status-text-big space-y-1"
+        >
           <p className="font-semibold">Browser detection failed</p>
           <p>{detectError}</p>
         </div>
@@ -90,27 +102,23 @@ export default function BrowserDetector({
       {outcome && (
         <div
           role="status"
-          className="border-t border-[var(--color-border)] pt-3.5 text-sm space-y-3"
+          className="border-t border-[var(--color-border)] pt-3.5 type-sm space-y-3"
         >
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--color-muted)]">
-            <span>
-              Checked via{" "}
-              <strong className="text-[var(--color-text)]">{outcome.source.toUpperCase()}</strong>
-              {outcome.renderer ? " · Found: " : ""}
-              {outcome.renderer && (
-                <code className="px-1.5 py-0.5 mitchy-tag bg-[var(--color-surface-elevated)] text-[var(--color-text)]">
-                  {outcome.renderer}
-                </code>
-              )}
-            </span>
+          <div className="text-[var(--color-muted)]">
+            Checked via{" "}
+            <strong className="text-[var(--color-text)]">{outcome.source.toUpperCase()}</strong>
+            {outcome.renderer ? " · Found: " : ""}
+            {outcome.renderer && (
+              <code className="text-[var(--color-text)]">{outcome.renderer}</code>
+            )}
           </div>
 
           {outcome.isSoftwareRenderer && (
-            <p className="text-[var(--verdict-slower-fg)] text-sm">
+            <p className="status-text-slower">
               Your browser hides graphics card details for privacy (common in Firefox or Brave).
               Pick your GPU or Mac below, or use the{" "}
               <a href="/scanner" className="underline font-semibold">
-                Auto-Scan App
+                auto-scan app
               </a>
               .
             </p>
@@ -118,32 +126,29 @@ export default function BrowserDetector({
 
           {!outcome.isSoftwareRenderer && outcome.match.status === "exact" && (
             <div className="space-y-3">
-              <div className="flex items-center gap-2 text-[var(--verdict-great-fg)] font-semibold">
+              <div className="flex items-center gap-2 status-text-great font-semibold">
                 <CheckGlyph className="w-4 h-4 shrink-0" />
                 <span>Loaded your hardware: {profile.label}</span>
               </div>
               {profile.mode === "discrete" && (
                 <div className="space-y-2">
-                  <p className="text-xs text-[var(--color-muted)]">
+                  <p className="text-[var(--color-muted)]">
                     Browsers hide total RAM above 8 GB
                     {outcome.reportedDeviceMemoryGb !== undefined
                       ? ` (browser reported ${outcome.reportedDeviceMemoryGb} GB)`
                       : ""}
-                    . Pick your computer&apos;s actual RAM for best accuracy:
+                    . Pick your computer&apos;s actual RAM:
                   </p>
-                  <div className="flex flex-wrap gap-2">
+                  <div className="segmented-track flex-wrap">
                     {RAM_QUICK_CHOICES.map((gb) => {
                       const active = Math.round(profile.system_ram_bytes / GIB) === gb;
                       return (
                         <button
                           key={gb}
                           type="button"
+                          aria-pressed={active}
                           onClick={() => pickRamForDiscrete(gb)}
-                          className={`min-h-[44px] px-3.5 py-2 rounded-[var(--radius-control)] border text-xs font-semibold transition-colors ${
-                            active
-                              ? "border-[var(--color-accent)] bg-[var(--color-accent-soft)] text-[var(--color-text)]"
-                              : "border-[var(--color-border)] bg-[var(--color-surface)] hover:border-[var(--color-accent)]"
-                          }`}
+                          className="segmented-option min-h-[44px]"
                         >
                           {gb} GB RAM
                         </button>
@@ -157,12 +162,12 @@ export default function BrowserDetector({
 
           {!outcome.isSoftwareRenderer && outcome.match.status === "ambiguous" && (
             <div className="space-y-2.5">
-              <p className="text-[var(--color-text)] font-medium text-sm">
+              <p className="text-[var(--color-text)] font-medium">
                 {outcome.renderer.toLowerCase().includes("apple")
                   ? "Safari/WebGPU hides the exact Apple Silicon chip and RAM tier. Pick your Mac configuration:"
                   : "Multiple VRAM variants share this renderer string. Pick your exact variant:"}
               </p>
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-x-4 gap-y-1">
                 {(outcome.match.candidate_ids ?? []).map((id) => {
                   const candidate = findCandidateById(catalog, id);
                   if (!candidate) return null;
@@ -185,7 +190,7 @@ export default function BrowserDetector({
                           onSelectProfile(profileFromUnified(candidate.item));
                         }
                       }}
-                      className="min-h-[44px] px-3.5 py-2 rounded-[var(--radius-control)] border border-[var(--color-border)] bg-[var(--color-surface)] hover:border-[var(--color-accent)] active:bg-[var(--color-surface-elevated)] text-xs font-semibold transition-colors"
+                      className="min-h-[44px] px-3 py-2 rounded-[var(--radius-control)] border border-[var(--color-border)] bg-[var(--color-surface)] hover:border-[var(--color-accent)] font-semibold transition-[border-color] duration-150"
                     >
                       {label}
                     </button>
@@ -196,11 +201,11 @@ export default function BrowserDetector({
           )}
 
           {!outcome.isSoftwareRenderer && outcome.match.status === "unmatched" && (
-            <p className="text-[var(--verdict-slower-fg)] text-sm">
+            <p className="status-text-slower">
               We did not recognize that exact graphics card name automatically. Pick your GPU below
               or run the{" "}
               <a href="/scanner" className="underline font-semibold">
-                Auto-Scan App
+                auto-scan app
               </a>
               .
             </p>

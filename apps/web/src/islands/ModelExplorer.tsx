@@ -30,12 +30,12 @@ type ViewMode = "list" | "table";
 
 function SmallVerdictIcon({ verdict }: { verdict: EvaluationResult["verdict"] }) {
   if (verdict === "FULL_GPU_OPTIMAL") {
-    return <CheckGlyph className="w-3.5 h-3.5 shrink-0" />;
+    return <CheckGlyph className="w-4 h-4 status-text-great shrink-0" />;
   }
   if (verdict === "HYBRID_USABLE") {
-    return <GaugeGlyph className="w-3.5 h-3.5 shrink-0" />;
+    return <GaugeGlyph className="w-4 h-4 status-text-slower shrink-0" />;
   }
-  return <CrossGlyph className="w-3.5 h-3.5 shrink-0" />;
+  return <CrossGlyph className="w-4 h-4 status-text-big shrink-0" />;
 }
 
 export default function ModelExplorer({
@@ -128,65 +128,74 @@ export default function ModelExplorer({
 
   const tableLabelStyle = cssVars({
     "--label-2": "'Size'",
-    "--label-3": "'Memory Needed'",
+    "--label-3": "'Memory needed'",
     "--label-4": "'Compatibility'",
     "--label-5": "'Speed'",
     "--label-6": "'Action'",
   });
 
-  const filterPills: Array<{ id: IntentFilter; label: string }> = [
-    { id: "RUNNABLE", label: `All That Run (${runnableCount})` },
-    { id: "GREAT", label: `Runs Great (${greatCount})` },
+  const filterTabs: Array<{ id: IntentFilter; label: string }> = [
+    { id: "RUNNABLE", label: `All that run (${runnableCount})` },
+    { id: "GREAT", label: `Runs great (${greatCount})` },
     { id: "CODING", label: "Coding" },
-    { id: "SMALL", label: "Small & Fast" },
-    { id: "ALL", label: `Show All (${models.length})` },
+    { id: "SMALL", label: "Small & fast" },
+    { id: "ALL", label: `Show all (${models.length})` },
   ];
 
   return (
-    <section aria-labelledby="model-explorer-heading" className="space-y-5">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+    <section aria-labelledby="model-explorer-heading" className="space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div className="space-y-1">
-          <h2 id="model-explorer-heading" className="text-xl sm:text-2xl font-bold tracking-tight">
+          <h2 id="model-explorer-heading" className="type-heading">
             Models for your {profile.label}
           </h2>
-          <p className="text-sm text-[var(--color-muted)]">
+          <p className="type-body text-[var(--color-muted)]">
             Showing <strong className="text-[var(--color-text)]">{rows.length}</strong> of{" "}
-            {models.length} open-weight models, with{" "}
-            <strong className="text-[var(--verdict-great-fg)]">{greatCount} running great</strong>{" "}
-            on your hardware.
+            {models.length} open models, with{" "}
+            <strong className="status-text-great">{greatCount} running great</strong> on your
+            hardware.
           </p>
         </div>
 
-        <fieldset
-          aria-label="Layout view"
-          className="inline-flex self-start rounded-[var(--radius-control)] border border-[var(--color-border)] bg-[var(--color-surface-elevated)] p-1 text-xs font-semibold gap-1"
-        >
+        <fieldset aria-label="Layout view" className="segmented-track self-start">
           <button
             type="button"
+            aria-pressed={viewMode === "list"}
             onClick={() => setViewMode("list")}
-            className={`min-h-[44px] px-3.5 py-2 rounded-[6px] transition-colors ${
-              viewMode === "list"
-                ? "bg-[var(--color-surface)] text-[var(--color-text)] border border-[var(--color-border)]"
-                : "text-[var(--color-muted)] hover:text-[var(--color-text)] border border-transparent"
-            }`}
+            className="segmented-option min-h-[44px]"
           >
             Overview
           </button>
           <button
             type="button"
+            aria-pressed={viewMode === "table"}
             onClick={() => setViewMode("table")}
-            className={`min-h-[44px] px-3.5 py-2 rounded-[6px] transition-colors ${
-              viewMode === "table"
-                ? "bg-[var(--color-surface)] text-[var(--color-text)] border border-[var(--color-border)]"
-                : "text-[var(--color-muted)] hover:text-[var(--color-text)] border border-transparent"
-            }`}
+            className="segmented-option min-h-[44px]"
           >
             Table
           </button>
         </fieldset>
       </div>
 
-      <div className="space-y-3">
+      <div className="space-y-4">
+        <div role="tablist" aria-label="Filter models by fit or task" className="tab-strip">
+          {filterTabs.map((tab) => {
+            const active = intentFilter === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setIntentFilter(tab.id)}
+                className="tab-item"
+              >
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
+
         <div className="flex flex-col sm:flex-row gap-3">
           <div className="relative flex-1">
             <SearchGlyph className="w-4 h-4 text-[var(--color-muted)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -196,7 +205,7 @@ export default function ModelExplorer({
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search Qwen 4, Gemma 4, DeepSeek, GPT-OSS, Llama, GLM..."
               aria-label="Filter models"
-              className="w-full min-h-[44px] pl-10 pr-4 py-2 text-sm rounded-[var(--radius-control)] border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)]"
+              className="w-full min-h-[44px] pl-10 pr-4 py-2 type-body rounded-[var(--radius-control)] border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)]"
             />
           </div>
 
@@ -204,40 +213,20 @@ export default function ModelExplorer({
             aria-label="Sort models"
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as SortKey)}
-            className="min-h-[44px] px-3.5 py-2 text-sm rounded-[var(--radius-control)] border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)]"
+            className="min-h-[44px] px-3.5 py-2 type-body rounded-[var(--radius-control)] border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)]"
           >
-            <option value="recommended">Sort: Best for My PC</option>
-            <option value="speed">Sort: Fastest Replies</option>
-            <option value="downloads">Sort: Most Popular</option>
-            <option value="params">Sort: Largest Models</option>
+            <option value="recommended">Sort: Best for my PC</option>
+            <option value="speed">Sort: Fastest replies</option>
+            <option value="downloads">Sort: Most popular</option>
+            <option value="params">Sort: Largest models</option>
           </select>
-        </div>
-
-        <div className="flex flex-wrap gap-2">
-          {filterPills.map((pill) => {
-            const active = intentFilter === pill.id;
-            return (
-              <button
-                key={pill.id}
-                type="button"
-                onClick={() => setIntentFilter(pill.id)}
-                className={`min-h-[44px] px-3.5 py-2 rounded-[var(--radius-control)] border text-xs sm:text-sm transition-colors ${
-                  active
-                    ? "border-[var(--color-text)] bg-[var(--color-text)] text-[var(--color-bg)] font-semibold"
-                    : "border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-muted)] hover:text-[var(--color-text)] hover:border-[var(--color-text)] font-medium"
-                }`}
-              >
-                {pill.label}
-              </button>
-            );
-          })}
         </div>
       </div>
 
       {rows.length === 0 && (
-        <div className="mitchy-panel p-8 text-center space-y-3">
-          <p className="text-base font-semibold">No models match this filter right now</p>
-          <p className="text-sm text-[var(--color-muted)]">
+        <div className="workbench-sheet p-8 text-center space-y-3">
+          <p className="type-body font-semibold">No models match this filter right now</p>
+          <p className="type-body text-[var(--color-muted)]">
             Try clearing your search or viewing all {models.length} models.
           </p>
           <button
@@ -246,21 +235,21 @@ export default function ModelExplorer({
               setQuery("");
               setIntentFilter("ALL");
             }}
-            className="min-h-[44px] px-4 py-2 rounded-[var(--radius-control)] bg-[var(--color-accent)] text-[var(--color-accent-contrast)] text-sm font-semibold hover:bg-[var(--color-accent-hover)] transition-colors"
+            className="min-h-[44px] px-4 py-2 rounded-[var(--radius-control)] bg-[var(--color-accent)] text-[var(--color-accent-contrast)] type-sm font-semibold hover:bg-[var(--color-accent-hover)] transition-[background-color] duration-150"
           >
-            Show All Models
+            Show all models
           </button>
         </div>
       )}
 
       {rows.length > 0 && viewMode === "list" && (
-        <div className="space-y-6">
+        <div className="space-y-8">
           {spotlightRows.length > 0 && (
-            <div className="space-y-2.5">
-              <div className="text-xs font-semibold text-[var(--color-muted)]">
-                Top Picks for {profile.label}
+            <div className="workbench-sheet overflow-hidden">
+              <div className="px-5 py-3 bg-[var(--color-surface-subtle)]/55 border-b border-[var(--color-border)] type-sm font-semibold text-[var(--color-muted)]">
+                Top picks for {profile.label}
               </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-[var(--color-border)]">
                 {spotlightRows.map(({ model, quant, evalResult, catInfo }) => {
                   const vMeta = verdictMeta(evalResult.verdict);
                   const selected = model.slug === selectedModelSlug;
@@ -276,28 +265,24 @@ export default function ModelExplorer({
                   return (
                     <article
                       key={model.id}
-                      className={`mitchy-panel p-5 flex flex-col justify-between gap-4 transition-colors ${
-                        selected
-                          ? "border-[var(--color-accent)]"
-                          : "hover:border-[var(--color-text)]"
+                      className={`p-6 flex flex-col justify-between gap-5 ${
+                        selected ? "bg-[var(--color-accent-tint)]/35" : ""
                       }`}
                     >
                       <div className="space-y-3">
-                        <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex items-center justify-between gap-3 type-sm">
                           <span
-                            className={`mitchy-tag inline-flex items-center gap-1.5 px-2.5 py-0.5 text-xs font-bold ${vMeta.badgeClass}`}
+                            className={`inline-flex items-center gap-1.5 font-semibold ${vMeta.textClass}`}
                           >
                             <SmallVerdictIcon verdict={evalResult.verdict} />
                             <span>{vMeta.label}</span>
                           </span>
-                          <span className="text-xs text-[var(--color-muted)] font-medium">
-                            {catInfo.category}
-                          </span>
+                          <span className="text-[var(--color-muted)]">{catInfo.category}</span>
                         </div>
 
                         <div>
-                          <h3 className="text-lg font-bold leading-snug">{model.name}</h3>
-                          <p className="text-xs text-[var(--color-muted)] mt-0.5">
+                          <h3 className="type-heading">{model.name}</h3>
+                          <p className="type-sm text-[var(--color-muted)] mt-1">
                             {model.organization} · {model.total_params_b}B
                             {model.architecture_type === "moe"
                               ? ` (${model.active_params_b}B active)`
@@ -306,18 +291,18 @@ export default function ModelExplorer({
                         </div>
 
                         <div className="space-y-2 tabular-nums">
-                          <div className="flex items-baseline justify-between gap-2 text-xs">
+                          <div className="flex items-baseline justify-between gap-2 type-sm">
                             <span
                               className={`font-semibold ${speedTierClass(evalResult.speed_tier)}`}
                             >
                               {friendlySpeedLabel(speed, evalResult.speed_tier)} ·{" "}
-                              <span className="font-mono">{speed.toFixed(1)} tok/s</span>
+                              {speed.toFixed(1)} tok/s
                             </span>
-                            <span className="font-mono text-[var(--color-muted)]">
+                            <span className="text-[var(--color-muted)]">
                               {formatBytes(evalResult.memory.total_required_bytes)}
                             </span>
                           </div>
-                          <div className="mitchy-gauge-track h-2 w-full">
+                          <div className="meter-track h-2 w-full">
                             <div
                               style={{ width: `${Math.max(4, fillPct)}%` }}
                               className={`h-full ${vMeta.barClass}`}
@@ -326,28 +311,28 @@ export default function ModelExplorer({
                         </div>
                       </div>
 
-                      <div className="flex items-center justify-between gap-3 pt-3 border-t border-[var(--color-border)]">
+                      <div className="flex items-center justify-between gap-4 pt-3 border-t border-[var(--color-border)]">
                         <button
                           type="button"
                           onClick={() => onSelectModel(model.slug)}
-                          className={`inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-[var(--radius-control)] text-xs font-semibold transition-colors ${
+                          className={`inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-[var(--radius-control)] type-sm font-semibold transition-[background-color,color,border-color] duration-150 ${
                             selected
-                              ? "border border-[var(--color-accent)] bg-[var(--color-accent-soft)] text-[var(--color-text)]"
+                              ? "border border-[var(--color-accent)] bg-[var(--color-accent-tint)] text-[var(--color-text)]"
                               : "bg-[var(--color-accent)] text-[var(--color-accent-contrast)] hover:bg-[var(--color-accent-hover)]"
                           }`}
                         >
                           {selected ? (
                             <>
-                              <TickGlyph className="w-3.5 h-3.5" />
+                              <TickGlyph className="w-4 h-4" />
                               <span>Selected</span>
                             </>
                           ) : (
-                            <span>Check &amp; Run</span>
+                            <span>Check &amp; run</span>
                           )}
                         </button>
                         <a
                           href={comboHref}
-                          className="min-h-[44px] inline-flex items-center text-xs font-medium text-[var(--color-muted)] hover:text-[var(--color-text)] underline decoration-[var(--color-border)]"
+                          className="min-h-[44px] inline-flex items-center type-sm font-medium text-[var(--color-muted)] hover:text-[var(--color-text)] underline decoration-[var(--color-border)]"
                         >
                           Details ({quant})
                         </a>
@@ -360,13 +345,13 @@ export default function ModelExplorer({
           )}
 
           {listRows.length > 0 && (
-            <div className="space-y-2.5">
+            <div className="space-y-3">
               {spotlightRows.length > 0 && (
-                <div className="text-xs font-semibold text-[var(--color-muted)]">
-                  More Compatible Models ({listRows.length})
+                <div className="type-sm font-semibold text-[var(--color-muted)]">
+                  All compatible models ({listRows.length})
                 </div>
               )}
-              <ul className="mitchy-panel divide-y divide-[var(--color-border)]">
+              <ul className="workbench-sheet divide-y divide-[var(--color-border)]">
                 {listRows.map(({ model, quant, evalResult, catInfo }) => {
                   const vMeta = verdictMeta(evalResult.verdict);
                   const selected = model.slug === selectedModelSlug;
@@ -378,65 +363,61 @@ export default function ModelExplorer({
                   return (
                     <li
                       key={model.id}
-                      className={`p-4 flex flex-col md:flex-row md:items-center justify-between gap-3 transition-colors ${
+                      className={`px-5 py-4 flex flex-col md:flex-row md:items-center justify-between gap-3 transition-[background-color] duration-150 ${
                         selected
-                          ? "bg-[var(--color-surface-elevated)]"
-                          : "hover:bg-[var(--color-surface-elevated)]/50"
+                          ? "bg-[var(--color-accent-tint)]/35"
+                          : "hover:bg-[var(--color-surface-subtle)]/50"
                       }`}
                     >
-                      <div className="min-w-0 flex-1 space-y-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-semibold text-sm sm:text-base">{model.name}</span>
+                      <div className="min-w-0 flex-1 space-y-0.5">
+                        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                          <span className="type-body font-semibold">{model.name}</span>
                           <span
-                            className={`mitchy-tag inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-bold ${vMeta.badgeClass}`}
+                            className={`inline-flex items-center gap-1 type-sm font-semibold ${vMeta.textClass}`}
                           >
                             <SmallVerdictIcon verdict={evalResult.verdict} />
                             <span>{vMeta.label}</span>
                           </span>
-                          <span className="text-xs text-[var(--color-muted)]">
+                          <span className="type-sm text-[var(--color-muted)]">
                             {catInfo.category}
                           </span>
                         </div>
-                        <div className="text-xs text-[var(--color-muted)] tabular-nums">
+                        <div className="type-sm text-[var(--color-muted)] tabular-nums">
                           {model.organization} · {model.total_params_b}B
                           {model.architecture_type === "moe"
                             ? ` (${model.active_params_b}B active)`
                             : ""}{" "}
-                          ·{" "}
-                          <span className="font-mono">
-                            {formatBytes(evalResult.memory.total_required_bytes)}
-                          </span>{" "}
-                          ({quant})
+                          · {formatBytes(evalResult.memory.total_required_bytes)} ({quant})
                         </div>
                       </div>
 
-                      <div className="flex flex-wrap items-center justify-between md:justify-end gap-3 shrink-0 tabular-nums">
+                      <div className="flex flex-wrap items-center justify-between md:justify-end gap-4 shrink-0 tabular-nums">
                         <div className="text-left md:text-right">
                           <div
-                            className={`text-xs font-semibold ${speedTierClass(evalResult.speed_tier)}`}
+                            className={`type-sm font-semibold ${speedTierClass(evalResult.speed_tier)}`}
                           >
                             {friendlySpeedLabel(speed, evalResult.speed_tier)}
                           </div>
-                          <div className="text-xs font-mono text-[var(--color-muted)]">
+                          <div className="type-sm text-[var(--color-muted)]">
                             {speed.toFixed(1)} tok/s
                           </div>
                         </div>
 
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-3">
                           <button
                             type="button"
                             onClick={() => onSelectModel(model.slug)}
-                            className={`min-h-[44px] px-3.5 py-2 rounded-[var(--radius-control)] border text-xs font-semibold transition-colors ${
+                            className={`min-h-[44px] px-3.5 py-2 rounded-[var(--radius-control)] border type-sm font-semibold transition-[border-color,background-color] duration-150 ${
                               selected
-                                ? "border-[var(--color-accent)] bg-[var(--color-accent-soft)] text-[var(--color-text)]"
-                                : "border-[var(--color-border)] bg-[var(--color-surface)] hover:border-[var(--color-text)]"
+                                ? "border-[var(--color-accent)] bg-[var(--color-accent-tint)] text-[var(--color-text)]"
+                                : "border-[var(--color-border)] bg-[var(--color-surface)] hover:border-[var(--color-accent)]"
                             }`}
                           >
                             {selected ? "Selected" : "Check"}
                           </button>
                           <a
                             href={comboHref}
-                            className="min-h-[44px] px-2.5 inline-flex items-center text-xs font-medium text-[var(--color-muted)] hover:text-[var(--color-text)] underline decoration-[var(--color-border)]"
+                            className="min-h-[44px] inline-flex items-center type-sm font-medium text-[var(--color-muted)] hover:text-[var(--color-text)] underline decoration-[var(--color-border)]"
                           >
                             Report
                           </a>
@@ -459,7 +440,7 @@ export default function ModelExplorer({
               <tr>
                 <th scope="col">Model</th>
                 <th scope="col">Size</th>
-                <th scope="col">Memory Needed</th>
+                <th scope="col">Memory needed</th>
                 <th scope="col">Compatibility</th>
                 <th scope="col">Speed</th>
                 <th scope="col">Action</th>
@@ -478,8 +459,8 @@ export default function ModelExplorer({
                     key={model.id}
                     className={
                       selected
-                        ? "bg-[var(--color-surface-elevated)]"
-                        : "hover:bg-[var(--color-surface-elevated)]/50"
+                        ? "bg-[var(--color-accent-tint)]/35"
+                        : "hover:bg-[var(--color-surface-subtle)]/50"
                     }
                   >
                     <th scope="row">
@@ -490,53 +471,50 @@ export default function ModelExplorer({
                       >
                         {model.name}
                       </button>
-                      <div className="text-xs font-normal text-[var(--color-muted)]">
+                      <div className="type-sm font-normal text-[var(--color-muted)]">
                         {model.organization} · {catInfo.category}
                       </div>
                     </th>
                     <td className="tabular-nums">
                       <span>{model.total_params_b}B</span>
                       {model.architecture_type === "moe" && (
-                        <span className="text-[var(--color-muted)] text-xs">
+                        <span className="text-[var(--color-muted)] type-sm">
                           {" "}
                           ({model.active_params_b}B active)
                         </span>
                       )}
                     </td>
-                    <td className="tabular-nums font-mono text-xs sm:text-sm">
+                    <td className="tabular-nums">
                       {formatBytes(evalResult.memory.total_required_bytes)}{" "}
-                      <span className="text-xs text-[var(--color-muted)]">({quant})</span>
+                      <span className="type-sm text-[var(--color-muted)]">({quant})</span>
                     </td>
                     <td>
                       <span
-                        className={`mitchy-tag inline-flex items-center gap-1 px-2 py-0.5 text-xs font-semibold ${vMeta.badgeClass}`}
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-[4px] type-sm font-semibold ${vMeta.tableCellClass}`}
                       >
-                        <SmallVerdictIcon verdict={evalResult.verdict} />
                         <span>{vMeta.label}</span>
                       </span>
                     </td>
                     <td className="tabular-nums">
-                      <span
-                        className={`font-semibold font-mono ${speedTierClass(evalResult.speed_tier)}`}
-                      >
+                      <span className={`font-semibold ${speedTierClass(evalResult.speed_tier)}`}>
                         {speed.toFixed(1)} tok/s
                       </span>{" "}
-                      <span className="text-xs text-[var(--color-muted)]">
+                      <span className="type-sm text-[var(--color-muted)]">
                         ({friendlySpeedLabel(speed, evalResult.speed_tier)})
                       </span>
                     </td>
                     <td>
-                      <div className="flex items-center gap-2.5">
+                      <div className="flex items-center gap-3">
                         <button
                           type="button"
                           onClick={() => onSelectModel(model.slug)}
-                          className="min-h-[44px] px-3.5 py-2 text-xs font-semibold rounded-[var(--radius-control)] border border-[var(--color-border)] hover:border-[var(--color-text)]"
+                          className="min-h-[44px] px-3.5 py-2 type-sm font-semibold rounded-[var(--radius-control)] border border-[var(--color-border)] hover:border-[var(--color-accent)]"
                         >
                           {selected ? "Selected" : "Check"}
                         </button>
                         <a
                           href={comboHref}
-                          className="min-h-[44px] inline-flex items-center text-xs font-medium text-[var(--color-text)] underline decoration-[var(--color-border)]"
+                          className="min-h-[44px] inline-flex items-center type-sm font-medium text-[var(--color-text)] underline decoration-[var(--color-border)]"
                         >
                           Report
                         </a>

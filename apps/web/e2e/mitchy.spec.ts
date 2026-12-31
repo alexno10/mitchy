@@ -287,7 +287,7 @@ test.describe("mitchy End-to-End Verification", () => {
     const drawer = page.locator("#mobile-nav-drawer");
     await expect(drawer).toBeVisible();
     await expect(drawer.getByRole("link", { name: "Hardware" })).toBeVisible();
-    await expect(drawer.getByRole("link", { name: "Auto-Scan App" })).toBeVisible();
+    await expect(drawer.getByRole("link", { name: /Auto-scan app/i })).toBeVisible();
 
     await page.keyboard.press("Escape");
     await expect(drawer).toBeHidden();
